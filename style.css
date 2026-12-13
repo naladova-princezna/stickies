@@ -1178,3 +1178,31 @@ a.btn-primary, .logo, .fab, .tab-n, .seq-item:first-child .seq-dot { color: #fff
   #view-compass > .panel { margin: 0; }
   #view-compass > .dir-grid { margin: 0; }
 }
+
+/* ---------- Dnes: nástěnka ---------- */
+.board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.board-col { padding: 10px; border-radius: 16px; background: var(--surface-2); border: 2px solid transparent; min-height: 180px; }
+.board-col[data-col="doing"] { background: #e3ede7; }
+.board-col.is-over { border-color: var(--teal); }
+.board-col header { display: flex; align-items: center; gap: 8px; padding: 2px 4px 10px; }
+.board-col h2 { font-size: 16px; }
+.board-list { display: grid; gap: 8px; }
+.bcard { padding: 10px 10px 4px 12px; border-radius: 12px; background: var(--surface); border-left: 5px solid var(--b); box-shadow: 0 1px 2px rgba(45,42,38,.12); cursor: grab; }
+.bcard.is-dragging { opacity: .4; }
+.bcard-text { display: block; width: 100%; padding: 0; border: 0; background: none; text-align: left; font-weight: 600; font-size: calc(15px * var(--fs)); line-height: 1.35; overflow-wrap: anywhere; }
+.bcard-foot { display: flex; align-items: center; gap: 6px; margin-top: 4px; min-width: 0; }
+.bcard-foot .chip { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: rgba(61,49,34,.07); color: var(--muted); }
+.bcard-foot .icon-btn { color: var(--muted); }
+.board-col[data-col="done"] .bcard-text { text-decoration: line-through; color: var(--muted); }
+.board-empty { padding: 8px 4px; font-size: 14px; }
+.board-more { padding: 8px 4px; font-size: 14px; font-weight: 700; color: var(--teal); }
+body[data-view="dnes"] .content { max-width: 1400px; }
+@media (min-width: 861px) and (max-width: 1150px) {
+  .board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 860px) {
+  .board { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; }
+  .board-col { flex: 0 0 min(82%, 300px); scroll-snap-align: start; }
+  .board-col[data-col="fire"] { order: 1; }
+}
+@media (min-width: 861px) { .today-grid .timeline-panel { grid-column: 1; grid-row: 1; } }

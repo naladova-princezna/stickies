@@ -140,6 +140,7 @@
         .map((s) => ({ id: String(s.id || uuid()), text: String(s.text).slice(0, 200), done: Boolean(s.done) })),
       updated_at: t.updated_at || EPOCH,
     };
+    if (t.doing && o.status === "today") o.doing = true;
     if (Number(t.est) >= 5) o.est = Math.min(600, Math.round(Number(t.est) / 5) * 5);
     if (t.link && t.link.r) o.link = { s: String(t.link.s || ""), r: String(t.link.r), x: String(t.link.x || ""), c: String(t.link.c || ""), d: Boolean(t.link.d) };
     if (/^\d{4}-\d{2}-\d{2}$/.test(t.week || "")) o.week = t.week;
@@ -569,7 +570,7 @@
       const open = todayOpen();
       const last = open.length === 1 && open[0].id === id;
       const msg = last ? "Dnešek je splněný. Teď si můžeš odpočinout." : PRAISE[doneToday().length % PRAISE.length];
-      commit((s) => { const t = s.tasks.find((x) => x.id === id); t.status = "done"; t.done_at = nowIso(); }, msg);
+      commit((s) => { const t = s.tasks.find((x) => x.id === id); t.status = "done"; t.done_at = nowIso(); delete t.doing; }, msg);
       celebrate(rect, last);
     },
     reopen(id) {
@@ -1048,20 +1049,62 @@
     shown ? "Ukázat méně" : `Ukázat dalších ${hidden}`);
 
   /* ---------- Dnes ---------- */
-  function renderTodayList(open) {
-    const box = $("today-list");
-    if (!open.length) {
-      box.replaceChildren(emptyEl("Zatím nic na dnes", "Vyber úkol ze zásobníku, přidej nový, nebo ti pomůžu začít.",
-        h("div", { class: "empty-actions" },
-          h("button", { class: "btn btn-primary", type: "button", on: { click: pickForMe } }, icon("sparkle"), "Nevím, kde začít"),
-          h("a", { class: "btn", href: "#/zasobnik" }, "Projít zásobník"))));
-      return;
-    }
-    const shown = ui.allToday ? open : open.slice(0, TODAY_LIMIT);
-    const els = shown.map((t) => noteEl(t, "today"));
-    if (open.length > TODAY_LIMIT) els.push(moreBtn("today", ui.allToday, open.length - TODAY_LIMIT, () => { ui.allToday = !ui.allToday; render(); }));
-    box.replaceChildren(...els);
+  const COLS = ["fire", "today", "doing", "done"];
+  const COL_NAME = { fire: "Hoří", today: "Dnes", doing: "Dělám", done: "Hotovo" };
+  const FIRE_LIMIT = 5, DOING_MAX = 2;
+  const colOf = (t) => (t.status === "done" ? "done" : t.status === "backlog" ? "fire" : t.doing ? "doing" : "today");
+
+  function moveTo(id, col) {
+    const t = taskById(id);
+    if (!t || colOf(t) === col) return;
+    if (col === "done") { act.complete(id); return; }
+    const full = col === "doing" && todayOpen().filter((x) => x.doing).length >= DOING_MAX;
+    commit((s) => {
+      const x = s.tasks.find((y) => y.id === id);
+      x.status = col === "fire" ? "backlog" : "today";
+      if (col === "fire") x.lane = "fire";
+      if (col === "doing") x.doing = true; else delete x.doing;
+      x.done_at = null;
+      x.pos = Date.now();
+    }, full ? `Rozděláno máš víc než ${DOING_MAX} věci. Zkus nejdřív jednu dokončit.` : null);
   }
+
+  function boardCard(t) {
+    const col = colOf(t), i = COLS.indexOf(col);
+    const c = catById(t.category_id) || { color: "violet", name: "?" };
+    const stepsDone = t.steps.filter((s) => s.done).length;
+    const go = (to, label, ico) => h("button", { type: "button", class: "icon-btn", title: label, "aria-label": `${label}: ${t.text}`, "data-k": `mv:${to}:${t.id}`, on: { click: () => moveTo(t.id, to) } }, icon(ico));
+    const el = h("article", { class: `bcard c-${c.color}`, "data-id": t.id, draggable: "true" },
+      h("button", { type: "button", class: "bcard-text", "data-k": "edit:" + t.id, title: "Upravit a rozepsat na kroky", on: { click: () => openEdit(t.id) } }, t.text),
+      h("div", { class: "bcard-foot" },
+        h("span", { class: "chip" }, c.name),
+        t.steps.length ? h("span", { class: "chip" }, `${stepsDone}/${t.steps.length}`) : null,
+        h("span", { class: "grow" }),
+        i > 0 ? go(COLS[i - 1], "Vrátit do " + COL_NAME[COLS[i - 1]], "undo") : null,
+        i < COLS.length - 1 ? go(COLS[i + 1], "Posunout do " + COL_NAME[COLS[i + 1]], col === "doing" ? "tick" : "arrow-right") : null));
+    el.addEventListener("dragstart", (e) => { e.dataTransfer.setData("text/plain", t.id); e.dataTransfer.effectAllowed = "move"; el.classList.add("is-dragging"); });
+    el.addEventListener("dragend", () => el.classList.remove("is-dragging"));
+    return el;
+  }
+
+  function renderBoard(open, done) {
+    const fire = liveTasks().filter((t) => t.status === "backlog" && laneOf(t) === "fire").sort(byPos);
+    const lists = { fire: fire.slice(0, FIRE_LIMIT), today: open.filter((t) => !t.doing), doing: open.filter((t) => t.doing), done };
+    const hint = { fire: "Nic nehoří.", today: "Přetáhni sem, co chceš dnes udělat.", doing: "Vyber si jednu věc.", done: "Co dokončíš, spadne sem." };
+    for (const col of COLS) {
+      $("n-" + col).textContent = col === "fire" ? fire.length : lists[col].length;
+      const els = lists[col].map(boardCard);
+      if (!els.length) els.push(h("p", { class: "board-empty muted" }, hint[col]));
+      if (col === "fire" && fire.length > FIRE_LIMIT) els.push(h("a", { class: "board-more", href: "#/zasobnik" }, `Dalších ${fire.length - FIRE_LIMIT} v Zásobníku`));
+      $(col + "-list").replaceChildren(...els);
+    }
+  }
+
+  document.querySelectorAll(".board-col").forEach((box) => {
+    box.addEventListener("dragover", (e) => { e.preventDefault(); box.classList.add("is-over"); });
+    box.addEventListener("dragleave", (e) => { if (!box.contains(e.relatedTarget)) box.classList.remove("is-over"); });
+    box.addEventListener("drop", (e) => { e.preventDefault(); box.classList.remove("is-over"); moveTo(e.dataTransfer.getData("text/plain"), box.dataset.col); });
+  });
 
   function renderToday() {
     const open = todayOpen(), done = doneToday();
@@ -1074,15 +1117,11 @@
       : open.length === 0 ? "Všechno hotovo. Dobrá práce."
       : done.length === 0 ? (open.length === 1 ? "Dnes máš jednu věc. Stačí začít." : `Dnes máš ${open.length} ${plural(open.length, "věc", "věci", "věcí")}. Stačí začít jednou.`)
       : `Hotovo ${done.length} z ${total}. Jde ti to.`;
-    $("count-today").textContent = open.length;
-    $("count-done").textContent = done.length;
 
-    renderNow();
     renderRoutineDue();
     renderWeekStrip();
-    renderTodayList(open);
+    renderBoard(open, done);
     renderTimeline(open);
-    fillList($("done-list"), done, "done", emptyEl("Zatím nic hotového", "Co dokončíš, se objeví tady."), {});
     renderEnergy(open, done);
   }
 
@@ -2200,34 +2239,9 @@
 
   $("week-add").addEventListener("change", (e) => { if (e.target.value) setWeek(e.target.value, true); });
 
-  /* ---------- Teď: jediný další krok ---------- */
-  function renderNow() {
-    const box = $("now");
-    const queue = starterQueue();
-    let t = queue.find((x) => !help.skip.has(x.id));
-    if (!t && queue.length) { help.skip.clear(); t = queue[0]; }
-    const n = worries().length;
-    const mindLink = n ? h("a", { class: "now-mind", href: "#/hlava" }, `V hlavě čeká na rozhodnutí: ${n}`) : null;
-    if (!t) {
-      box.replaceChildren(h("p", { class: "eyebrow" }, "Teď"), h("h2", { class: "now-title" }, n ? "Rozhodni jednu věc z hlavy." : "Nic tu nečeká."),
-        h("div", { class: "now-actions" }, h("a", { class: "btn btn-primary", href: "#/hlava" }, "Vysypat hlavu")));
-      return;
-    }
-    const step = t.steps.find((x) => !x.done);
-    const c = catById(t.category_id);
-    box.replaceChildren(...[
-      h("p", { class: "eyebrow" }, c ? `Teď · ${c.name}` : "Teď"),
-      h("h2", { class: "now-title" }, step ? step.text : t.text),
-      step ? h("p", { class: "muted now-of" }, t.text) : null,
-      h("div", { class: "now-actions" },
-        h("button", { type: "button", class: "btn btn-primary", "data-k": "now-done", on: { click: (e) => (step ? act.step(t.id, step.id) : act.complete(t.id, e.currentTarget)) } }, icon("tick"), step ? "Krok hotový" : "Hotovo"),
-        queue.length > 1 ? h("button", { type: "button", class: "btn", "data-k": "now-skip", on: { click: () => { help.skip.add(t.id); render(); } } }, "Teď ne") : null),
-      mindLink].filter(Boolean));
-  }
   const dayBox = $("day-rest");
-  /* Na počítači je místa dost, celý den je otevřený; na mobilu sbalený. Volba se pamatuje zvlášť. */
-  const dayKeyPref = window.matchMedia("(min-width: 861px)").matches ? "stickies:dayopen-pc" : "stickies:dayopen";
-  dayBox.open = store.get(dayKeyPref, dayKeyPref.endsWith("-pc")) === true;
+  const dayKeyPref = "stickies:dayopen-board";
+  dayBox.open = store.get(dayKeyPref, false) === true;
   dayBox.addEventListener("toggle", () => store.set(dayKeyPref, dayBox.open));
 
   /* ---------- Hlava: vysypat a po jedné věci rozhodnout ---------- */
