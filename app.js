@@ -142,6 +142,7 @@
     };
     if (Number(t.est) >= 5) o.est = Math.min(600, Math.round(Number(t.est) / 5) * 5);
     if (t.link && t.link.r) o.link = { s: String(t.link.s || ""), r: String(t.link.r), x: String(t.link.x || ""), c: String(t.link.c || ""), d: Boolean(t.link.d) };
+    if (/^\d{4}-\d{2}-\d{2}$/.test(t.week || "")) o.week = t.week;
     if (t.routine_id) { o.routine_id = String(t.routine_id); o.routine_item = String(t.routine_item || ""); }
     if (t.deleted) o.deleted = true;
     return o;
@@ -805,7 +806,7 @@
   let ROUTE = { name: "dnes" };
 
   function parseRoute() {
-    const m = (location.hash || "").match(/^#\/(dnes|zasobnik|rutiny|prehled|kat|studium|kariera)(?:\/([\w-]+))?$/);
+    const m = (location.hash || "").match(/^#\/(dnes|zasobnik|rutiny|prehled|kat|studium|kariera|smer)(?:\/([\w-]+))?$/);
     if (!m) return { name: "dnes" };
     if (m[1] === "studium") return { name: "studium", sub: m[2] || "" };
     if (m[1] === "kat") return catById(m[2]) ? { name: "kat", id: m[2] } : { name: "dnes", fix: true };
@@ -846,12 +847,14 @@
     $("view-stats").hidden = ROUTE.name !== "prehled";
     $("view-study").hidden = ROUTE.name !== "studium";
     $("view-career").hidden = ROUTE.name !== "kariera";
+    $("view-compass").hidden = ROUTE.name !== "smer";
     if (ROUTE.name === "dnes") renderToday();
     else if (ROUTE.name === "zasobnik") renderBacklog();
     else if (ROUTE.name === "rutiny") renderRoutines();
     else if (ROUTE.name === "prehled") renderStats();
     else if (ROUTE.name === "studium") renderStudy();
     else if (ROUTE.name === "kariera") renderCareer();
+    else if (ROUTE.name === "smer") renderCompass();
     else renderCat();
     renderComposerOptions();
     setTitle();
@@ -871,7 +874,8 @@
     const open = todayOpen().length;
     const backlog = liveTasks().filter((t) => t.status === "backlog").length;
     for (const a of qa("[data-route]")) {
-      if (a.dataset.route === ROUTE.name) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+      const here = ROUTE.name === "studium" || ROUTE.name === "kariera" ? "smer" : ROUTE.name;
+      if (a.dataset.route === here) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     }
     setBadge("nav-today-n", open); setBadge("nav-backlog-n", backlog);
     setBadge("tab-today-n", open); setBadge("tab-backlog-n", backlog);
@@ -972,6 +976,7 @@
       foot.append(h("span", { class: "chip" }, `${stepsDone}/${t.steps.length} kroků`));
     }
     if (done && t.done_at) foot.append(h("span", { class: "time" }, isToday(t.done_at) ? fmtTime(t.done_at) : fmtDate(t.done_at)));
+    if (!done && t.week === weekId()) foot.append(h("span", { class: "chip chip-week" }, "Týden"));
     if (fits) foot.append(h("span", { class: "chip chip-fit" }, "Sedí na dnes"));
     if (mode === "backlog" && o.lanePick) {
       const sel = h("select", {
@@ -1056,6 +1061,7 @@
     $("count-done").textContent = done.length;
 
     renderRoutineDue();
+    renderWeekStrip();
     renderTodayList(open);
     renderTimeline(open);
     fillList($("done-list"), done, "done", emptyEl("Zatím nic hotového", "Co dokončíš, se objeví tady."), {});
@@ -1264,6 +1270,7 @@
     const laneRank = { fire: 0, prio: 1, wait: 2 };
     return liveTasks().filter((t) => t.status !== "done")
       .sort((x, y) => (x.status === "today" ? 0 : 1) - (y.status === "today" ? 0 : 1)
+        || (x.week === weekId() ? 0 : 1) - (y.week === weekId() ? 0 : 1)
         || laneRank[laneOf(x)] - laneRank[laneOf(y)]
         || effortRank[x.effort] - effortRank[y.effort]
         || (x.pos || 0) - (y.pos || 0));
@@ -1272,6 +1279,7 @@
   function starterReason(t) {
     const parts = [];
     if (t.status === "today") parts.push("už máš na dnes");
+    if (t.week === weekId()) parts.push("je to priorita týdne");
     if (laneOf(t) === "fire") parts.push("hoří");
     else if (laneOf(t) === "prio") parts.push("je to priorita");
     parts.push(t.effort === "light" ? "je lehký" : t.effort === "medium" ? "zvládneš ho v jednom bloku" : "půjde po malých krocích");
@@ -1836,8 +1844,9 @@
     should: "Posílí tě v pohovoru a v první práci.",
     nice: "Až bude čas a peníze, nebo když to bude chtít konkrétní firma.",
   };
-  const PRIO_SHOW = 6;
+  const PRIO_SHOW = 3;
   const prioOpen = new Set();
+  const courseOpen = new Set();
   const fmtPrep = (n, u) => `${n} ${plural(n, ...UNIT_FORMS[u])}`;
   const NF = new Intl.NumberFormat("cs-CZ");
   const kc = (v) => `${NF.format(v)} Kč`;
@@ -1859,14 +1868,17 @@
       ? (miss ? `Chybí ${kc(miss)}` : c.paid >= c.price ? "Zaplaceno celé" : over > 0 ? `Našetřeno celé, navíc ${kc(over)}` : "Našetřeno celé, zbývá zaplatit")
       : "Zdarma nebo bez ceny";
     return h("article", { class: `course c-${STATUS_COLOR[c.status]}${c.status === "done" ? " is-done" : ""}`, "data-k": "course:" + c.id },
-      h("header", { class: "routine-head" },
-        h("div", null,
+      h("details", { class: "course-fold", open: courseOpen.has(c.id) ? true : false, on: { toggle: (e) => { if (e.target.open) courseOpen.add(c.id); else courseOpen.delete(c.id); } } },
+      h("summary", { "data-k": "cfold:" + c.id },
           h("span", { class: "course-pills" },
             h("span", { class: `prio-pill prio-${c.prio}` }, PRIO_LABEL[c.prio]),
             h("span", { class: "due-pill" }, STATUS_LABEL[c.status])),
           h("h3", null, c.name),
-          c.provider || c.url ? h("p", { class: "routine-meta" }, c.provider,
-            c.url ? h("a", { href: c.url, target: "_blank", rel: "noopener", class: "course-link" }, c.provider ? " · web kurzu" : "Web kurzu") : null) : null),
+          h("span", { class: "course-short" }, c.price ? `${kc(c.price)} · ${moneyLine.charAt(0).toLowerCase() + moneyLine.slice(1)}` : moneyLine)),
+      h("div", { class: "course-body" },
+      h("div", { class: "routine-head" },
+        c.provider || c.url ? h("p", { class: "routine-meta" }, c.provider,
+          c.url ? h("a", { href: c.url, target: "_blank", rel: "noopener", class: "course-link" }, c.provider ? " · web kurzu" : "Web kurzu") : null) : h("span"),
         iconBtn("edit", "Upravit kurz", () => openCourseDialog(c.id), "course-edit:" + c.id)),
       c.price ? h("div", { class: "course-money" },
         h("div", { class: "course-row" }, h("strong", null, kc(c.price)), h("span", null, moneyLine)),
@@ -1881,7 +1893,7 @@
       c.note ? h("details", { class: "course-note" }, h("summary", null, "Proč a odkud cena"), h("p", null, c.note)) : null,
       c.status !== "done" ? h("div", { class: "course-actions" },
         c.price ? h("button", { type: "button", class: "btn course-btn", on: { click: () => openMoneyDialog(c.id) } }, "Přidat peníze") : null,
-        c.next ? h("button", { type: "button", class: "btn course-btn", on: { click: () => nextToBacklog(c.id) } }, icon("plus"), "Krok do zásobníku") : null) : null);
+        c.next ? h("button", { type: "button", class: "btn course-btn", on: { click: () => nextToBacklog(c.id) } }, icon("plus"), "Krok do zásobníku") : null) : null)));
   }
 
   function renderCareer() {
@@ -2063,6 +2075,111 @@
       s.tasks.push({ id: uuid(), category_id: cat.id, text, status: "backlog", done_at: null, pos: Date.now(), effort: "medium", lane: "prio", steps: [], updated_at: nowIso() });
     }, `Krok přidán do kategorie ${cat.name}.`, { action: { label: "Otevřít", fn: () => { location.hash = "#/kat/" + cat.id; } } });
   }
+
+  /* ---------- Směr: priority týdne a kam mířím ---------- */
+  const WEEK_LIMIT = 3;
+  /** Pondělí plánovaného týdne. Od soboty se plánuje už ten příští. */
+  function planMonday(now = new Date()) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 2);
+    d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+    return d;
+  }
+  const weekId = () => dayKey(planMonday());
+  const weekTasks = () => { const w = weekId(); return liveTasks().filter((t) => t.week === w).sort(byPos); };
+  const dShort = (d) => `${d.getDate()}. ${d.getMonth() + 1}.`;
+
+  function setWeek(id, on) {
+    if (on && weekTasks().length >= WEEK_LIMIT) { toast("Tři priority stačí. Nejdřív jednu odeber."); return; }
+    commit((s) => {
+      const t = s.tasks.find((x) => x.id === id);
+      if (on) t.week = weekId(); else delete t.week;
+    }, on ? "Přidáno do priorit týdne." : "Odebráno z priorit týdne.");
+  }
+
+  /** Řádek priority: stav, text a jedno tlačítko „Na dnes“. */
+  function weekRow(t, removable) {
+    const done = t.status === "done";
+    return h("li", { class: `dir-row${done ? " is-done" : ""}` },
+      h("button", { type: "button", class: "check", "data-k": "wcheck:" + t.id, "aria-label": `${done ? "Vrátit mezi otevřené" : "Hotovo"}: ${t.text}`,
+        on: { click: (e) => (done ? act.reopen(t.id) : act.complete(t.id, e.currentTarget)) } }, icon(done ? "check-filled" : "circle")),
+      h("span", { class: "dir-text" }, t.text),
+      t.status === "backlog" ? h("button", { type: "button", class: "pill pill-sm", "data-k": "wtoday:" + t.id, on: { click: () => act.toToday(t.id) } }, "Na dnes") : null,
+      t.status === "today" ? h("span", { class: "chip" }, "dnes") : null,
+      removable ? h("button", { type: "button", class: "icon-btn", "aria-label": `Odebrat z priorit týdne: ${t.text}`, title: "Odebrat z priorit", on: { click: () => setWeek(t.id, false) } }, icon("x")) : null);
+  }
+
+  /** Na stránce Dnes: priority týdne, které ještě nejsou na dnešku ani hotové. */
+  function renderWeekStrip() {
+    const box = $("week-strip");
+    const rest = weekTasks().filter((t) => t.status === "backlog");
+    box.hidden = !rest.length;
+    box.replaceChildren(...(rest.length ? [h("p", { class: "eyebrow" }, "Priority týdne"), h("ul", { class: "dir-list" }, ...rest.map((t) => weekRow(t, false)))] : []));
+  }
+
+  function studyDigest() {
+    const open = [], out = [];
+    for (const st of liveStudies()) {
+      for (const sj of st.subjects || []) {
+        if (sj.grade && sj.grade !== "F") continue;
+        for (const r of sj.reqs || []) if (!r.done && r.due) open.push({ title: r.title, label: sj.code || sj.name, due: r.due });
+      }
+      for (const r of (st.thesis && st.thesis.tasks) || []) if (!r.done && r.due) open.push({ title: r.title, label: studyThesisLabel(st), due: r.due });
+      const got = (st.subjects || []).filter((s) => s.grade && s.grade !== "F").reduce((a, s) => a + (Number(s.credits) || 0), 0);
+      const min = Number(st.minCredits) || (st.subjects || []).reduce((a, s) => a + (Number(s.credits) || 0), 0);
+      if (min) out.push({ name: st.name, got, min });
+    }
+    const today = dayKey(), lim = new Date(); lim.setDate(lim.getDate() + 14);
+    open.sort((a, b) => (a.due < b.due ? -1 : 1));
+    return { soon: open.filter((x) => x.due >= today && x.due <= dayKey(lim)), waiting: open.filter((x) => x.due < today).length, credits: out };
+  }
+
+  function renderCompass() {
+    const mon = planMonday(), sun = new Date(mon); sun.setDate(mon.getDate() + 6);
+    $("week-range").textContent = `Týden ${dShort(mon)} až ${dShort(sun)}`;
+
+    const picks = weekTasks();
+    $("week-n").textContent = `${picks.length}/${WEEK_LIMIT}`;
+    $("week-list").replaceChildren(...(picks.length ? picks.map((t) => weekRow(t, true))
+      : [h("li", { class: "muted" }, "Vyber nejvýš 3 věci, které tenhle týden posunou nejvíc.")]));
+    const free = liveTasks().filter((t) => t.status !== "done" && t.week !== weekId());
+    const sel = $("week-add");
+    sel.replaceChildren(h("option", { value: "" }, free.length ? "+ Vybrat z úkolů…" : "Nejdřív přidej úkol"),
+      ...liveCats().map((c) => {
+        const l = free.filter((t) => t.category_id === c.id).sort(byPos);
+        return l.length ? h("optgroup", { label: c.name }, ...l.map((t) => h("option", { value: t.id }, t.text))) : null;
+      }).filter(Boolean));
+    $("week-add-wrap").hidden = picks.length >= WEEK_LIMIT;
+
+    const from = new Date(); from.setHours(0, 0, 0, 0); from.setDate(from.getDate() - 6);
+    const done = liveTasks().filter((t) => t.status === "done" && t.done_at && new Date(t.done_at) >= from);
+    const byCat = liveCats().map((c) => [c.name, done.filter((t) => t.category_id === c.id).length]).filter((x) => x[1]).sort((a, b) => b[1] - a[1]);
+    $("week-done").textContent = done.length
+      ? `Za posledních 7 dní hotovo ${done.length}: ${byCat.map(([n, k]) => `${n} ${k}`).join(", ")}.`
+      : "Za posledních 7 dní zatím nic odškrtnutého.";
+
+    const sd = studyDigest(), study = [];
+    if (sd.soon.length) study.push(h("ul", { class: "dir-list" }, ...sd.soon.slice(0, 3).map((x) => h("li", { class: "dir-row" },
+      h("span", { class: "dir-date" }, dShort(new Date(x.due + "T00:00:00"))), h("span", { class: "dir-text" }, `${x.label}: ${x.title}`)))));
+    else study.push(h("p", { class: "muted" }, liveStudies().length ? "V příštích 14 dnech žádný termín." : "Zatím tu nemáš žádné studium."));
+    const more = [];
+    if (sd.soon.length > 3) more.push(`do 14 dnů ještě ${sd.soon.length - 3}`);
+    if (sd.waiting) more.push(`čeká na dořešení ${sd.waiting}`);
+    if (more.length) study.push(h("p", { class: "muted dir-note" }, capitalize(more.join(", ")) + "."));
+    for (const c of sd.credits) study.push(h("p", { class: "muted dir-note" }, `${c.name}: ${c.got} z ${c.min} kreditů`));
+    $("dir-study").replaceChildren(...study);
+
+    const goal = (state.career || []).find((x) => x.id === "goal" && !x.deleted);
+    const active = liveCourses().filter((c) => c.status === "prep" || c.status === "plan");
+    const career = [h("p", { class: "dir-goal" }, goal && goal.text ? goal.text : "Cíl zatím nemáš zapsaný.")];
+    if (active.length) career.push(h("ul", { class: "dir-list" }, ...active.slice(0, 3).map((c) => h("li", { class: "dir-row" },
+      h("span", { class: "dir-text" }, c.name, c.next ? h("small", null, c.next) : null),
+      c.next ? h("button", { type: "button", class: "pill pill-sm", "data-k": "cnext:" + c.id, on: { click: () => nextToBacklog(c.id) } }, "Do úkolů") : null))));
+    else career.push(h("p", { class: "muted" }, "Žádný kurz není ve stavu Chci udělat ani Připravuju se."));
+    if (active.length > 3) career.push(h("p", { class: "muted dir-note" }, `A další ${active.length - 3}.`));
+    $("dir-career").replaceChildren(...career);
+  }
+
+  $("week-add").addEventListener("change", (e) => { if (e.target.value) setWeek(e.target.value, true); });
 
   /* ---------- Přehled: historie, statistiky, odhad ---------- */
   const svgEl = (tag, attrs, ...kids) => {
@@ -2398,7 +2515,7 @@
   }
 
   function pageTitle() {
-    return ROUTE.name === "kat" && catById(ROUTE.id) ? `${catById(ROUTE.id).name} · Stickies` : ROUTE.name === "zasobnik" ? "Zásobník · Stickies" : ROUTE.name === "rutiny" ? "Rutiny · Stickies" : ROUTE.name === "prehled" ? "Přehled · Stickies" : ROUTE.name === "kariera" ? "Kariéra · Stickies" : "Dnes · Stickies";
+    return ROUTE.name === "kat" && catById(ROUTE.id) ? `${catById(ROUTE.id).name} · Stickies` : ROUTE.name === "zasobnik" ? "Zásobník · Stickies" : ROUTE.name === "rutiny" ? "Rutiny · Stickies" : ROUTE.name === "prehled" ? "Přehled · Stickies" : ROUTE.name === "kariera" ? "Kariéra · Stickies" : ROUTE.name === "smer" ? "Směr · Stickies" : "Dnes · Stickies";
   }
   function setTitle() { document.title = focus.running ? `⏱ ${fmtClock(focus.left)} · Stickies` : pageTitle(); }
 
