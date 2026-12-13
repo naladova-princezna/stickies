@@ -169,11 +169,29 @@
             </div>
           </div>
 
-          <section id="now" class="panel now" aria-live="polite"></section>
           <div id="routine-due" class="routine-due" hidden></div>
 
+          <div class="board">
+            <section class="board-col" data-col="fire" aria-labelledby="h-col-fire">
+              <header><h2 id="h-col-fire">Hoří</h2><span class="count" id="n-fire">0</span></header>
+              <div id="fire-list" class="board-list"></div>
+            </section>
+            <section class="board-col" data-col="today" aria-labelledby="h-col-today">
+              <header><h2 id="h-col-today">Dnes</h2><span class="count" id="n-today">0</span></header>
+              <div id="today-list" class="board-list"></div>
+            </section>
+            <section class="board-col" data-col="doing" aria-labelledby="h-col-doing">
+              <header><h2 id="h-col-doing">Dělám</h2><span class="count" id="n-doing">0</span></header>
+              <div id="doing-list" class="board-list"></div>
+            </section>
+            <section class="board-col" data-col="done" aria-labelledby="h-col-done">
+              <header><h2 id="h-col-done">Hotovo</h2><span class="count" id="n-done">0</span></header>
+              <div id="done-list" class="board-list"></div>
+            </section>
+          </div>
+
           <details id="day-rest" class="day-rest">
-          <summary><span>Celý den</span><svg class="i chev"><use href="#i-chevron"/></svg></summary>
+          <summary><span>Stav dne a pořadí</span><svg class="i chev"><use href="#i-chevron"/></svg></summary>
           <div id="week-strip" class="week-strip" hidden></div>
 
           <div class="today-grid">
@@ -212,16 +230,6 @@
             <ol id="tl-list" class="seq" aria-label="Pořadí úkolů na dnes"></ol>
             <p class="muted hint">Jen pořadí, žádné hodiny. Šipkami úkoly seřadíš, klepnutím na odhad času ho změníš.</p>
           </section>
-          <div class="today-main">
-            <section class="panel" aria-labelledby="h-today-list">
-              <header class="panel-head"><h2 id="h-today-list">Dnešní priority</h2><span class="count" id="count-today">0</span></header>
-              <div id="today-list" class="notes" data-zone="today"></div>
-            </section>
-            <section class="panel" aria-labelledby="h-done-list">
-              <header class="panel-head"><h2 id="h-done-list">Hotovo dnes</h2><span class="count" id="count-done">0</span></header>
-              <div id="done-list" class="notes rows" data-zone="done"></div>
-            </section>
-          </div>
           </div>
           </details>
         </section>
