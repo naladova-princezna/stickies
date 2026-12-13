@@ -177,6 +177,16 @@
     return o;
   }
 
+  /* Hlava: co tíží (kind "worry") a kam mířím (kind "goal"). */
+  function nMind(x) {
+    if (!x || !x.id || !["worry", "goal"].includes(x.kind)) return null;
+    const o = { id: String(x.id), kind: x.kind, text: String(x.text || "").slice(0, 200), pos: Number(x.pos) || 0, updated_at: x.updated_at || EPOCH };
+    if (x.kind === "goal") o.next = String(x.next || "").slice(0, 200);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(x.back || "")) o.back = x.back;
+    if (x.deleted) o.deleted = true;
+    return o;
+  }
+
   /* Studium je pro hostitele jeden záznam; jeho obsah řeší stránka Studium (studium.js). */
   const studyStr = (o) => { const c = { ...o }; delete c.updated_at; delete c.deleted; return stable(c); };
   const studyMark = new WeakMap();      // objekt studia → obsah, jak je uložený (pro zjištění změn)
@@ -226,7 +236,8 @@
     if (legacy && legacy.set && !map.has(legacy.id)) map.set(legacy.id, legacy);
     const studies = (Array.isArray(r.studies) ? r.studies : []).filter((x) => x && x.id).map(nStudy);
     const career = (Array.isArray(r.career) ? r.career : []).map(nCareer).filter(Boolean);
-    return { categories: cats, tasks, routines, days: [...map.values()], studies, career };
+    const mind = (Array.isArray(r.mind) ? r.mind : []).map(nMind).filter(Boolean);
+    return { categories: cats, tasks, routines, days: [...map.values()], studies, career, mind };
   }
 
   const canon = (s) => stable({
@@ -236,6 +247,7 @@
     d: [...(s.days || [])].sort((a, b) => (a.id < b.id ? -1 : 1)),
     s: [...(s.studies || [])].sort((a, b) => (a.id < b.id ? -1 : 1)),
     k: [...(s.career || [])].sort((a, b) => (a.id < b.id ? -1 : 1)),
+    m: [...(s.mind || [])].sort((a, b) => (a.id < b.id ? -1 : 1)),
   });
 
   function pickNewer(x, y) {
@@ -261,6 +273,7 @@
     const days = mergeLists(a.days || [], b.days || []);
     const studies = mergeLists(a.studies || [], b.studies || []);
     const career = mergeLists(a.career || [], b.career || []);
+    const mind = mergeLists(a.mind || [], b.mind || []);
     const alive = new Set(cats.filter((c) => !c.deleted).map((c) => c.id));
     const now = nowIso();
     for (const r of routines) {
@@ -271,14 +284,14 @@
     }
     const limit = Date.now() - TOMBSTONE_DAYS * 864e5;
     const fresh = (x) => !(x.deleted && (Date.parse(x.updated_at) || 0) < limit);
-    return { categories: cats.filter(fresh), tasks: tasks.filter(fresh), routines: routines.filter(fresh), days: days.filter(fresh), studies: studies.filter(fresh), career: career.filter(fresh) };
+    return { categories: cats.filter(fresh), tasks: tasks.filter(fresh), routines: routines.filter(fresh), days: days.filter(fresh), studies: studies.filter(fresh), career: career.filter(fresh), mind: mind.filter(fresh) };
   }
 
   /** Změněným záznamům nastaví updated_at. */
   function touch(prev, next) {
     const now = nowIso();
     const strip = (o) => { const c = { ...o }; delete c.updated_at; return stable(c); };
-    for (const key of ["categories", "tasks", "routines", "days", "studies", "career"]) {
+    for (const key of ["categories", "tasks", "routines", "days", "studies", "career", "mind"]) {
       const pm = new Map((prev[key] || []).map((x) => [x.id, strip(x)]));
       for (const x of next[key] || []) if (pm.get(x.id) !== strip(x)) x.updated_at = now;
     }
@@ -287,7 +300,7 @@
   /* =====================================================================
      Stav, uložení
      ===================================================================== */
-  let state = { categories: [], tasks: [], routines: [], days: [], studies: [], career: [] };
+  let state = { categories: [], tasks: [], routines: [], days: [], studies: [], career: [], mind: [] };
   let meta = { sha: null, dirty: false };
   let gh = null;                    // {repo, token, path, branch}
   let version = 0;                  // počítadlo lokálních změn
@@ -437,7 +450,7 @@
           if (snapVer === version) meta.dirty = false;
           settled = true;
         } else {
-          const res = await ghPutFile({ categories: merged.categories, tasks: merged.tasks, routines: merged.routines || [], days: merged.days || [], studies: merged.studies || [], career: merged.career || [] }, remote ? remote.sha : null);
+          const res = await ghPutFile({ categories: merged.categories, tasks: merged.tasks, routines: merged.routines || [], days: merged.days || [], studies: merged.studies || [], career: merged.career || [], mind: merged.mind || [] }, remote ? remote.sha : null);
           if (res.conflict) continue;
           meta.sha = res.sha;
           if (snapVer === version) meta.dirty = false;
@@ -806,7 +819,7 @@
   let ROUTE = { name: "dnes" };
 
   function parseRoute() {
-    const m = (location.hash || "").match(/^#\/(dnes|zasobnik|rutiny|prehled|kat|studium|kariera|smer)(?:\/([\w-]+))?$/);
+    const m = (location.hash || "").match(/^#\/(dnes|zasobnik|rutiny|prehled|kat|studium|kariera|smer|hlava)(?:\/([\w-]+))?$/);
     if (!m) return { name: "dnes" };
     if (m[1] === "studium") return { name: "studium", sub: m[2] || "" };
     if (m[1] === "kat") return catById(m[2]) ? { name: "kat", id: m[2] } : { name: "dnes", fix: true };
@@ -848,6 +861,7 @@
     $("view-study").hidden = ROUTE.name !== "studium";
     $("view-career").hidden = ROUTE.name !== "kariera";
     $("view-compass").hidden = ROUTE.name !== "smer";
+    $("view-mind").hidden = ROUTE.name !== "hlava";
     if (ROUTE.name === "dnes") renderToday();
     else if (ROUTE.name === "zasobnik") renderBacklog();
     else if (ROUTE.name === "rutiny") renderRoutines();
@@ -855,6 +869,7 @@
     else if (ROUTE.name === "studium") renderStudy();
     else if (ROUTE.name === "kariera") renderCareer();
     else if (ROUTE.name === "smer") renderCompass();
+    else if (ROUTE.name === "hlava") renderMind();
     else renderCat();
     renderComposerOptions();
     setTitle();
@@ -879,6 +894,7 @@
     }
     setBadge("nav-today-n", open); setBadge("nav-backlog-n", backlog);
     setBadge("tab-today-n", open); setBadge("tab-backlog-n", backlog);
+    setBadge("nav-mind-n", worries().length); setBadge("tab-mind-n", worries().length);
     setBadge("nav-routines-n", dueRoutines().length);
 
     const box = $("side-cats");
@@ -1041,7 +1057,7 @@
       return;
     }
     const shown = ui.allToday ? open : open.slice(0, TODAY_LIMIT);
-    const els = shown.map((t, i) => noteEl(t, "today", { now: i === 0 }));
+    const els = shown.map((t) => noteEl(t, "today"));
     if (open.length > TODAY_LIMIT) els.push(moreBtn("today", ui.allToday, open.length - TODAY_LIMIT, () => { ui.allToday = !ui.allToday; render(); }));
     box.replaceChildren(...els);
   }
@@ -1060,6 +1076,7 @@
     $("count-today").textContent = open.length;
     $("count-done").textContent = done.length;
 
+    renderNow();
     renderRoutineDue();
     renderWeekStrip();
     renderTodayList(open);
@@ -1289,7 +1306,8 @@
 
   function renderStarter() {
     const box = $("start-body");
-    const queue = starterQueue();
+    const mine = todayOpen();      // dnešek v pořadí, které si sama seřadila
+    const queue = [...mine, ...starterQueue().filter((x) => x.status !== "today")];
     let t = queue.find((x) => !help.skip.has(x.id));
     if (!t && queue.length) { help.skip.clear(); t = queue[0]; }
     if (!t) { box.replaceChildren(h("p", { class: "muted" }, "Zásobník je prázdný. Přidej úkol a pak ti pomůžu začít.")); help.id = null; return; }
@@ -1326,8 +1344,7 @@
   $("start-next").addEventListener("click", () => { if (help.id) help.skip.add(help.id); renderStarter(); });
   const pickForMe = openStarter;
   $("pick-me").addEventListener("click", openStarter);
-  $("start-me").addEventListener("click", openStarter);
-
+  
   function renderBackView() {
     const box = $("back-view");
     box.replaceChildren(...[["lanes", "Podle skupin"], ["cats", "Podle kategorií"]].map(([v, l]) => h("button", {
@@ -2134,6 +2151,7 @@
   }
 
   function renderCompass() {
+    renderGoals();
     const mon = planMonday(), sun = new Date(mon); sun.setDate(mon.getDate() + 6);
     $("week-range").textContent = `Týden ${dShort(mon)} až ${dShort(sun)}`;
 
@@ -2180,6 +2198,131 @@
   }
 
   $("week-add").addEventListener("change", (e) => { if (e.target.value) setWeek(e.target.value, true); });
+
+  /* ---------- Teď: jediný další krok ---------- */
+  function renderNow() {
+    const box = $("now");
+    const queue = starterQueue();
+    let t = queue.find((x) => !help.skip.has(x.id));
+    if (!t && queue.length) { help.skip.clear(); t = queue[0]; }
+    const n = worries().length;
+    const mindLink = n ? h("a", { class: "now-mind", href: "#/hlava" }, `V hlavě čeká na rozhodnutí: ${n}`) : null;
+    if (!t) {
+      box.replaceChildren(h("p", { class: "eyebrow" }, "Teď"), h("h2", { class: "now-title" }, n ? "Rozhodni jednu věc z hlavy." : "Nic tu nečeká."),
+        h("div", { class: "now-actions" }, h("a", { class: "btn btn-primary", href: "#/hlava" }, "Vysypat hlavu")));
+      return;
+    }
+    const step = t.steps.find((x) => !x.done);
+    const c = catById(t.category_id);
+    box.replaceChildren(...[
+      h("p", { class: "eyebrow" }, c ? `Teď · ${c.name}` : "Teď"),
+      h("h2", { class: "now-title" }, step ? step.text : t.text),
+      step ? h("p", { class: "muted now-of" }, t.text) : null,
+      h("div", { class: "now-actions" },
+        h("button", { type: "button", class: "btn btn-primary", "data-k": "now-done", on: { click: (e) => (step ? act.step(t.id, step.id) : act.complete(t.id, e.currentTarget)) } }, icon("tick"), step ? "Krok hotový" : "Hotovo"),
+        queue.length > 1 ? h("button", { type: "button", class: "btn", "data-k": "now-skip", on: { click: () => { help.skip.add(t.id); render(); } } }, "Teď ne") : null),
+      mindLink].filter(Boolean));
+  }
+  const dayBox = $("day-rest");
+  dayBox.open = store.get("stickies:dayopen", false) === true;
+  dayBox.addEventListener("toggle", () => store.set("stickies:dayopen", dayBox.open));
+
+  /* ---------- Hlava: vysypat a po jedné věci rozhodnout ---------- */
+  const PARK_DAYS = 7;
+  const liveMind = () => (state.mind || []).filter((x) => !x.deleted).sort(byPos);
+  const worries = () => liveMind().filter((x) => x.kind === "worry" && !(x.back && x.back > dayKey()));
+  const parkedWorries = () => liveMind().filter((x) => x.kind === "worry" && x.back && x.back > dayKey());
+
+  const editMind = (id, fn, msg) => commit((s) => { const x = (s.mind || []).find((y) => y.id === id); if (x) fn(x); }, msg);
+
+  function decide(w, toToday) {
+    const cat = $("mind-cat") && $("mind-cat").value;
+    if (!cat) { toast("Nejdřív si přidej kategorii."); return; }
+    const step = $("mind-step").value.trim().slice(0, 200);
+    $("mind-step").value = "";
+    commit((s) => {
+      s.tasks.push(nTask({ id: uuid(), category_id: cat, text: w.text, status: toToday ? "today" : "backlog", pos: Date.now(), effort: "light",
+        steps: step ? [{ id: uuid(), text: step }] : [], updated_at: nowIso() }));
+      const x = s.mind.find((y) => y.id === w.id); if (x) x.deleted = true;
+    }, toToday ? "Je to na dnes." : "Uloženo do zásobníku.");
+  }
+
+  function renderMind() {
+    const list = worries(), box = $("mind-card"), w = list[0];
+    if (!w) box.replaceChildren();
+    else {
+      const prevStep = $("mind-step") && box.dataset.id === w.id ? $("mind-step").value : "";
+      const prevCat = $("mind-cat") && $("mind-cat").value;
+      box.dataset.id = w.id;
+      const step = h("input", { id: "mind-step", class: "mind-input", type: "text", maxlength: "200", autocomplete: "off", "data-k": "mind-step", placeholder: "např. najít ten e-mail" });
+      step.value = prevStep;
+      const sel = h("select", { id: "mind-cat", class: "mind-input", "data-k": "mind-cat" }, ...liveCats().map((c) => h("option", { value: c.id }, c.name)));
+      if (prevCat && liveCats().some((c) => c.id === prevCat)) sel.value = prevCat;
+      box.replaceChildren(h("section", { class: "panel mind-one" },
+        h("p", { class: "eyebrow" }, list.length > 1 ? `Jen tahle. Zbývá ${list.length}.` : "Poslední."),
+        h("h2", { class: "now-title" }, w.text),
+        h("label", { class: "lbl", for: "mind-step" }, "Jaký je nejmenší první krok?"), step,
+        h("label", { class: "sr-only", for: "mind-cat" }, "Kategorie"), sel,
+        h("div", { class: "now-actions" },
+          h("button", { type: "button", class: "btn btn-primary", on: { click: () => decide(w, true) } }, "Udělám dnes"),
+          h("button", { type: "button", class: "btn", on: { click: () => decide(w, false) } }, "Udělám později"),
+          h("button", { type: "button", class: "btn", on: { click: () => { const d = new Date(); d.setDate(d.getDate() + PARK_DAYS); editMind(w.id, (x) => { x.back = dayKey(d); }, "Zaparkováno na týden."); } } }, "Teď s tím nic nejde"),
+          h("button", { type: "button", class: "btn btn-ghost", on: { click: () => editMind(w.id, (x) => { x.deleted = true; }, "Puštěno.") } }, "Pustit z hlavy"))));
+    }
+    const parked = parkedWorries();
+    $("mind-parked").hidden = !parked.length;
+    $("mind-parked-n").textContent = parked.length;
+    $("mind-parked-list").replaceChildren(...parked.map((p) => h("li", { class: "dir-row" },
+      h("span", { class: "dir-text" }, p.text, h("small", null, `vrátí se ${fmtDM(p.back)}`)),
+      h("button", { type: "button", class: "pill pill-sm", on: { click: () => editMind(p.id, (x) => { delete x.back; }) } }, "Vrátit"))));
+  }
+
+  $("mind-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const lines = $("mind-dump").value.split("\n").map((l) => l.trim().slice(0, 200)).filter(Boolean);
+    if (!lines.length) return;
+    $("mind-dump").value = "";
+    commit((s) => {
+      s.mind = s.mind || [];
+      lines.forEach((text, i) => s.mind.push({ id: uuid(), kind: "worry", text, pos: Date.now() + i, updated_at: nowIso() }));
+    }, "Venku z hlavy.");
+  });
+
+  /* ---------- Kam mířím ---------- */
+  const GOAL_LIMIT = 3;
+  function renderGoals() {
+    const goals = liveMind().filter((x) => x.kind === "goal");
+    $("goal-list").replaceChildren(...goals.map((g) => {
+      const next = h("input", { class: "mind-input", type: "text", maxlength: "200", autocomplete: "off", "data-k": "gnext:" + g.id, "aria-label": `Další krok k cíli: ${g.text}`, placeholder: "Další krok" });
+      next.value = g.next || "";
+      next.addEventListener("change", () => editMind(g.id, (x) => { x.next = next.value.trim().slice(0, 200); }));
+      return h("li", { class: "goal-item" },
+        h("div", { class: "goal-top" }, h("strong", { class: "dir-text" }, g.text),
+          h("button", { type: "button", class: "icon-btn", "aria-label": `Smazat cíl: ${g.text}`, title: "Smazat cíl", on: { click: () => editMind(g.id, (x) => { x.deleted = true; }, "Cíl smazán.") } }, icon("x"))),
+        h("div", { class: "goal-next" }, next,
+          h("button", { type: "button", class: "pill pill-sm", "data-k": "gtask:" + g.id, on: { mousedown: (e) => e.preventDefault(), click: () => { const v = next.value; next.value = ""; if (!goalToTask(g.id, v)) next.value = v; } } }, "Do úkolů")));
+    }));
+    $("goal-form").hidden = goals.length >= GOAL_LIMIT;
+  }
+
+  function goalToTask(id, value) {
+    const text = String(value || "").trim().slice(0, 200), cat = liveCats()[0];
+    if (!text) { toast("Nejdřív napiš další krok."); return false; }
+    if (!cat) { toast("Nejdřív si přidej kategorii."); return false; }
+    commit((s) => {
+      s.tasks.push(nTask({ id: uuid(), category_id: cat.id, text, status: "backlog", lane: "prio", pos: Date.now(), effort: "light", updated_at: nowIso() }));
+      const g = s.mind.find((x) => x.id === id); if (g) g.next = "";
+    }, `Přidáno do zásobníku (${cat.name}).`);
+    return true;
+  }
+
+  $("goal-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const text = $("goal-text").value.trim().slice(0, 200);
+    if (!text) return;
+    $("goal-text").value = "";
+    commit((s) => { s.mind = s.mind || []; s.mind.push({ id: uuid(), kind: "goal", text, next: "", pos: Date.now(), updated_at: nowIso() }); }, "Cíl uložen.");
+  });
 
   /* ---------- Přehled: historie, statistiky, odhad ---------- */
   const svgEl = (tag, attrs, ...kids) => {
@@ -2515,7 +2658,7 @@
   }
 
   function pageTitle() {
-    return ROUTE.name === "kat" && catById(ROUTE.id) ? `${catById(ROUTE.id).name} · Stickies` : ROUTE.name === "zasobnik" ? "Zásobník · Stickies" : ROUTE.name === "rutiny" ? "Rutiny · Stickies" : ROUTE.name === "prehled" ? "Přehled · Stickies" : ROUTE.name === "kariera" ? "Kariéra · Stickies" : ROUTE.name === "smer" ? "Směr · Stickies" : "Dnes · Stickies";
+    return ROUTE.name === "kat" && catById(ROUTE.id) ? `${catById(ROUTE.id).name} · Stickies` : ROUTE.name === "zasobnik" ? "Zásobník · Stickies" : ROUTE.name === "rutiny" ? "Rutiny · Stickies" : ROUTE.name === "prehled" ? "Přehled · Stickies" : ROUTE.name === "kariera" ? "Kariéra · Stickies" : ROUTE.name === "smer" ? "Směr · Stickies" : ROUTE.name === "hlava" ? "Hlava · Stickies" : "Dnes · Stickies";
   }
   function setTitle() { document.title = focus.running ? `⏱ ${fmtClock(focus.left)} · Stickies` : pageTitle(); }
 
@@ -2767,7 +2910,7 @@
     buildSeg($("add-effort"), "add-effort", "medium");
     buildPresets();
     if (needsSeed()) {
-      state = { categories: [], tasks: [], routines: [], days: [], studies: [], career: [] };
+      state = { categories: [], tasks: [], routines: [], days: [], studies: [], career: [], mind: [] };
       seedDefaults();
     }
     if (reconcileStudyLinks()) { version++; meta.dirty = true; persist(); }

@@ -76,6 +76,10 @@ Jak odhad vzniká (kód je v `stats.js`, testy na umělých datech ověřují, �
 
 **Je to statistika z tvých vlastních záznamů, ne měření a ne zdravotní pomůcka.** Čím víc dní zadáš, tím lepší odhad. Nepravidelný život (nemoc, cestování, zkouškové) odhad zhorší. Když ti nesedí, ignoruj ho.
 
+### Teď a Hlava
+
+Stránka Dnes ukazuje jediný další krok, zbytek je pod „Celý den“. Na stránce Hlava se vysype všechno, co tíží, a rozhoduje se po jedné věci. Ve Směru jsou nejvýš tři cíle s dalším krokem.
+
 ### Směr
 Jedna stránka pro věci, které přesahují dnešek. Nahradila v menu samostatné položky Studium a Kariéra.
 - **Priority týdne**: nejvýš 3 úkoly. Ukazují se i na stránce **Dnes** (dokud nejsou na dnešku) a **Nevím, kde začít** je nabízí přednostně. Od soboty se plánuje už další týden. Ukládají se u úkolu (`week` = datum pondělí).

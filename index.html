@@ -96,6 +96,7 @@
 
       <nav class="side-nav" aria-label="Hlavní stránky">
         <a class="nav-item" href="#/dnes" data-route="dnes"><svg class="i"><use href="#i-today"/></svg><span>Dnes</span><b id="nav-today-n" class="nav-n" hidden></b></a>
+        <a class="nav-item" href="#/hlava" data-route="hlava"><svg class="i"><use href="#i-cloud"/></svg><span>Hlava</span><b id="nav-mind-n" class="nav-n" hidden></b></a>
         <a class="nav-item" href="#/zasobnik" data-route="zasobnik"><svg class="i"><use href="#i-list"/></svg><span>Zásobník</span><b id="nav-backlog-n" class="nav-n" hidden></b></a>
         <a class="nav-item" href="#/smer" data-route="smer"><svg class="i"><use href="#i-compass"/></svg><span>Směr</span></a>
         <a class="nav-item" href="#/rutiny" data-route="rutiny"><svg class="i"><use href="#i-repeat"/></svg><span>Rutiny</span><b id="nav-routines-n" class="nav-n" hidden></b></a>
@@ -156,7 +157,6 @@
               <p class="eyebrow" id="date"></p>
               <h1 id="h-today">Dnes</h1>
               <p class="muted" id="progress-text"></p>
-              <button id="start-me" class="btn btn-primary btn-start" type="button"><svg class="i"><use href="#i-sparkle"/></svg>Nevím, kde začít</button>
             </div>
             <div class="ring" aria-hidden="true">
               <svg viewBox="0 0 72 72" width="72" height="72">
@@ -169,7 +169,11 @@
             </div>
           </div>
 
+          <section id="now" class="panel now" aria-live="polite"></section>
           <div id="routine-due" class="routine-due" hidden></div>
+
+          <details id="day-rest" class="day-rest">
+          <summary><span>Celý den</span><svg class="i chev"><use href="#i-chevron"/></svg></summary>
           <div id="week-strip" class="week-strip" hidden></div>
 
           <div class="today-grid">
@@ -219,6 +223,22 @@
             </section>
           </div>
           </div>
+          </details>
+        </section>
+
+        <!-- ===== Hlava ===== -->
+        <section id="view-mind" class="view view-mind" aria-labelledby="h-mind" hidden>
+          <div class="page-head"><div><p class="eyebrow">Všechno, co tě tíží</p><h1 id="h-mind">Hlava</h1></div></div>
+          <form id="mind-form" class="panel">
+            <label class="lbl" for="mind-dump">Vysyp to sem. Každá věc na nový řádek, nemusí to být úkol.</label>
+            <textarea id="mind-dump" class="mind-input" rows="4" placeholder="bojím se, že nestíhám diplomku&#10;neodepsaný e-mail"></textarea>
+            <button class="btn btn-primary" type="submit">Vysypat</button>
+          </form>
+          <div id="mind-card"></div>
+          <details id="mind-parked" class="panel archive" hidden>
+            <summary><span>Zaparkované</span><span class="count" id="mind-parked-n">0</span><svg class="i chev"><use href="#i-chevron"/></svg></summary>
+            <ul id="mind-parked-list" class="dir-list"></ul>
+          </details>
         </section>
 
         <!-- ===== Zásobník ===== -->
@@ -276,6 +296,16 @@
               <h1 id="h-compass">Směr</h1>
             </div>
           </div>
+          <section class="panel" aria-labelledby="h-goals">
+            <header class="panel-head"><h2 id="h-goals">Kam mířím</h2></header>
+            <ul id="goal-list" class="goal-list"></ul>
+            <form id="goal-form" class="goal-next">
+              <label class="sr-only" for="goal-text">Nový cíl</label>
+              <input id="goal-text" class="mind-input" type="text" maxlength="200" autocomplete="off" placeholder="Můj cíl (nejvýš 3)">
+              <button class="btn" type="submit">Přidat</button>
+            </form>
+          </section>
+
           <section class="panel" aria-labelledby="h-week">
             <header class="panel-head"><h2 id="h-week">Priority týdne</h2><span class="count" id="week-n">0</span></header>
             <ul id="week-list" class="dir-list"></ul>
@@ -365,6 +395,7 @@
     <!-- ========== SPODNÍ NAVIGACE (mobil) ========== -->
     <nav class="tabbar" aria-label="Rychlá navigace">
       <a class="tab" href="#/dnes" data-route="dnes"><svg class="i"><use href="#i-today"/></svg><span>Dnes</span><b id="tab-today-n" class="tab-n" hidden></b></a>
+      <a class="tab" href="#/hlava" data-route="hlava"><svg class="i"><use href="#i-cloud"/></svg><span>Hlava</span><b id="tab-mind-n" class="tab-n" hidden></b></a>
       <a class="tab" href="#/zasobnik" data-route="zasobnik"><svg class="i"><use href="#i-list"/></svg><span>Zásobník</span><b id="tab-backlog-n" class="tab-n" hidden></b></a>
       <button id="fab" class="fab" type="button" aria-label="Přidat úkol"><svg class="i"><use href="#i-plus"/></svg></button>
       <a class="tab" href="#/smer" data-route="smer"><svg class="i"><use href="#i-compass"/></svg><span>Směr</span></a>

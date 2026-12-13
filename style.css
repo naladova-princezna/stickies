@@ -545,7 +545,7 @@ dialog h3 { font-size: 15px; font-weight: 800; }
 
   .tabbar {
     position: fixed; left: 14px; right: 14px; bottom: calc(10px + var(--safe-b)); z-index: 20;
-    display: grid; grid-template-columns: 1fr 1fr auto 1fr; align-items: center; height: 68px; border-radius: 26px;
+    display: grid; grid-template-columns: 1fr 1fr auto 1fr 1fr; align-items: center; height: 68px; border-radius: 26px;
     background: rgba(20, 19, 47, .86); border: 1px solid var(--line-2);
     backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); box-shadow: 0 20px 40px -14px rgba(0, 0, 0, .7);
   }
@@ -1123,3 +1123,21 @@ dialog.start { width: min(460px, 92vw); }
 .course-fold > summary h3 { margin: 0; font-size: 17px; }
 .course-short { font-size: 14px; font-weight: 700; color: var(--fg2); }
 .course-body { display: grid; gap: 10px; margin-top: 10px; }
+
+/* Teď, Hlava, Kam mířím */
+.now { margin-bottom: 16px; }
+.now-title { margin: 4px 0 8px; font-size: clamp(22px, 5vw, 30px); line-height: 1.25; overflow-wrap: anywhere; }
+.now-of { margin: 0 0 8px; }
+.now-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.now-actions .btn { min-height: 48px; text-decoration: none; }
+.now-mind { display: inline-block; margin-top: 14px; color: var(--muted); }
+.day-rest > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; margin-bottom: 12px; font-weight: 800; cursor: pointer; list-style: none; }
+.day-rest > summary::-webkit-details-marker { display: none; }
+.day-rest[open] > summary .chev { transform: rotate(180deg); }
+.view-mind { max-width: 720px; }
+.view-mind .panel { margin-bottom: 16px; }
+.mind-input { display: block; width: 100%; box-sizing: border-box; margin: 8px 0 12px; padding: 12px 14px; font: inherit; font-size: 16px; color: inherit; background: var(--surface); border: 1px solid rgba(255,255,255,.14); border-radius: 14px; }
+select.mind-input option { color: #000; }
+.goal-list { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 12px; }
+.goal-top, .goal-next { display: flex; align-items: center; gap: 10px; }
+.goal-next .mind-input { flex: 1; min-width: 0; margin: 4px 0; }
