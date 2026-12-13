@@ -1152,3 +1152,29 @@ a.btn-primary, .logo, .fab, .tab-n, .seq-item:first-child .seq-dot { color: #fff
 .note .btn-now, .btn-big, .btn-big:hover, .now-badge, .note .now-badge { background: var(--teal); color: #fff; }
 .note.is-backlog:has(.lane-fire) { box-shadow: 0 0 0 3px #c4621c; }
 .note.is-backlog:has(.lane-prio) { box-shadow: 0 0 0 3px #6d5fb0; }
+
+/* Počítač: využít šířku */
+@media (min-width: 861px) {
+  body[data-view="hlava"] .composer { display: none; }
+}
+@media (min-width: 1100px) {
+  .composer { display: flex; align-items: center; gap: 10px; }
+  .composer-text { flex: 1; min-width: 160px; width: auto; height: 46px; min-height: 46px; }
+  .composer .composer-opts { display: flex; flex-wrap: nowrap; order: 1; }
+  .composer .composer-submit { order: 2; height: 46px; }
+  .composer select { width: 140px; }
+  .composer .seg > span { padding: 0 8px; }
+  .composer .seg > span > :not(.eff) { font-size: 13px; }
+
+  .view-mind:not([hidden]) { max-width: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 16px; align-items: start; }
+  .view-mind .page-head { grid-column: 1 / -1; }
+  #mind-form { grid-column: 1; grid-row: 2; }
+  #mind-card { grid-column: 2; grid-row: 2 / span 2; }
+  #mind-parked { grid-column: 1; grid-row: 3; }
+  #mind-card:empty::before { content: "Nic nečeká na rozhodnutí."; display: block; padding: 22px; color: var(--muted); }
+
+  #view-compass:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  #view-compass > .page-head, #view-compass > .dir-grid { grid-column: 1 / -1; }
+  #view-compass > .panel { margin: 0; }
+  #view-compass > .dir-grid { margin: 0; }
+}

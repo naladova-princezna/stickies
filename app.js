@@ -852,6 +852,7 @@
     const typed = active && active.tagName === "INPUT" && active.dataset && active.dataset.k ? active.value : null;
     pendingFocus = null;
 
+    document.body.dataset.view = ROUTE.name;
     renderSide();
     $("view-today").hidden = ROUTE.name !== "dnes";
     $("view-backlog").hidden = ROUTE.name !== "zasobnik";
@@ -2224,8 +2225,10 @@
       mindLink].filter(Boolean));
   }
   const dayBox = $("day-rest");
-  dayBox.open = store.get("stickies:dayopen", false) === true;
-  dayBox.addEventListener("toggle", () => store.set("stickies:dayopen", dayBox.open));
+  /* Na počítači je místa dost, celý den je otevřený; na mobilu sbalený. Volba se pamatuje zvlášť. */
+  const dayKeyPref = window.matchMedia("(min-width: 861px)").matches ? "stickies:dayopen-pc" : "stickies:dayopen";
+  dayBox.open = store.get(dayKeyPref, dayKeyPref.endsWith("-pc")) === true;
+  dayBox.addEventListener("toggle", () => store.set(dayKeyPref, dayBox.open));
 
   /* ---------- Hlava: vysypat a po jedné věci rozhodnout ---------- */
   const PARK_DAYS = 7;
