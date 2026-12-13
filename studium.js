@@ -17,8 +17,8 @@ var GV={A:1,B:1.5,C:2,D:2.5,E:3,F:4};
 var KINDS={prednaska:'Přednáška',cviceni:'Cvičení',seminar:'Seminář'};
 var CH_ST={todo:'Nezačato',wip:'Rozpracováno',done:'Hotovo'};
 var CH_NEXT={todo:'wip',wip:'done',done:'todo'};
-var ROUTES=[['prehled','Přehled'],['deadliny','Termíny'],['predmety','Předměty'],['zapisy','Zápisy'],['prace','Práce']];
-var ALIAS={};
+var ROUTES=[['prehled','Teď'],['predmety','Předměty'],['zapisy','Zápisy'],['prace','Práce']];
+var ALIAS={deadliny:'prehled'};
 var PRAISE=['Hotovo. Dobrá práce.','Odškrtnuto. Jedna věc méně.','Splněno. Dej si chvilku.','Další krok máš za sebou.','Skvěle, to je z cesty.'];
 var DAYS=['ne','po','út','st','čt','pá','so'];
 var THESIS_COLOR='#0e7490';
@@ -619,7 +619,7 @@ function progressCard(){
   var termSubs=D.subjects.filter(function(q){return inTerm(q,ct);});
   var termPlan=termSubs.reduce(function(a,q){return a+q.credits;},0),termDone=termSubs.reduce(function(a,q){return a+(passed(q)?q.credits:0);},0);
   var wins=winsCount();
-  return '<section class="card"><div class="head-row"><h3>'+(pct>=100?'Kredity jsou splněné':'Splněno '+pct+' %')+'</h3></div>'+
+  return '<section class="card fold"><div class="head-row"><h3>'+(pct>=100?'Kredity jsou splněné':'Splněno '+pct+' %')+'</h3></div>'+
    '<div class="bar" style="margin:10px 0" role="img" aria-label="'+pct+' %"><i style="width:'+pct+'%"></i></div>'+
    '<p class="soft">'+(left?'Do cíle zbývá '+left+' '+plural(left,'kredit','kredity','kreditů')+'.':'Všechny kredity máš. Zbývá dokončit státnice a práci.')+'</p>'+
    foldLink('cisla','Podrobná čísla')+(ui.fold.cisla?'<div class="tiles"><div class="tile"><b>'+creditsEarned()+' / '+creditsMin()+'</b><span>získaných kreditů</span></div>'+
@@ -647,27 +647,6 @@ function nowCard(p){
    '<details class="more"><summary class="btn big">Až jindy</summary><div class="menu"><button type="button" data-act="due"'+a+' data-v="1">Zítra</button><button type="button" data-act="due"'+a+' data-v="7">Za týden</button>'+(r.due?'<button type="button" data-act="due"'+a+' data-v="none">Bez termínu</button>':'')+'<button type="button" data-act="edit-req"'+a+'>Upravit podmínku</button></div></details></div>'+
    (r.note?'<details class="rd"><summary>Podrobnosti zadání</summary><div class="rnote">'+linkify(r.note)+'</div></details>':'')+'</section>';
 }
-function weekCard(){
-  var now=new Date(),dow=(now.getDay()+6)%7,st=new Date(now);st.setDate(now.getDate()-dow);
-  var open=allReqs().filter(function(q){return q.r.due&&!q.r.done&&!passed(q.s);}),cells='',nd=0,ns=0;
-  for(var i=0;i<7;i++){
-    var dt=new Date(st);dt.setDate(st.getDate()+i);var k=ymd(dt);
-    var dues=open.filter(function(q){return q.r.due===k;}),ses=D.sessions.filter(function(q){return q.date===k;});
-    nd+=dues.length;ns+=ses.length;
-    var dots='',tot=dues.length+ses.length;
-    for(var j=0;j<Math.min(tot,3);j++)dots+='<i class="'+(j<dues.length?'dd':'ds')+'"></i>';
-    var tip=dues.map(function(q){return q.r.title;}).concat(ses.map(function(q){return KINDS[q.kind]+': '+q.topic;})).join('\n');
-    cells+='<div class="wk-day'+(k===today()?' today':'')+(tot?' has':'')+'"'+(tip?' title="'+esc(tip)+'"':'')+'><span class="dn">'+DAYS[dt.getDay()]+'</span><b>'+dt.getDate()+'</b><span class="dots">'+dots+(tot>3?'<em>+'+(tot-3)+'</em>':'')+'</span></div>';
-  }
-  var txt=(nd||ns)?'Tento týden: '+nd+' '+plural(nd,'termín','termíny','termínů')+(ns?' a '+ns+' '+plural(ns,'hodina','hodiny','hodin')+' výuky':''):'Tento týden nemáš nic naplánováno.';
-  return '<section class="card week"><div class="head-row"><h3>Tento týden</h3><span class="muted">'+txt+'</span></div><div class="wk">'+cells+'</div><div class="legend" style="margin-top:8px"><span><i class="ld dd"></i>termín</span><span><i class="ld ds"></i>výuka</span></div></section>';
-}
-function weekSummary(){
-  var now=new Date(),dow=(now.getDay()+6)%7,st=new Date(now);st.setDate(now.getDate()-dow);
-  var open=allReqs().filter(function(q){return q.r.due&&!q.r.done&&!passed(q.s);}),n=0;
-  for(var i=0;i<7;i++){var dt=new Date(st);dt.setDate(st.getDate()+i);var k=ymd(dt);n+=open.filter(function(q){return q.r.due===k;}).length+D.sessions.filter(function(q){return q.date===k;}).length;}
-  return n?n+' '+plural(n,'věc','věci','věcí'):'nic naplánováno';
-}
 function plural(n,a,b,c){return n===1?a:(n>=2&&n<=4?b:c);}
 function winsCount(){var from=addDays(-6);return allReqs().filter(function(q){return q.r.done&&q.r.doneAt&&q.r.doneAt>=from;}).length;}
 
@@ -683,19 +662,9 @@ function foldCard(id,title,sum,body){
 function viewOverview(){
   var h=studyLine();
   var onb=onboardingCard();
-  if(!D.subjects.length)return h+onb+valueProps()+studyActions();
-  var pct=overallPct(),ct=curTerm(),p=pickNow();
-  var termSubs=D.subjects.filter(function(s){return inTerm(s,ct);});
-  var termPlan=termSubs.reduce(function(a,s){return a+s.credits;},0),termDone=termSubs.reduce(function(a,s){return a+(passed(s)?s.credits:0);},0);
-  var rest=p.up.filter(function(x){return x!==p.x;}).concat(p.ov.filter(function(x){return x!==p.x;}).reverse());
-  var wins=winsCount(),waiting=p.ov.length;
-  h+=nowCard(p)+progressCard()+onb;
-  if(rest.length)h+='<section class="card"><div class="head-row"><h3>Dál na řadě</h3><a class="link" href="#" data-act="go" data-id="deadliny">Všechny termíny'+(rest.length>2?' ('+rest.length+')':'')+'</a></div><ul class="list">'+rest.slice(0,2).map(function(x){return reqRow(x.s,x.r,true);}).join('')+'</ul>'+
-    (waiting?'<p class="soft">Čeká na dořešení: '+waiting+'. Nic se neděje, vybírej po jedné věci.</p>':'')+'</section>';
-  h+=foldCard('tyden','Tento týden',weekSummary(),weekCard());
-  h+=foldCard('predmety','Předměty v '+tlabel(ct.year+' '+ct.sem),termSubs.length+' '+plural(termSubs.length,'předmět','předměty','předmětů'),
-   (termSubs.length?termSubs.map(function(s){var q=prog(s);return '<div class="minirow" style="--c:'+col(s)+'"><span class="nm">'+esc(s.name)+'</span><div class="bar" role="img" aria-label="'+q+' %"><i style="width:'+q+'%"></i></div><span class="p">'+(s.grade?gradeHTML(s):q+' %')+'</span></div>';}).join(''):'<p class="muted">V aktuálním semestru nemáš zapsané žádné předměty.</p>')+
-   '<p style="margin-top:10px"><a class="link" href="#" data-act="go" data-id="predmety">Všechny předměty</a></p>');
+  if(!D.subjects.length&&!D.hasThesis)return h+onb+valueProps()+studyActions();
+  h+=nowCard(pickNow())+onb+viewDeadlines();
+  if(D.subjects.length)h+=progressCard();
   if(D.hasThesis)h+=foldCard('diplomka',thesisLabel(),thesisSum(),thesisCard());
   return h+studyActions();
 }
@@ -773,17 +742,14 @@ function groupHTML(key,title,items,cls,limit,hint){
    (items.length>limit?'<button class="more-btn" type="button" data-act="more" data-id="'+key+'" aria-expanded="'+all+'">'+(all?'Ukázat méně':'Ukázat dalších '+(items.length-limit))+'</button>':'')+'</section>';
 }
 function viewDeadlines(){
-  var h='<div class="head-row"><h2>Termíny</h2></div>';
-  if(!D.subjects.length&&!D.hasThesis)return h+noSubjects();
-  h+=quickAddHTML();
+  var h=quickAddHTML();
   var open=allReqs().filter(function(x){return x.r.due&&!x.r.done&&!passed(x.s);}).sort(function(a,b){return a.r.due<b.r.due?-1:1;});
   var dz=function(f){return open.filter(function(x){return f(diff(x.r.due));});};
   var out='';
-  out+=groupHTML('g-today','Dnes',dz(function(d){return d===0;}),'',5);
-  out+=groupHTML('g-week','Tento týden',dz(function(d){return d>=1&&d<=7;}),'',5);
+  out+=groupHTML('g-today','Dnes',dz(function(d){return d===0;}),'',3);
+  out+=groupHTML('g-week','Tento týden',dz(function(d){return d>=1&&d<=7;}),'',3);
   out+=groupHTML('g-wait','Čeká na dořešení',dz(function(d){return d<0;}).reverse(),'wait',3,'Termín už uplynul. Vyber jednu věc a začni jí, ostatní počkají. Termín jde posunout v nabídce ⋯.');
-  out+=groupHTML('g-later','Později',dz(function(d){return d>7;}),'',5);
-  if(!open.length)out+='<div class="empty">Žádný otevřený termín. Přidej první nahoře nebo si užij klid.</div>';
+  out+=groupHTML('g-later','Později',dz(function(d){return d>7;}),'',2);
   var ct=curTerm(),nodate=allReqs().filter(function(x){return !x.r.due&&!x.r.done&&!passed(x.s)&&(x.s.thesis||inTerm(x.s,ct));});
   out+=groupHTML('g-nodate','Bez termínu v tomto semestru',nodate,'quiet',3);
   var dn=allReqs().filter(function(x){return x.r.done;}).sort(function(a,b){return (a.r.doneAt||'')<(b.r.doneAt||'')?1:-1;});
@@ -942,7 +908,7 @@ function viewThesis(){
 }
 
 function studyActions(){
-  return '<div class="btns" style="margin-top:4px;justify-content:flex-end"><button class="btn small" data-act="edit-study" type="button">Upravit údaje o studiu</button><button class="btn small danger" data-act="del-study" type="button">Smazat studium</button></div>';
+  return '<div class="btns" style="margin-top:4px;justify-content:flex-end">'+(D.subjects.length?'<button class="btn small" data-act="add-session" type="button">Zápis z výuky</button>':'')+'<button class="btn small" data-act="edit-study" type="button">Upravit údaje o studiu</button><button class="btn small danger" data-act="del-study" type="button">Smazat studium</button></div>';
 }
 function gradeText(s){
   if(!s.grade)return 'bez výsledku';
@@ -979,7 +945,7 @@ function emptyStudies(){
 function valueProps(){
   return '<div class="props"><div class="card prop"><b>Jedna věc teď</b><span>Přehled ti ukáže jediný další krok, ne celý seznam povinností.</span></div>'+
    '<div class="card prop"><b>Termíny bez stresu</b><span>Žádné červené výčitky. Co čeká, má klidnou barvu a jde jedním klepnutím posunout.</span></div>'+
-   '<div class="card prop"><b>Propojeno se Stickies</b><span>Podmínky se objeví jako lístky ve vybraném seznamu a jdou udělat v režimu soustředění.</span></div></div>';
+   '<div class="card prop"><b>Propojeno se Stickies</b><span>Podmínky se objeví jako lístky ve vybraném seznamu a odškrtnutí platí na obou místech.</span></div></div>';
 }
 function render(){
   if(!S)return;
@@ -990,8 +956,8 @@ function render(){
     '<button type="button" data-act="add-study" aria-label="Přidat studium" title="Přidat studium">+</button>';
   if(!D){tabs.innerHTML='';$('#view').innerHTML=emptyStudies();return;}
   if(r==='prace'&&!D.hasThesis)r='prehled';
-  tabs.innerHTML=ROUTES.filter(function(x){return x[0]!=='prace'||D.hasThesis;}).map(function(x){return '<a href="#'+x[0]+'" data-act="go" data-id="'+x[0]+'"'+(x[0]===r?' aria-current="page"':'')+'>'+(x[0]==='prace'?thesisLabel():x[1])+'</a>';}).join('');
-  var v={prehled:viewOverview,predmety:viewSubjects,deadliny:viewDeadlines,zapisy:viewSessions,prace:viewThesis}[r]();
+  tabs.innerHTML=ROUTES.filter(function(x){return (x[0]!=='prace'||D.hasThesis)&&(x[0]!=='zapisy'||D.sessions.length||r==='zapisy');}).map(function(x){return '<a href="#'+x[0]+'" data-act="go" data-id="'+x[0]+'"'+(x[0]===r?' aria-current="page"':'')+'>'+(x[0]==='prace'?thesisLabel():x[1])+'</a>';}).join('');
+  var v={prehled:viewOverview,predmety:viewSubjects,zapisy:viewSessions,prace:viewThesis}[r]();
   var af=document.activeElement,active=af&&af.id,caret=(af&&typeof af.selectionStart==='number')?af.selectionStart:null;
   $('#view').innerHTML=v;
   if(active){var el=document.getElementById(active);if(el&&el.focus){try{el.focus();if(caret!=null&&el.setSelectionRange)el.setSelectionRange(caret,caret);}catch(e){}}}

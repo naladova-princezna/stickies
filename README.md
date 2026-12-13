@@ -76,7 +76,20 @@ Jak odhad vzniká (kód je v `stats.js`, testy na umělých datech ověřují, �
 
 **Je to statistika z tvých vlastních záznamů, ne měření a ne zdravotní pomůcka.** Čím víc dní zadáš, tím lepší odhad. Nepravidelný život (nemoc, cestování, zkouškové) odhad zhorší. Když ti nesedí, ignoruj ho.
 
+### Teď a Hlava
+
+Stránka Dnes ukazuje jediný další krok, zbytek je pod „Celý den“. Na stránce Hlava se vysype všechno, co tíží, a rozhoduje se po jedné věci. Ve Směru jsou nejvýš tři cíle s dalším krokem.
+
+### Směr
+Jedna stránka pro věci, které přesahují dnešek. Nahradila v menu samostatné položky Studium a Kariéra.
+- **Priority týdne**: nejvýš 3 úkoly. Ukazují se i na stránce **Dnes** (dokud nejsou na dnešku) a **Nevím, kde začít** je nabízí přednostně. Od soboty se plánuje už další týden. Ukládají se u úkolu (`week` = datum pondělí).
+- Pod nimi, kolik úkolů jsi za posledních 7 dní dokončila v kterých kategoriích.
+- **Studium**: nejbližší termíny na 14 dní, co čeká na dořešení a kredity. **Kariéra**: cíl a rozdělané kurzy s dalším krokem.
+- Ve Studiu je záložka **Teď** (jedna věc, rychlé přidání, termíny). **Zápisy** se ukážou, až nějaký existuje. Kurzy v Kariéře jsou sbalené na jeden řádek.
+
 ### Kariéra
+
+Každý kurz má prioritu **Nutné / Důležité / Bonus**. Seznam je rozdělený do skupin podle priority, v každé je vidět prvních 6 karet a zbytek se rozbalí tlačítkem. Kurzy jde hromadně nahrát přes Účet a záloha → Načíst zálohu (JSON s polem `career`).
 Stránka **Kariéra** v menu je malé kariérní poradenství: nahoře tvůj cíl, pod ním kurzy a certifikace, které k němu potřebuješ.
 - U kurzu zadáš cenu, kolik je **zaplaceno** a kolik máš **našetřeno** (odloženo stranou), jak dlouho trvá **příprava** (hodiny, dny, týdny, měsíce), stav (*Zvažuju*, *Chci udělat*, *Připravuju se*, *Hotovo*) a **další krok**.
 - **Přidat peníze** zapíše, že sis něco odložila, nebo že jsi zaplatila (volitelně z našetřených peněz).
@@ -86,8 +99,8 @@ Stránka **Kariéra** v menu je malé kariérní poradenství: nahoře tvůj cí
 
 ### Studium
 Stránka **Studium** je studijní pomocník navržený tak, aby ses neztratila v povinnostech. Více studií vedle sebe (bakalářské, navazující, jiné).
-- **Přehled** ukazuje nahoře jedinou věc, která je teď na řadě (**Hotovo**, **Soustředit se** ve Stickies, **Posunout termín**). Pod ní je na řadě pár dalších věcí, týdenní pás s termíny a výukou, postup ke státnicím (kredity, průměr), kolik věcí jsi splnila za 7 dní a předměty tohoto semestru. Nový uživatel dostane krátkého průvodce nastavením.
-- **Termíny**: rychlé přidání jednou řádkou (text, předmět, termín jedním klepnutím, Enter), skupiny Dnes, Tento týden, Čeká na dořešení (klidná barva, žádná červená), Později, Bez termínu a Splněné. Každá skupina ukazuje jen pár položek, zbytek je za tlačítkem. Každá akce jde vrátit tlačítkem **Zpět**.
+- **Teď** ukazuje nahoře jedinou věc, která je na řadě (**Hotovo**, **Až jindy**), pod ní termíny, kredity a sbalenou práci. Nový uživatel dostane krátkého průvodce nastavením.
+- **Termíny** (na záložce Teď): rychlé přidání jednou řádkou (text, předmět, termín jedním klepnutím, Enter), skupiny Dnes, Tento týden, Čeká na dořešení (klidná barva, žádná červená), Později, Bez termínu a Splněné. Každá skupina ukazuje jen pár položek, zbytek je za tlačítkem. Každá akce jde vrátit tlačítkem **Zpět**.
 - **Předměty**: kompaktní seznam, který se po klepnutí rozbalí na podmínky. Filtr semestru a statutu, **Vložit víc najednou** (jeden předmět na řádek, zkratka a kredity jsou volitelné). Splněné předměty jsou sbalené.
 - **Zápisy** z přednášek a cvičení, **Práce** (závěrečná práce, viz níže).
 
