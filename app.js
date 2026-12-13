@@ -510,7 +510,7 @@
     if (reduceMotion()) return;
     const n = big ? 42 : 14;
     const cx = rect.left + (rect.width || 0) / 2, cy = rect.top + (rect.height || 0) / 2;
-    const colors = ["#7c6cff", "#1fe0b8", "#ff7ab0", "#ffc861", "#5cc8ff", "#a4ec7a"];
+    const colors = ["#8a7cc4", "#5e9c8c", "#c27d93", "#c29b45", "#6f97bd", "#86a35c"];
     for (let i = 0; i < n; i++) {
       const a = Math.random() * Math.PI * 2, d = (big ? 140 : 60) + Math.random() * (big ? 220 : 70);
       const s = h("span", { class: "confetti", "aria-hidden": "true" });
@@ -852,6 +852,7 @@
     const typed = active && active.tagName === "INPUT" && active.dataset && active.dataset.k ? active.value : null;
     pendingFocus = null;
 
+    document.body.dataset.view = ROUTE.name;
     renderSide();
     $("view-today").hidden = ROUTE.name !== "dnes";
     $("view-backlog").hidden = ROUTE.name !== "zasobnik";
@@ -2224,8 +2225,10 @@
       mindLink].filter(Boolean));
   }
   const dayBox = $("day-rest");
-  dayBox.open = store.get("stickies:dayopen", false) === true;
-  dayBox.addEventListener("toggle", () => store.set("stickies:dayopen", dayBox.open));
+  /* Na počítači je místa dost, celý den je otevřený; na mobilu sbalený. Volba se pamatuje zvlášť. */
+  const dayKeyPref = window.matchMedia("(min-width: 861px)").matches ? "stickies:dayopen-pc" : "stickies:dayopen";
+  dayBox.open = store.get(dayKeyPref, dayKeyPref.endsWith("-pc")) === true;
+  dayBox.addEventListener("toggle", () => store.set(dayKeyPref, dayBox.open));
 
   /* ---------- Hlava: vysypat a po jedné věci rozhodnout ---------- */
   const PARK_DAYS = 7;
@@ -2332,7 +2335,7 @@
     return e;
   };
   const fmtDM = (s) => { const d = parseDay(s); return `${d.getDate()}. ${d.getMonth() + 1}.`; };
-  const C_ENERGY = "#1fe0b8", C_LOAD = "#a99bff";
+  const C_ENERGY = "#3d6b59", C_LOAD = "#6d5fb0";
   const CONF = { none: "Zatím málo dat", low: "Orientačně, zatím málo dní", mid: "Předběžný odhad", high: "Odhad s nalezeným cyklem" };
 
   function lineChart(st) {
