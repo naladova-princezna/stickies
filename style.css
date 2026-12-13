@@ -1123,3 +1123,16 @@ dialog.start { width: min(460px, 92vw); }
 .course-fold > summary h3 { margin: 0; font-size: 17px; }
 .course-short { font-size: 14px; font-weight: 700; color: var(--fg2); }
 .course-body { display: grid; gap: 10px; margin-top: 10px; }
+
+/* ---------- Asistent ---------- */
+.ai-panel { margin-bottom: 16px; }
+#view-compass > .panel { margin-bottom: 16px; }
+#ai-dump, #direction { width: 100%; }
+.ai-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+.ai-actions .fine { margin: 0; flex: 1; min-width: 200px; }
+.ai-result { margin-top: 12px; }
+.ai-push { border-left: 3px solid #ffc861; padding-left: 10px; }
+.ai-row { display: flex; gap: 10px; align-items: flex-start; padding: 10px; border-radius: 14px; background: var(--surface); cursor: pointer; }
+.ai-row input { width: 22px; height: 22px; flex: none; accent-color: #7c6cff; }
+#dump-link { margin-left: 8px; text-decoration: none; }
+@media (max-width: 480px) { #dump-link { margin: 8px 0 0; } }

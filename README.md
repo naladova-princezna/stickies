@@ -83,6 +83,11 @@ Jedna stránka pro věci, které přesahují dnešek. Nahradila v menu samostatn
 - **Studium**: nejbližší termíny na 14 dní, co čeká na dořešení a kredity. **Kariéra**: cíl a rozdělané kurzy s dalším krokem.
 - Ve Studiu je záložka **Teď** (jedna věc, rychlé přidání, termíny). **Zápisy** se ukážou, až nějaký existuje. Kurzy v Kariéře jsou sbalené na jeden řádek.
 
+### Asistent (Claude)
+Na stránce **Směr** napíšeš nebo nadiktuješ, co je nového a co na tebe padá. Claude navrhne nové úkoly, přeřazení, priority týdne, úpravu pole **Můj směr** a jeden další krok. Nic se nezmění, dokud nedáš **Použít vybrané**, a jde to vrátit tlačítkem Zpět.
+
+Běží v Supabase Edge Function `asistent` (`supabase/functions/asistent`). Potřebuje dva secrets: `ANTHROPIC_API_KEY` (z Claude Console, platí se zvlášť podle spotřeby) a `AI_USERS` (e-maily, které ho smí používat). Do API se posílá text z pole, směr, kariérní cíl, kategorie, otevřené úkoly, termíny ze studia a rozdělané kurzy.
+
 ### Kariéra
 
 Každý kurz má prioritu **Nutné / Důležité / Bonus**. Seznam je rozdělený do skupin podle priority, v každé je vidět prvních 6 karet a zbytek se rozbalí tlačítkem. Kurzy jde hromadně nahrát přes Účet a záloha → Načíst zálohu (JSON s polem `career`).
