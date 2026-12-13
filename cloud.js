@@ -164,11 +164,8 @@
     }
   }
 
-  /** Návrh od asistenta (Edge Function). Klíč k API je jen na serveru. */
-  const ask = (payload) => authed("/functions/v1/asistent", { method: "POST", body: payload });
-
   window.StickiesCloud = {
-    ask, CloudError, signIn, signUp, resetPassword, setPassword, signOut, consumeHash, getDoc, putDoc,
+    CloudError, signIn, signUp, resetPassword, setPassword, signOut, consumeHash, getDoc, putDoc,
     session: () => sess,
   };
 })();

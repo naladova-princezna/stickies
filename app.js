@@ -194,8 +194,8 @@
   const money = (v) => (Number.isFinite(+v) ? Math.max(0, Math.min(10000000, Math.round(+v))) : 0);
   function nCareer(x) {
     if (!x || !x.id) return null;
-    const o = x.id === "goal" || x.id === "direction"
-      ? { id: x.id, kind: x.id, text: String(x.text || "").slice(0, x.id === "goal" ? 400 : 600), updated_at: x.updated_at || EPOCH }
+    const o = x.id === "goal"
+      ? { id: "goal", kind: "goal", text: String(x.text || "").slice(0, 400), updated_at: x.updated_at || EPOCH }
       : {
           id: String(x.id), kind: "course",
           name: String(x.name || "Kurz").slice(0, 80),
@@ -2134,7 +2134,6 @@
   }
 
   function renderCompass() {
-    if (document.activeElement !== $("direction")) $("direction").value = careerNote("direction");
     const mon = planMonday(), sun = new Date(mon); sun.setDate(mon.getDate() + 6);
     $("week-range").textContent = `Týden ${dShort(mon)} až ${dShort(sun)}`;
 
@@ -2181,150 +2180,6 @@
   }
 
   $("week-add").addEventListener("change", (e) => { if (e.target.value) setWeek(e.target.value, true); });
-
-  /* ---------- Asistent: vysypat, zkontrolovat návrh, použít ---------- */
-  const careerNote = (id) => { const x = (state.career || []).find((y) => y.id === id && !y.deleted); return x ? x.text : ""; };
-  const ai = { busy: false, plan: null, off: new Set(), last: null };
-  const LANE_TXT = { fire: "Hoří deadline", prio: "Priorita", wait: "Počká" };
-  const STATUS_TXT = { today: "na dnes", backlog: "zpět do zásobníku", done: "hotovo" };
-
-  function saveNote(s, id, text) {
-    s.career = s.career || [];
-    const x = s.career.find((y) => y.id === id);
-    if (x) { x.text = text; delete x.deleted; } else s.career.push({ id, kind: id, text, updated_at: nowIso() });
-  }
-
-  /** Co se posílá ven. Záměrně bez energie, cyklu, poznámek a peněz. */
-  function aiPayload(dump) {
-    const w = weekId(), sd = studyDigest();
-    return {
-      dump, today: dayKey(), direction: careerNote("direction"), goal: careerNote("goal"), previous: ai.last,
-      categories: liveCats().map((c) => ({ id: c.id, name: c.name })),
-      tasks: liveTasks().filter((t) => t.status !== "done").slice(0, 250)
-        .map((t) => ({ id: t.id, text: t.text, category_id: t.category_id, status: t.status, lane: laneOf(t), effort: t.effort, week: t.week === w })),
-      study_deadlines: sd.soon.slice(0, 15), study_overdue: sd.waiting,
-      courses: liveCourses().filter((c) => c.status === "prep" || c.status === "plan").slice(0, 10).map((c) => ({ name: c.name, next: c.next })),
-    };
-  }
-
-  /** Z odpovědi nechá jen to, co dává smysl vůči aktuálním datům. */
-  function aiClean(p) {
-    const cats = new Set(liveCats().map((c) => c.id)), cut = (v, n) => String(v || "").trim().slice(0, n);
-    const changes = (p.changes || []).map((c) => {
-      const t = taskById(c.id);
-      if (!t || t.deleted) return null;
-      const lane = LANE_TXT[c.lane] && c.lane !== laneOf(t) ? c.lane : "";
-      const status = STATUS_TXT[c.status] && c.status !== t.status ? c.status : "";
-      const inWeek = t.week === weekId();
-      const week = (c.week === "add" && !inWeek) || (c.week === "remove" && inWeek) ? c.week : "";
-      return lane || status || week ? { id: t.id, lane, status, week, reason: cut(c.reason, 200) } : null;
-    }).filter(Boolean);
-    const news = (p.new_tasks || []).filter((t) => cut(t.text, 200) && cats.has(t.category_id)).slice(0, 15);
-    const direction = cut(p.direction, 600);
-    return {
-      summary: cut(p.summary, 600), pushback: cut(p.pushback, 600), question: cut(p.question, 300), next_move: cut(p.next_move, 300),
-      direction: direction !== careerNote("direction") ? direction : "", changes, news,
-    };
-  }
-
-  function aiRow(key, title, meta, reason) {
-    return h("li", null, h("label", { class: "ai-row" },
-      h("input", { type: "checkbox", checked: ai.off.has(key) ? false : true, "data-k": "ai:" + key,
-        on: { change: (e) => { if (e.target.checked) ai.off.delete(key); else ai.off.add(key); } } }),
-      h("span", { class: "dir-text" }, title, h("small", null, meta), reason ? h("small", null, reason) : null)));
-  }
-
-  function renderProposal() {
-    const box = $("ai-proposal"), p = ai.plan;
-    $("ai-send").disabled = ai.busy;
-    $("ai-send").textContent = ai.busy ? "Přemýšlím…" : "Navrhnout plán";
-    if (!p) { box.replaceChildren(); return; }
-    const rows = [];
-    if (p.direction) rows.push(aiRow("dir", "Nový směr", p.direction, ""));
-    for (const c of p.changes) {
-      const t = taskById(c.id);
-      if (!t) continue;
-      const meta = [c.lane && LANE_TXT[c.lane], c.status && STATUS_TXT[c.status], c.week === "add" && "priorita týdne", c.week === "remove" && "ven z priorit týdne"].filter(Boolean).join(" · ");
-      rows.push(aiRow("c:" + c.id, t.text, meta, c.reason));
-    }
-    p.news.forEach((t, i) => {
-      const meta = ["nový", (catById(t.category_id) || {}).name, LANE_TXT[t.lane], t.today && "na dnes", t.week && "priorita týdne"].filter(Boolean).join(" · ");
-      rows.push(aiRow("n:" + i, t.text, meta, t.first_step ? "První krok: " + t.first_step : t.reason));
-    });
-    box.replaceChildren(h("div", { class: "ai-result" },
-      p.summary ? h("p", null, p.summary) : null,
-      p.pushback ? h("p", { class: "ai-push" }, h("strong", null, "Pozor: "), p.pushback) : null,
-      p.next_move ? h("p", null, h("strong", null, "Teď udělej: "), p.next_move) : null,
-      p.question ? h("p", null, h("strong", null, "Otázka: "), p.question, " Odpověz do pole nahoře.") : null,
-      rows.length ? h("ul", { class: "dir-list" }, ...rows) : h("p", { class: "muted" }, "Žádné změny nenavrhuju."),
-      h("div", { class: "ai-actions" },
-        rows.length ? h("button", { type: "button", class: "btn btn-primary", on: { click: applyPlan } }, "Použít vybrané") : null,
-        h("button", { type: "button", class: "btn", on: { click: () => { ai.plan = null; renderProposal(); } } }, "Zahodit"))));
-  }
-
-  function applyPlan() {
-    const p = ai.plan;
-    if (!p) return;
-    const on = (k) => !ai.off.has(k), w = weekId();
-    let skipped = 0;
-    commit((s) => {
-      let inWeek = s.tasks.filter((t) => !t.deleted && t.week === w).length;
-      let pos = Date.now();
-      const addWeek = (t) => { if (t.week === w) return; if (inWeek >= WEEK_LIMIT) { skipped++; return; } t.week = w; inWeek++; };
-      if (p.direction && on("dir")) saveNote(s, "direction", p.direction);
-      // nejdřív odebrání z priorit, ať se uvolní místo pro nové
-      for (const c of p.changes) {
-        const t = s.tasks.find((x) => x.id === c.id && !x.deleted);
-        if (t && on("c:" + c.id) && c.week === "remove") { delete t.week; inWeek--; }
-      }
-      for (const c of p.changes) {
-        const t = s.tasks.find((x) => x.id === c.id && !x.deleted);
-        if (!t || !on("c:" + c.id)) continue;
-        if (c.lane) t.lane = c.lane;
-        if (c.status) { t.status = c.status; t.done_at = c.status === "done" ? nowIso() : null; if (c.status === "today") t.pos = pos++; }
-        if (c.week === "add") addWeek(t);
-      }
-      p.news.forEach((n, i) => {
-        if (!on("n:" + i)) return;
-        const step = String(n.first_step || "").trim();
-        const t = {
-          id: uuid(), category_id: n.category_id, text: n.text.trim().slice(0, 200), status: n.today ? "today" : "backlog", done_at: null, pos: pos++,
-          effort: EFFORTS.includes(n.effort) ? n.effort : "medium", lane: LANES.includes(n.lane) ? n.lane : "wait",
-          steps: step ? [{ id: uuid(), text: step.slice(0, 200), done: false }] : [], updated_at: nowIso(),
-        };
-        if (n.week) addWeek(t);
-        s.tasks.push(t);
-      });
-    }, "Plán použit.");
-    ai.plan = null;
-    $("ai-dump").value = "";
-    store.set(DUMP_KEY, "");
-    $("ai-status").textContent = skipped ? `Priority týdne jsou nejvýš ${WEEK_LIMIT}, ${skipped} se už nevešlo.` : "";
-    renderProposal();
-  }
-
-  const DUMP_KEY = "stickies:dump";
-  $("ai-dump").value = store.get(DUMP_KEY, "");
-  $("ai-dump").addEventListener("input", (e) => store.set(DUMP_KEY, e.target.value));
-  $("ai-form").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const dump = $("ai-dump").value.trim();
-    if (!dump) { $("ai-dump").focus(); return; }
-    if (ai.busy) return;
-    ai.busy = true; ai.plan = null; ai.off.clear(); $("ai-status").textContent = ""; renderProposal();
-    try {
-      const res = await window.StickiesCloud.ask(aiPayload(dump));
-      ai.plan = aiClean(res);
-      ai.last = { dump, summary: ai.plan.summary, question: ai.plan.question };
-    } catch (err) {
-      $("ai-status").textContent = err.status === 404 ? "Asistent na serveru ještě není nasazený." : err.message || "Nepovedlo se. Text ti zůstal v poli.";
-    }
-    ai.busy = false; renderProposal();
-  });
-  $("direction").addEventListener("change", () => {
-    const text = $("direction").value.trim().slice(0, 600);
-    commit((s) => saveNote(s, "direction", text));
-  });
 
   /* ---------- Přehled: historie, statistiky, odhad ---------- */
   const svgEl = (tag, attrs, ...kids) => {

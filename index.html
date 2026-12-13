@@ -157,7 +157,6 @@
               <h1 id="h-today">Dnes</h1>
               <p class="muted" id="progress-text"></p>
               <button id="start-me" class="btn btn-primary btn-start" type="button"><svg class="i"><use href="#i-sparkle"/></svg>Nevím, kde začít</button>
-              <a id="dump-link" class="btn" href="#/smer">Vysypat hlavu</a>
             </div>
             <div class="ring" aria-hidden="true">
               <svg viewBox="0 0 72 72" width="72" height="72">
@@ -277,26 +276,6 @@
               <h1 id="h-compass">Směr</h1>
             </div>
           </div>
-          <section class="panel ai-panel" aria-labelledby="h-ai">
-            <header class="panel-head"><h2 id="h-ai">Vysyp to Claudovi</h2></header>
-            <form id="ai-form">
-              <label class="sr-only" for="ai-dump">Co je nového a co na tebe padá</label>
-              <textarea id="ai-dump" rows="4" maxlength="6000" placeholder="Co je nového, co na tebe padá, co hoří, na co nemáš kapacitu… Klidně nadiktuj z klávesnice."></textarea>
-              <div class="ai-actions">
-                <button id="ai-send" class="btn btn-primary" type="submit">Navrhnout plán</button>
-                <span class="fine">Claudovi se pošle tenhle text, směr, otevřené úkoly, termíny a kurzy.</span>
-              </div>
-            </form>
-            <p id="ai-status" class="muted" role="status" aria-live="polite"></p>
-            <div id="ai-proposal"></div>
-          </section>
-
-          <section class="panel" aria-labelledby="h-direction">
-            <header class="panel-head"><h2 id="h-direction">Můj směr</h2></header>
-            <label class="sr-only" for="direction">Můj směr</label>
-            <textarea id="direction" rows="3" maxlength="600" placeholder="Na co se teď soustředím a co vědomě počká."></textarea>
-          </section>
-
           <section class="panel" aria-labelledby="h-week">
             <header class="panel-head"><h2 id="h-week">Priority týdne</h2><span class="count" id="week-n">0</span></header>
             <ul id="week-list" class="dir-list"></ul>
