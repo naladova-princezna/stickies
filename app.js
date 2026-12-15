@@ -14,10 +14,11 @@
   const EFFORTS = ["light", "medium", "hard"];
   const EFFORT_LABEL = { light: "Lehký", medium: "Střední", hard: "Náročný" };
   /* Skupiny lístků v zásobníku: co hoří, co je priorita a co počká */
-  const LANES = ["fire", "doing", "prio", "wait", "block"];
-  const LANE_LABEL = { fire: "Hoří deadline", doing: "V procesu", prio: "Priorita", block: "Zablokováno", wait: "Počká" };
-  const LANE_HINT = { fire: "Termín je blízko nebo už uplynul.", doing: "Na tom právě pracuješ nebo je to rozdělané.", prio: "Důležité, ale ještě nehoří.", block: "Důležité, ale teď na tom nejde nic dělat (čekáš na někoho nebo na něco).", wait: "Může chvíli počkat, nic se neděje." };
-  const laneOf = (t) => (LANES.includes(t.lane) ? t.lane : "wait");
+  const LANES = ["fire", "doing", "wait", "block"];
+  const normLane = (l) => (l === "prio" ? "fire" : LANES.includes(l) ? l : "wait");   // dřívější skupina Priorita je teď součástí Hoří
+  const LANE_LABEL = { fire: "Hoří", doing: "V procesu", block: "Zablokováno", wait: "Počká" };
+  const LANE_HINT = { fire: "Blíží se termín nebo je to priorita.", doing: "Na tom právě pracuješ nebo je to rozdělané.", block: "Důležité, ale teď na tom nejde nic dělat (čekáš na někoho nebo na něco).", wait: "Může chvíli počkat, nic se neděje." };
+  const laneOf = (t) => normLane(t.lane);
   const STATUSES = ["today", "backlog", "done"];
   const TOMBSTONE_DAYS = 60;
   const SAVE_DELAY = 1500;
@@ -134,7 +135,7 @@
       done_at: t.done_at || null,
       pos: Number(t.pos) || 0,
       effort: EFFORTS.includes(t.effort) ? t.effort : "medium",
-      lane: LANES.includes(t.lane) ? t.lane : "wait",
+      lane: normLane(t.lane),
       steps: (Array.isArray(t.steps) ? t.steps : [])
         .filter((s) => s && String(s.text || "").trim())
         .map((s) => ({ id: String(s.id || uuid()), text: String(s.text).slice(0, 200), done: Boolean(s.done) })),
@@ -905,7 +906,7 @@
 
     const box = $("side-cats");
     box.replaceChildren(...cats.map((c) => {
-      const n = liveTasks().filter((t) => t.category_id === c.id && t.status !== "done" && laneOf(t) !== "doing" && laneOf(t) !== "block").length;   // rozdělané a zablokované se do počtu nepočítají
+      const n = liveTasks().filter((t) => t.category_id === c.id && t.status !== "done" && laneOf(t) === "fire").length;   // počítá se jen to, co hoří; V procesu, Počká a Zablokováno ne
       return h("a", {
         class: `nav-item c-${c.color}`, href: "#/kat/" + c.id, "data-k": "cat:" + c.id,
         "aria-current": ROUTE.name === "kat" && ROUTE.id === c.id ? "page" : false,
@@ -1002,7 +1003,7 @@
     if (fits) foot.append(h("span", { class: "chip chip-fit" }, "Sedí na dnes"));
     if (mode === "backlog" && o.lanePick) {
       const sel = h("select", {
-        class: `lane-sel lane-${laneOf(t)}`, "aria-label": `Skupina lístku: ${t.text}`, title: "Hoří deadline, Priorita, Zablokováno nebo Počká", "data-k": "lane:" + t.id,
+        class: `lane-sel lane-${laneOf(t)}`, "aria-label": `Skupina lístku: ${t.text}`, title: "Hoří, V procesu, Počká nebo Zablokováno", "data-k": "lane:" + t.id,
         on: { click: (e) => e.stopPropagation(), change: (e) => { e.stopPropagation(); act.setLane(t.id, e.target.value); } },
       }, ...LANES.map((k) => h("option", { value: k }, LANE_LABEL[k])));
       sel.value = laneOf(t);
@@ -1217,10 +1218,10 @@
   /* ---------- Nevím, kde začít (úkolová paralýza) ---------- */
   const help = { skip: new Set(), id: null };
 
-  /** Pořadí návrhů: co už je na dnes, pak Hoří, Priorita, Počká; uvnitř od nejlehčího. */
+  /** Pořadí návrhů: co už je na dnes, pak Hoří, V procesu, Počká; uvnitř od nejlehčího. */
   function starterQueue() {
     const effortRank = { light: 0, medium: 1, hard: 2 };
-    const laneRank = { fire: 0, doing: 1, prio: 2, wait: 3, block: 4 };
+    const laneRank = { fire: 0, doing: 1, wait: 2, block: 3 };
     return liveTasks().filter((t) => t.status !== "done" && laneOf(t) !== "block")
       .sort((x, y) => (x.status === "today" ? 0 : 1) - (y.status === "today" ? 0 : 1)
         || (x.week === weekId() ? 0 : 1) - (y.week === weekId() ? 0 : 1)
@@ -1235,7 +1236,6 @@
     if (t.week === weekId()) parts.push("je to priorita týdne");
     if (laneOf(t) === "fire") parts.push("hoří");
     else if (laneOf(t) === "doing") parts.push("už je rozdělaný");
-    else if (laneOf(t) === "prio") parts.push("je to priorita");
     parts.push(t.effort === "light" ? "je lehký" : t.effort === "medium" ? "zvládneš ho v jednom bloku" : "půjde po malých krocích");
     const txt = parts.join(", ");
     return txt.charAt(0).toUpperCase() + txt.slice(1) + ".";
@@ -1290,7 +1290,6 @@
   const BOARD_COLS = [
     { key: "fire", label: LANE_LABEL.fire, hint: LANE_HINT.fire },
     { key: "doing", label: LANE_LABEL.doing, hint: LANE_HINT.doing },
-    { key: "prio", label: LANE_LABEL.prio, hint: LANE_HINT.prio },
     { key: "wait", label: LANE_LABEL.wait, hint: LANE_HINT.wait },
     { key: "block", label: LANE_LABEL.block, hint: LANE_HINT.block },
   ];
@@ -2800,7 +2799,7 @@
     const text = `${c.name}: ${c.next}`.slice(0, 200);
     if (liveTasks().some((t) => t.status !== "done" && t.text === text)) { toast("Tenhle krok už v úkolech máš."); return; }
     commit((s) => {
-      s.tasks.push({ id: uuid(), category_id: cat.id, text, status: "backlog", done_at: null, pos: Date.now(), effort: "medium", lane: "prio", steps: [], updated_at: nowIso() });
+      s.tasks.push({ id: uuid(), category_id: cat.id, text, status: "backlog", done_at: null, pos: Date.now(), effort: "medium", lane: "fire", steps: [], updated_at: nowIso() });
     }, `Krok přidán do kategorie ${cat.name}.`, { action: { label: "Otevřít", fn: () => { location.hash = "#/kat/" + cat.id; } } });
   }
 
@@ -3136,7 +3135,7 @@
     if (!text) { toast("Nejdřív napiš další krok."); return false; }
     if (!cat) { toast("Nejdřív si přidej kategorii."); return false; }
     commit((s) => {
-      s.tasks.push(nTask({ id: uuid(), category_id: cat.id, text, status: "backlog", lane: "prio", pos: Date.now(), effort: "light", updated_at: nowIso() }));
+      s.tasks.push(nTask({ id: uuid(), category_id: cat.id, text, status: "backlog", lane: "fire", pos: Date.now(), effort: "light", updated_at: nowIso() }));
       const g = s.mind.find((x) => x.id === id); if (g) g.next = "";
     }, `Přidáno do zásobníku (${cat.name}).`);
     return true;
