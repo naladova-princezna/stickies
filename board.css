@@ -397,7 +397,11 @@ body.is-dragging .card-more { opacity: 0; }
 #plan-calshow[aria-pressed="false"] { opacity: .75; }
 
 /* dialog Kalendáře */
-.cal-box { display: grid; gap: 12px; min-width: min(520px, 86vw); }
+.cal-box { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; width: 100%; min-width: 0; }
+.cal-box > *, .cal-add > *, .cal-add .field { min-width: 0; }
+.cal-box input[type="text"], .cal-box input[type="url"] { width: 100%; max-width: 100%; box-sizing: border-box; }
+.cal-master-row { justify-self: start; max-width: 100%; }
+#cal-dialog { width: min(560px, calc(100vw - 24px)); }
 .cal-box h2 { font-size: 20px; }
 .cal-box h3 { font-size: 15px; margin-bottom: 4px; }
 .cal-lead { color: var(--muted); font-size: 14px; }
