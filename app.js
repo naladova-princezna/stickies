@@ -14,9 +14,9 @@
   const EFFORTS = ["light", "medium", "hard"];
   const EFFORT_LABEL = { light: "Lehký", medium: "Střední", hard: "Náročný" };
   /* Skupiny lístků v zásobníku: co hoří, co je priorita a co počká */
-  const LANES = ["fire", "prio", "wait"];
-  const LANE_LABEL = { fire: "Hoří deadline", prio: "Priorita", wait: "Počká" };
-  const LANE_HINT = { fire: "Termín je blízko nebo už uplynul.", prio: "Důležité, ale ještě nehoří.", wait: "Může chvíli počkat, nic se neděje." };
+  const LANES = ["fire", "prio", "block", "wait"];
+  const LANE_LABEL = { fire: "Hoří deadline", prio: "Priorita", block: "Zablokováno", wait: "Počká" };
+  const LANE_HINT = { fire: "Termín je blízko nebo už uplynul.", prio: "Důležité, ale ještě nehoří.", block: "Důležité, ale teď na tom nejde nic dělat (čekáš na někoho nebo na něco).", wait: "Může chvíli počkat, nic se neděje." };
   const laneOf = (t) => (LANES.includes(t.lane) ? t.lane : "wait");
   const STATUSES = ["today", "backlog", "done"];
   const TOMBSTONE_DAYS = 60;
@@ -143,6 +143,10 @@
     if (Number(t.est) >= 5) o.est = Math.min(600, Math.round(Number(t.est) / 5) * 5);
     if (t.link && t.link.r) o.link = { s: String(t.link.s || ""), r: String(t.link.r), x: String(t.link.x || ""), c: String(t.link.c || ""), d: Boolean(t.link.d) };
     if (/^\d{4}-\d{2}-\d{2}$/.test(t.week || "")) o.week = t.week;
+    if (t.plan && /^\d{4}-\d{2}-\d{2}$/.test(t.plan.d || "")) {
+      const ps = Math.max(0, Math.min(1425, Math.round(Number(t.plan.s) / 5) * 5)), pm = Math.max(15, Math.min(720, Math.round(Number(t.plan.m) / 5) * 5));
+      if (Number.isFinite(ps) && Number.isFinite(pm)) o.plan = { d: t.plan.d, s: ps, m: pm };
+    }
     if (t.routine_id) { o.routine_id = String(t.routine_id); o.routine_item = String(t.routine_item || ""); }
     if (t.deleted) o.deleted = true;
     return o;
@@ -816,20 +820,21 @@
   /* =====================================================================
      Routing
      ===================================================================== */
-  let ROUTE = { name: "dnes" };
+  let ROUTE = { name: "nastenka" };
 
   function parseRoute() {
-    const m = (location.hash || "").match(/^#\/(dnes|zasobnik|rutiny|prehled|kat|studium|kariera|smer|hlava)(?:\/([\w-]+))?$/);
-    if (!m) return { name: "dnes" };
+    const m = (location.hash || "").match(/^#\/(nastenka|plan|dnes|zasobnik|rutiny|prehled|kat|studium|kariera|smer|hlava)(?:\/([\w-]+))?$/);
+    if (!m) return { name: "nastenka" };
+    if (m[1] === "zasobnik") return { name: "nastenka" };
     if (m[1] === "studium") return { name: "studium", sub: m[2] || "" };
-    if (m[1] === "kat") return catById(m[2]) ? { name: "kat", id: m[2] } : { name: "dnes", fix: true };
+    if (m[1] === "kat") return catById(m[2]) ? { name: "kat", id: m[2] } : { name: "nastenka", fix: true };
     return { name: m[1] };
   }
 
   function applyRoute(initial) {
     const prev = ROUTE;
     ROUTE = parseRoute();
-    if (ROUTE.fix) { ROUTE = { name: "dnes" }; history.replaceState(null, "", "#/dnes"); }
+    if (ROUTE.fix) { ROUTE = { name: "nastenka" }; history.replaceState(null, "", "#/nastenka"); }
     closeSide();
     if (!initial && (prev.name !== ROUTE.name || prev.id !== ROUTE.id)) {
       window.scrollTo(0, 0);
@@ -845,7 +850,7 @@
      ===================================================================== */
   function render() {
     // pokud mezitím zmizela kategorie, ze které se právě díváme
-    if (ROUTE.name === "kat" && !catById(ROUTE.id)) { ROUTE = { name: "dnes" }; history.replaceState(null, "", "#/dnes"); }
+    if (ROUTE.name === "kat" && !catById(ROUTE.id)) { ROUTE = { name: "nastenka" }; history.replaceState(null, "", "#/nastenka"); }
 
     const active = document.activeElement;
     const focusKey = pendingFocus || (active && active.dataset ? active.dataset.k : null);
@@ -854,9 +859,9 @@
 
     document.body.dataset.view = ROUTE.name;
     renderSide();
+    $("view-board").hidden = ROUTE.name !== "nastenka" && ROUTE.name !== "kat";
+    $("view-plan").hidden = ROUTE.name !== "plan";
     $("view-today").hidden = ROUTE.name !== "dnes";
-    $("view-backlog").hidden = ROUTE.name !== "zasobnik";
-    $("view-cat").hidden = ROUTE.name !== "kat";
     $("view-routines").hidden = ROUTE.name !== "rutiny";
     $("view-stats").hidden = ROUTE.name !== "prehled";
     $("view-study").hidden = ROUTE.name !== "studium";
@@ -864,14 +869,14 @@
     $("view-compass").hidden = ROUTE.name !== "smer";
     $("view-mind").hidden = ROUTE.name !== "hlava";
     if (ROUTE.name === "dnes") renderToday();
-    else if (ROUTE.name === "zasobnik") renderBacklog();
     else if (ROUTE.name === "rutiny") renderRoutines();
     else if (ROUTE.name === "prehled") renderStats();
     else if (ROUTE.name === "studium") renderStudy();
     else if (ROUTE.name === "kariera") renderCareer();
     else if (ROUTE.name === "smer") renderCompass();
     else if (ROUTE.name === "hlava") renderMind();
-    else renderCat();
+    else if (ROUTE.name === "plan") renderPlan();
+    else renderBoard();
     renderComposerOptions();
     setTitle();
 
@@ -888,13 +893,12 @@
   function renderSide() {
     const cats = liveCats();
     const open = todayOpen().length;
-    const backlog = liveTasks().filter((t) => t.status === "backlog").length;
     for (const a of qa("[data-route]")) {
       const here = ROUTE.name === "studium" || ROUTE.name === "kariera" ? "smer" : ROUTE.name;
       if (a.dataset.route === here) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     }
-    setBadge("nav-today-n", open); setBadge("nav-backlog-n", backlog);
-    setBadge("tab-today-n", open); setBadge("tab-backlog-n", backlog);
+    setBadge("nav-today-n", open);
+    setBadge("tab-today-n", open);
     setBadge("nav-mind-n", worries().length); setBadge("tab-mind-n", worries().length);
     setBadge("nav-routines-n", dueRoutines().length);
 
@@ -910,9 +914,9 @@
   }
 
   /* ---------- Lístek ---------- */
-  const TODAY_LIMIT = 5, COL_LIMIT = 6, LANE_LIMIT = 8;
+  const TODAY_LIMIT = 5;
   const openNotes = new Map();          // id úkolu → rozbalen?
-  const ui = { allToday: false, allBack: {}, allLane: {}, backView: store.get("stickies:backview", "lanes") === "cats" ? "cats" : "lanes" };
+  const ui = { allToday: false };
   let pendingFocus = null;
 
   const isOpenNote = (t, o) => t.status !== "done" && (openNotes.has(t.id) ? openNotes.get(t.id) : Boolean(o.now && t.steps.length));
@@ -997,7 +1001,7 @@
     if (fits) foot.append(h("span", { class: "chip chip-fit" }, "Sedí na dnes"));
     if (mode === "backlog" && o.lanePick) {
       const sel = h("select", {
-        class: `lane-sel lane-${laneOf(t)}`, "aria-label": `Skupina lístku: ${t.text}`, title: "Hoří deadline, Priorita nebo Počká", "data-k": "lane:" + t.id,
+        class: `lane-sel lane-${laneOf(t)}`, "aria-label": `Skupina lístku: ${t.text}`, title: "Hoří deadline, Priorita, Zablokováno nebo Počká", "data-k": "lane:" + t.id,
         on: { click: (e) => e.stopPropagation(), change: (e) => { e.stopPropagation(); act.setLane(t.id, e.target.value); } },
       }, ...LANES.map((k) => h("option", { value: k }, LANE_LABEL[k])));
       sel.value = laneOf(t);
@@ -1054,7 +1058,7 @@
       box.replaceChildren(emptyEl("Zatím nic na dnes", "Vyber úkol ze zásobníku, přidej nový, nebo ti pomůžu začít.",
         h("div", { class: "empty-actions" },
           h("button", { class: "btn btn-primary", type: "button", on: { click: pickForMe } }, icon("sparkle"), "Nevím, kde začít"),
-          h("a", { class: "btn", href: "#/zasobnik" }, "Projít zásobník"))));
+          h("a", { class: "btn", href: "#/nastenka" }, "Otevřít nástěnku"))));
       return;
     }
     const shown = ui.allToday ? open : open.slice(0, TODAY_LIMIT);
@@ -1238,7 +1242,7 @@
         h("span", null, `Ještě se vejde: ${words.join(", ")}.`),
         h("div", { class: "rec-fit-actions" },
           h("button", { type: "button", class: "btn btn-sm", on: { click: pickForMe } }, icon("sparkle"), "Nevím, kde začít"),
-          h("a", { href: "#/zasobnik", class: "inline-link" }, "Projít zásobník")))));
+          h("a", { href: "#/nastenka", class: "inline-link" }, "Otevřít nástěnku")))));
     } else if (rec.total) {
       lines.push(h("p", { class: "rec-status is-ok" }, icon("tick"), h("span", null, "Plán na dnes sedí.")));
     }
@@ -1286,7 +1290,7 @@
   function starterQueue() {
     const effortRank = { light: 0, medium: 1, hard: 2 };
     const laneRank = { fire: 0, prio: 1, wait: 2 };
-    return liveTasks().filter((t) => t.status !== "done")
+    return liveTasks().filter((t) => t.status !== "done" && laneOf(t) !== "block")
       .sort((x, y) => (x.status === "today" ? 0 : 1) - (y.status === "today" ? 0 : 1)
         || (x.week === weekId() ? 0 : 1) - (y.week === weekId() ? 0 : 1)
         || laneRank[laneOf(x)] - laneRank[laneOf(y)]
@@ -1338,7 +1342,7 @@
     if (!t) return;
     if (t.status === "backlog") commit((s) => { const x = s.tasks.find((y) => y.id === t.id); x.status = "today"; x.pos = Date.now(); }, `Na dnes: ${t.text}`);
     $("start-dialog").close();
-    if (location.hash !== "#/dnes") location.hash = "#/dnes";
+    if (ROUTE.name !== "nastenka" && ROUTE.name !== "kat" && location.hash !== "#/dnes") location.hash = "#/dnes";
   }
 
   $("start-go").addEventListener("click", startStarter);
@@ -1346,87 +1350,787 @@
   const pickForMe = openStarter;
   $("pick-me").addEventListener("click", openStarter);
   
-  function renderBackView() {
-    const box = $("back-view");
-    box.replaceChildren(...[["lanes", "Podle skupin"], ["cats", "Podle kategorií"]].map(([v, l]) => h("button", {
-      type: "button", class: "seg-btn", "aria-pressed": String(ui.backView === v), "data-k": "bview:" + v,
-      on: { click: () => { ui.backView = v; store.set("stickies:backview", v); render(); } },
-    }, l)));
+  /* =====================================================================
+     Nástěnka (styl Trello): sloupce, karty, tažení
+     Sloupec je jen pohled na stejná data: Dnes = status today, Hoří/Priorita/Počká = zásobník + skupina,
+     Hotovo = splněné. Přesun karty mezi sloupci mění status a skupinu, pořadí v sloupci je pos.
+     ===================================================================== */
+  const BOARD_COLS = [
+    { key: "today", label: "Dnes", hint: "Co dnes chceš stihnout." },
+    { key: "fire", label: LANE_LABEL.fire, hint: LANE_HINT.fire },
+    { key: "prio", label: LANE_LABEL.prio, hint: LANE_HINT.prio },
+    { key: "block", label: LANE_LABEL.block, hint: LANE_HINT.block },
+    { key: "wait", label: LANE_LABEL.wait, hint: LANE_HINT.wait },
+    { key: "done", label: "Hotovo", hint: "Splněno za posledních 7 dní." },
+  ];
+  const colOf = (t) => (t.status === "done" ? "done" : t.status === "today" ? "today" : laneOf(t));
+  const DONE_DAYS = 7, DONE_LIMIT = 12, DONE_MAX = 60, STALE_DAYS = 14;
+
+  const boardUi = {
+    filter: store.get("stickies:boardfilter", ""),
+    adding: null,            // klíč sloupce s otevřeným přidáním karty
+    draft: "",
+    addCat: "",
+    allDone: false,
+  };
+  const boardScope = () => (ROUTE.name === "kat" ? ROUTE.id : (catById(boardUi.filter) ? boardUi.filter : ""));
+
+  /** Nastaví úkol podle sloupce, do kterého byl přesunut (mění se jen status, skupina a čas splnění). */
+  function applyCol(t, key) {
+    if (key === "done") { t.status = "done"; t.done_at = nowIso(); return; }
+    t.done_at = null;
+    if (key === "today") t.status = "today";
+    else { t.status = "backlog"; t.lane = key; }
   }
 
-  function renderBacklog() {
+  function boardTasks(key, scope) {
+    const mine = (t) => !scope || t.category_id === scope;
+    const ok = liveTasks().filter((t) => mine(t) && catById(t.category_id));
+    if (key === "done") {
+      const since = Date.now() - DONE_DAYS * 86400000;
+      return ok.filter((t) => t.status === "done" && t.done_at && (boardUi.allDone || new Date(t.done_at).getTime() >= since))
+        .sort((a, b) => new Date(b.done_at) - new Date(a.done_at));
+    }
+    return ok.filter((t) => colOf(t) === key).sort(byPos);
+  }
+
+  function cardEl(t, key, scope) {
+    const c = catById(t.category_id) || { color: "violet", name: "?" };
+    const done = t.status === "done";
+    const stepsDone = t.steps.filter((s) => s.done).length;
+    const el = h("article", {
+      class: `card c-${c.color}${done ? " is-done" : ""}${t.effort === "hard" ? " is-hard" : ""}${t.updated_at && t.updated_at !== EPOCH && !done && key !== "today" && Date.now() - Date.parse(t.updated_at) >= STALE_DAYS * 86400000 ? " is-stale" : ""}`,
+      "data-id": t.id, tabindex: "0", role: "button", "data-k": "card:" + t.id,
+      "aria-label": `Karta: ${t.text}. Otevřít a upravit.`,
+    });
+    const check = h("button", {
+      class: "card-check", type: "button", "data-k": "check:" + t.id,
+      "aria-label": done ? `Vrátit mezi otevřené: ${t.text}` : `Hotovo: ${t.text}`, title: done ? "Vrátit zpět" : "Označit jako hotové",
+      on: { click: (e) => { e.stopPropagation(); done ? boardReopen(t) : act.complete(t.id, e.currentTarget); } },
+    }, icon(done ? "check-filled" : "circle"));
+    const more = h("button", {
+      class: "card-more", type: "button", "data-k": "more:" + t.id, "aria-haspopup": "menu", "aria-label": `Možnosti karty: ${t.text}`, title: "Přesunout, upravit, smazat",
+      on: { click: (e) => { e.stopPropagation(); openCardMenu(t, e.currentTarget); } },
+    }, icon("dots"));
+
+    const badges = h("div", { class: "card-badges" });
+    badges.append(h("span", { class: `eff eff-${t.effort}`, title: EFFORT_LABEL[t.effort] + " úkol" },
+      h("i"), h("i"), h("i"), h("span", { class: "sr-only" }, EFFORT_LABEL[t.effort])));
+    if (t.steps.length) badges.append(h("span", { class: "badge" + (stepsDone === t.steps.length ? " is-full" : ""), title: "Hotové kroky" }, icon("tick"), `${stepsDone}/${t.steps.length}`));
+    if (t.routine_id) badges.append(h("span", { class: "badge", title: "Úkol z rutiny" }, icon("repeat"), h("span", { class: "sr-only" }, "Z rutiny")));
+    if (!done && t.plan) badges.append(h("span", { class: "badge badge-plan", title: "Blok v plánovači" }, icon("clock"), planLabel(t.plan)));
+    if (!done && t.week === weekId()) badges.append(h("span", { class: "badge badge-week", title: "Priorita týdne" }, "Týden"));
+    const age = !done && key !== "today" && t.updated_at && t.updated_at !== EPOCH ? Math.floor((Date.now() - Date.parse(t.updated_at)) / 86400000) : 0;
+    const stale = age >= STALE_DAYS;
+    if (stale) badges.append(h("span", { class: "badge badge-stale", title: "Karta se dlouho nehýbala. Přesuň ji, uprav, nebo ji smaž." },
+      age < 60 ? `Čeká ${Math.floor(age / 7)} ${plural(Math.floor(age / 7), "týden", "týdny", "týdnů")}` : `Čeká ${Math.floor(age / 30)} ${plural(Math.floor(age / 30), "měsíc", "měsíce", "měsíců")}`));
+    if (!done && key === "today") badges.append(h("span", { class: "badge", title: t.est ? "Odhad času" : "Odhad podle náročnosti" }, icon("clock"), (t.est ? "" : "~") + fmtDur(estOf(t))));
+    if (done && t.done_at) badges.append(h("span", { class: "badge" }, isToday(t.done_at) ? fmtTime(t.done_at) : fmtDate(t.done_at)));
+    if (!done && t.effort === "hard" && !t.steps.length) badges.append(h("span", { class: "badge badge-hint", title: "Náročný úkol jde rozepsat na kroky" }, icon("sparkle"), "Rozepsat"));
+
+    if (!scope) el.append(h("span", { class: "card-label" }, c.name));
+    el.append(h("div", { class: "card-body" }, check, h("p", { class: "card-text" }, t.text)), badges, more);
+    el.addEventListener("click", () => { if (drag.justDragged) return; openEdit(t.id); });
+    el.addEventListener("keydown", (e) => {
+      if (e.target !== el) return;
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openEdit(t.id); }
+    });
+    el.addEventListener("contextmenu", (e) => { if (e.pointerType === "touch" || drag.active || drag.timer) e.preventDefault(); });
+    return el;
+  }
+
+  function boardReopen(t) {
+    commit((s) => { const x = s.tasks.find((y) => y.id === t.id); x.status = isToday(x.done_at) ? "today" : "backlog"; x.done_at = null; x.pos = Date.now(); }, "Vráceno mezi otevřené.");
+  }
+
+  function addCardForm(key, scope) {
     const cats = liveCats();
-    const total = liveTasks().filter((t) => t.status === "backlog").length;
-    $("count-backlog").textContent = total;
-    renderBackView();
-    const grid = $("backlog-grid");
-    if (!cats.length) {
-      grid.replaceChildren(emptyEl("Zatím tu není žádná kategorie", "Kategorie jsou tvoje stránky v boční liště, třeba Práce, Studium nebo Domácnost.",
+    if (!boardUi.addCat || !catById(boardUi.addCat)) boardUi.addCat = store.get(K.lastcat, "") && catById(store.get(K.lastcat, "")) ? store.get(K.lastcat, "") : (cats[0] ? cats[0].id : "");
+    const area = h("textarea", {
+      class: "add-card-text", rows: "2", maxlength: "200", placeholder: "Zadej název karty…", "aria-label": "Název nové karty", "data-k": "addcard:" + key, enterkeyhint: "done",
+    });
+    area.value = boardUi.draft;
+    area.addEventListener("input", () => { boardUi.draft = area.value; });
+    const close = () => { boardUi.adding = null; boardUi.draft = ""; render(); };
+    const submit = () => {
+      const text = area.value.trim();
+      const cid = scope || sel.value;
+      if (!text) { area.focus(); return; }
+      if (!cid) { toast("Nejdřív vytvoř kategorii."); openCatDialog(); return; }
+      store.set(K.lastcat, cid); boardUi.addCat = cid; boardUi.draft = "";
+      const base = Date.now();
+      pendingFocus = "addcard:" + key;
+      commit((s) => {
+        const t = { id: uuid(), category_id: cid, text, status: key === "today" ? "today" : "backlog", done_at: null, pos: base, effort: "medium", steps: [], updated_at: nowIso() };
+        if (LANES.includes(key)) t.lane = key;
+        s.tasks.push(t);
+      }, null);
+    };
+    area.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); submit(); }
+      else if (e.key === "Escape") { e.preventDefault(); close(); }
+    });
+    const sel = h("select", { class: "add-card-cat", "aria-label": "Kategorie nové karty", on: { change: () => { boardUi.addCat = sel.value; } } },
+      ...cats.map((c) => h("option", { value: c.id }, c.name)));
+    sel.value = boardUi.addCat;
+    return h("form", { class: "add-card", on: { submit: (e) => { e.preventDefault(); submit(); } } },
+      area,
+      h("div", { class: "add-card-row" },
+        scope ? null : sel,
+        h("button", { class: "btn btn-primary btn-sm", type: "submit" }, "Přidat kartu"),
+        h("button", { class: "icon-btn", type: "button", "aria-label": "Zavřít přidávání", on: { click: close } }, icon("x"))));
+  }
+
+  function renderBoard() {
+    if (drag.active) { drag.dirty = true; return; }
+    const scope = boardScope();
+    const isCat = ROUTE.name === "kat";
+    const cat = isCat ? catById(ROUTE.id) : null;
+
+    $("h-board").textContent = cat ? cat.name : "Nástěnka";
+    const dot = $("board-dot");
+    dot.hidden = !cat;
+    dot.className = cat ? `dot dot-lg c-${cat.color}` : "dot dot-lg";
+    $("cat-edit").hidden = !cat;
+
+    // filtr podle kategorie (jen na hlavní nástěnce)
+    const fbox = $("board-filter");
+    fbox.hidden = isCat;
+    if (!isCat) {
+      const chip = (id, label, color) => h("button", {
+        type: "button", class: "filter-chip" + (color ? ` c-${color}` : ""), "aria-pressed": String(scope === id), "data-k": "bf:" + (id || "all"),
+        on: { click: () => { boardUi.filter = id; store.set("stickies:boardfilter", id); render(); } },
+      }, color ? h("span", { class: "dot" }) : null, label);
+      fbox.replaceChildren(chip("", "Vše"), ...liveCats().map((c) => chip(c.id, c.name, c.color)));
+    }
+
+    const board = $("board");
+    const boardKey = ROUTE.name + ":" + (ROUTE.id || "");
+    const same = boardUi.shown === boardKey;          // při přechodu na jinou nástěnku se začíná zleva a nahoře
+    boardUi.shown = boardKey;
+    const sx = same ? board.scrollLeft : 0;
+    const sy = new Map(same ? qa(".col-cards", board).map((e) => [e.closest(".col").dataset.col, e.scrollTop]) : []);
+
+    if (!liveCats().length) {
+      board.replaceChildren(emptyEl("Zatím tu není žádná kategorie", "Kategorie fungují jako štítky karet a jako vlastní nástěnky v boční liště, třeba Práce, Studium nebo Domácnost.",
         h("button", { class: "btn btn-primary", type: "button", on: { click: () => openCatDialog() } }, "Vytvořit kategorii")));
       return;
     }
-    const fit = fitSet();
-    if (ui.backView === "cats") {
-      grid.replaceChildren(...cats.map((c) => {
-        const list = backlogOf(c.id);
-        const all = Boolean(ui.allBack[c.id]);
-        const shown = all ? list : list.slice(0, COL_LIMIT);
-        const col = h("section", { class: `cat-col c-${c.color}` });
-        col.append(h("div", { class: "cat-head" },
-          h("span", { class: "dot" }),
-          h("h3", null, h("a", { href: "#/kat/" + c.id }, c.name)),
-          h("span", { class: "count" }, String(list.length)),
-          iconBtn("plus", `Přidat úkol do kategorie ${c.name}`, () => openComposer(c.id), "addto:" + c.id)));
-        const notes = h("div", { class: "notes" });
-        fillList(notes, shown, "backlog", h("button", { class: "empty", type: "button", on: { click: () => openComposer(c.id) } },
-          h("strong", null, "Prázdno"), h("p", null, "Přidej první úkol")), (t) => ({ hideCat: true, fits: fit.has(t.effort), lanePick: true }));
-        if (list.length > COL_LIMIT) notes.append(moreBtn("b" + c.id, all, list.length - COL_LIMIT, () => { ui.allBack[c.id] = !all; render(); }));
-        col.append(notes);
-        return col;
-      }));
-      return;
-    }
-    const order = new Map(cats.map((c, i) => [c.id, i]));
-    const back = liveTasks().filter((t) => t.status === "backlog" && order.has(t.category_id));
-    grid.replaceChildren(...LANES.map((ln) => {
-      const list = back.filter((t) => laneOf(t) === ln).sort((x, y) => {
-        const dx = dueOf(x), dy = dueOf(y);
-        if (dx !== dy) return !dx ? 1 : !dy ? -1 : dx < dy ? -1 : 1;      // nejdřív nejbližší termín, bez termínu až potom
-        return order.get(x.category_id) - order.get(y.category_id) || byPos(x, y);
-      });
-      const all = Boolean(ui.allLane[ln]);
-      const shown = all ? list : list.slice(0, LANE_LIMIT);
-      const col = h("section", { class: `cat-col lane lane-${ln}` });
-      col.append(
-        h("div", { class: "cat-head" }, h("span", { class: "lane-dot" }), h("h3", null, LANE_LABEL[ln]), h("span", { class: "count" }, String(list.length))),
-        h("p", { class: "lane-hint" }, LANE_HINT[ln]));
-      const notes = h("div", { class: "notes" });
-      fillList(notes, shown, "backlog", h("p", { class: "muted pad" }, "Tady zatím nic není."), (t) => ({ fits: fit.has(t.effort), lanePick: true }));
-      if (list.length > LANE_LIMIT) notes.append(moreBtn("l" + ln, all, list.length - LANE_LIMIT, () => { ui.allLane[ln] = !all; render(); }));
-      col.append(notes);
+
+    board.replaceChildren(...BOARD_COLS.map((def) => {
+      const key = def.key;
+      const all = boardTasks(key, scope);
+      let shown = all;
+      if (key === "done" && !boardUi.allDone) shown = all.slice(0, DONE_LIMIT);
+      if (key === "done" && boardUi.allDone) shown = all.slice(0, DONE_MAX);
+      const col = h("section", { class: `col col-${key}`, "data-col": key, "aria-label": `${def.label}: ${all.length}` });
+      col.append(h("header", { class: "col-head", title: def.hint },
+        h("h2", { class: "col-title" }, def.label), h("span", { class: "col-count" }, String(all.length))));
+      const list = h("div", { class: "col-cards" }, shown.map((t) => cardEl(t, key, scope)));
+      col.append(list);
+      if (key === "done") {
+        const olderExists = liveTasks().some((t) => (!scope || t.category_id === scope) && t.status === "done" && t.done_at
+          && new Date(t.done_at).getTime() < Date.now() - DONE_DAYS * 86400000);
+        if (all.length > DONE_LIMIT || olderExists || boardUi.allDone) {
+          col.append(h("button", { class: "col-more", type: "button", "data-k": "doneall", on: { click: () => { boardUi.allDone = !boardUi.allDone; render(); } } },
+            boardUi.allDone ? "Jen poslední týden" : "Ukázat i starší"));
+        }
+      } else if (boardUi.adding === key) {
+        col.append(addCardForm(key, scope));
+      } else {
+        col.append(h("button", { class: "col-add", type: "button", "data-k": "add:" + key, on: { click: () => openBoardAdd(key) } }, icon("plus"), "Přidat kartu"));
+      }
       return col;
     }));
+    board.scrollLeft = sx;
+    qa(".col", board).forEach((c) => { const v = sy.get(c.dataset.col); if (v) c.querySelector(".col-cards").scrollTop = v; });
   }
 
-  /* ---------- Kategorie ---------- */
-  function renderCat() {
-    const c = catById(ROUTE.id);
-    $("h-cat").textContent = c.name;
-    $("cat-dot").className = `dot dot-lg c-${c.color}`;
-    const today = todayOpen().filter((t) => t.category_id === c.id);
-    const back = backlogOf(c.id);
-    const arch = liveTasks().filter((t) => t.category_id === c.id && t.status === "done")
-      .sort((a, b) => new Date(b.done_at) - new Date(a.done_at)).slice(0, 40);
-    $("cat-today-n").textContent = today.length;
-    $("cat-backlog-n").textContent = back.length;
-    $("cat-archive-n").textContent = arch.length;
-    fillList($("cat-today-list"), today, "today", emptyEl("Z téhle kategorie dnes nic", "Klepni na lístek v zásobníku a přesune se na dnes."), { hideCat: true });
-    fillList($("cat-backlog-list"), back, "backlog",
-      h("button", { class: "empty", type: "button", on: { click: () => openComposer(c.id) } },
-        h("strong", null, "Zásobník je prázdný"), h("p", null, "Přidej první úkol do této kategorie")), { hideCat: true, lanePick: true });
-    fillList($("cat-archive-list"), arch, "done", h("p", { class: "muted pad" }, "Zatím nic."), { hideCat: true });
-    $("cat-archive").hidden = !arch.length;
+  function openBoardAdd(key) {
+    boardUi.adding = key;
+    boardUi.draft = "";
+    pendingFocus = "addcard:" + key;
+    render();
+    const col = document.querySelector(`.col[data-col="${key}"]`);
+    if (col) col.scrollIntoView({ block: "nearest", inline: "nearest", behavior: reduceMotion() ? "auto" : "smooth" });
   }
+
+  /* ---------- Menu karty (Přesunout, Upravit, Smazat) ---------- */
+  let cardMenu = null;
+  function closeCardMenu() {
+    if (!cardMenu) return;
+    const { el, anchor } = cardMenu;
+    el.remove(); cardMenu = null;
+    document.removeEventListener("pointerdown", onMenuOutside, true);
+    document.removeEventListener("keydown", onMenuKey, true);
+    window.removeEventListener("resize", closeCardMenu);
+    if (anchor && anchor.isConnected && document.activeElement === document.body) anchor.focus({ preventScroll: true });
+  }
+  function onMenuOutside(e) { if (cardMenu && !cardMenu.el.contains(e.target)) closeCardMenu(); }
+  function onMenuKey(e) {
+    if (!cardMenu) return;
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeCardMenu(); return; }
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      const items = qa("button", cardMenu.el), i = items.indexOf(document.activeElement);
+      e.preventDefault();
+      items[(i + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length].focus();
+    }
+  }
+
+  function moveTo(id, key, silent) {
+    const t = taskById(id);
+    if (!t || colOf(t) === key) return;
+    if (key === "done") { act.complete(id, document.querySelector(`.card[data-id="${CSS.escape(id)}"]`)); return; }
+    const label = BOARD_COLS.find((c) => c.key === key).label;
+    commit((s) => { const x = s.tasks.find((y) => y.id === id); applyCol(x, key); x.pos = Date.now(); }, silent ? null : `Přesunuto: ${label}.`);
+  }
+
+  function openCardMenu(t, anchor) {
+    closeCardMenu();
+    const cur = colOf(t);
+    const item = (label, fn, cls) => h("button", { type: "button", role: "menuitem", class: "menu-item" + (cls ? " " + cls : ""), on: { click: () => { closeCardMenu(); fn(); } } }, label);
+    const el = h("div", { class: "card-menu", role: "menu", "aria-label": "Možnosti karty" },
+      h("p", { class: "menu-head" }, "Přesunout do"),
+      ...BOARD_COLS.filter((c) => c.key !== cur).map((c) => item(c.label, () => moveTo(t.id, c.key))),
+      h("hr", { class: "menu-sep" }),
+      item("Upravit kartu", () => openEdit(t.id)),
+      cur !== "done" ? item(t.plan ? "Změnit blok v plánovači" : "Naplánovat…", () => openPlanDialog({ id: t.id })) : null,
+      cur !== "done" ? item("Rozepsat na kroky", () => openEdit(t.id, { steps: true })) : null,
+      item("Smazat", () => act.remove(t.id), "is-danger"));
+    document.body.append(el);
+    const r = anchor.getBoundingClientRect(), w = el.offsetWidth, hh = el.offsetHeight;
+    const left = Math.max(8, Math.min(window.innerWidth - w - 8, r.right - w));
+    const top = r.bottom + 6 + hh > window.innerHeight - 8 ? Math.max(8, r.top - hh - 6) : r.bottom + 6;
+    el.style.left = left + "px"; el.style.top = top + "px";
+    cardMenu = { el, anchor };
+    document.addEventListener("pointerdown", onMenuOutside, true);
+    document.addEventListener("keydown", onMenuKey, true);
+    window.addEventListener("resize", closeCardMenu);
+    const first = el.querySelector("button"); if (first) first.focus({ preventScroll: true });
+  }
+
+  /* ---------- Tažení karet (myš, dotyk po podržení, Esc ruší) ---------- */
+  const drag = { id: null, card: null, ph: null, ghost: null, active: false, dirty: false, justDragged: false,
+    sx: 0, sy: 0, x: 0, y: 0, ox: 0, oy: 0, type: "", timer: null, raf: 0, rect: null };
+
+  function dragCleanup() {
+    clearTimeout(drag.timer); drag.timer = null;
+    cancelAnimationFrame(drag.raf); drag.raf = 0;
+    document.removeEventListener("pointermove", onDragMove);
+    document.removeEventListener("pointerup", onDragUp);
+    document.removeEventListener("pointercancel", onDragCancel);
+    document.removeEventListener("keydown", onDragKey, true);
+    document.removeEventListener("touchmove", blockTouch);
+    document.body.classList.remove("is-dragging");
+    qa(".col.is-over").forEach((c) => c.classList.remove("is-over"));
+    if (drag.ghost) drag.ghost.remove();
+    if (drag.ph) drag.ph.remove();
+    if (drag.card) drag.card.hidden = false;
+    const wasActive = drag.active, dirty = drag.dirty;
+    drag.active = false; drag.ghost = drag.ph = drag.card = null; drag.id = null; drag.dirty = false;
+    if (wasActive) {
+      drag.justDragged = true;
+      setTimeout(() => { drag.justDragged = false; }, 60);
+      if (dirty) render();
+    }
+  }
+  const blockTouch = (e) => { if (drag.active) e.preventDefault(); };
+
+  function dragStart() {
+    clearTimeout(drag.timer); drag.timer = null;
+    const card = drag.card;
+    if (!card || !card.isConnected) { dragCleanup(); return; }
+    closeCardMenu();
+    const r = card.getBoundingClientRect();
+    drag.rect = r;
+    drag.ox = drag.x - r.left; drag.oy = drag.y - r.top;
+    drag.ghost = card.cloneNode(true);
+    drag.ghost.removeAttribute("data-k"); drag.ghost.removeAttribute("tabindex");
+    drag.ghost.classList.add("card-ghost");
+    drag.ghost.style.width = r.width + "px";
+    drag.ghost.style.left = r.left + "px"; drag.ghost.style.top = r.top + "px";
+    drag.ph = h("div", { class: "card-ph" });
+    drag.ph.style.height = r.height + "px";
+    card.after(drag.ph);
+    card.hidden = true;
+    document.body.append(drag.ghost);
+    document.body.classList.add("is-dragging");
+    drag.active = true;
+    try { $("board").setPointerCapture(drag.pid); } catch { /* nic */ }
+    if (navigator.vibrate) { try { navigator.vibrate(12); } catch { /* nic */ } }
+    document.addEventListener("keydown", onDragKey, true);
+    document.addEventListener("touchmove", blockTouch, { passive: false });
+    drag.raf = requestAnimationFrame(dragLoop);
+  }
+
+  function dragPlace() {
+    const under = document.elementFromPoint(drag.x, drag.y);
+    const col = under && under.closest ? under.closest(".col") : null;
+    if (!col) return;
+    const list = col.querySelector(".col-cards");
+    const cards = qa(".card", list).filter((c) => !c.hidden);
+    let before = null;
+    for (const c of cards) {
+      const r = c.getBoundingClientRect();
+      if (drag.y < r.top + r.height / 2) { before = c; break; }
+    }
+    if (before) { if (drag.ph.nextElementSibling !== before) list.insertBefore(drag.ph, before); }
+    else if (list.lastElementChild !== drag.ph) list.append(drag.ph);
+    qa(".col").forEach((c) => c.classList.toggle("is-over", c === col));
+  }
+
+  function dragLoop() {
+    if (!drag.active) return;
+    const board = $("board"), br = board.getBoundingClientRect();
+    const edge = 56, speed = 14;
+    if (drag.x < br.left + edge) board.scrollLeft -= speed;
+    else if (drag.x > br.right - edge) board.scrollLeft += speed;
+    const under = document.elementFromPoint(drag.x, drag.y);
+    const list = under && under.closest ? under.closest(".col") : null;
+    const cards = list ? list.querySelector(".col-cards") : null;
+    if (cards) {
+      const r = cards.getBoundingClientRect();
+      if (drag.y < r.top + edge) cards.scrollTop -= speed;
+      else if (drag.y > r.bottom - edge) cards.scrollTop += speed;
+    }
+    dragPlace();
+    drag.raf = requestAnimationFrame(dragLoop);
+  }
+
+  function onDragMove(e) {
+    if (e.pointerId !== drag.pid) return;
+    drag.x = e.clientX; drag.y = e.clientY;
+    if (!drag.active) {
+      const dist = Math.hypot(drag.x - drag.sx, drag.y - drag.sy);
+      if (drag.type === "mouse") { if (dist > 5) dragStart(); }
+      else if (dist > 9) dragCleanup();          // prst se hýbe dřív než po podržení: jde o posouvání stránky
+      return;
+    }
+    e.preventDefault();
+    drag.ghost.style.left = drag.x - drag.ox + "px";
+    drag.ghost.style.top = drag.y - drag.oy + "px";
+  }
+
+  function onDragKey(e) { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); dragCleanup(); } }
+  function onDragCancel(e) { if (e.pointerId === drag.pid) dragCleanup(); }
+
+  function onDragUp(e) {
+    if (e.pointerId !== drag.pid) return;
+    if (!drag.active) { dragCleanup(); return; }
+    const id = drag.id, col = drag.ph.closest(".col");
+    if (!col) { dragCleanup(); return; }
+    const key = col.dataset.col;
+    const sibling = (el, dir) => { let n = dir < 0 ? el.previousElementSibling : el.nextElementSibling; while (n && !n.classList.contains("card")) n = dir < 0 ? n.previousElementSibling : n.nextElementSibling; return n; };
+    const prev = sibling(drag.ph, -1), next = sibling(drag.ph, 1);
+    const prevT = prev ? taskById(prev.dataset.id) : null, nextT = next ? taskById(next.dataset.id) : null;
+    const rect = drag.ghost.getBoundingClientRect();
+    dragCleanup();
+    dropCard(id, key, prevT, nextT, rect);
+  }
+
+  function dropCard(id, key, prevT, nextT, rect) {
+    const t = taskById(id);
+    if (!t) return;
+    const from = colOf(t);
+    if (key === "done") {
+      if (from === "done") return;
+      act.complete(id, { getBoundingClientRect: () => rect });
+      return;
+    }
+    let pos = t.pos;
+    if (prevT && nextT) pos = nextT.pos > prevT.pos ? (prevT.pos + nextT.pos) / 2 : prevT.pos + 0.5;
+    else if (prevT) pos = prevT.pos + 1000;
+    else if (nextT) pos = nextT.pos - 1000;
+    if (from === key && pos === t.pos) return;
+    const label = BOARD_COLS.find((c) => c.key === key).label;
+    commit((s) => { const x = s.tasks.find((y) => y.id === id); applyCol(x, key); x.pos = pos; }, from === key ? null : `Přesunuto: ${label}.`);
+  }
+
+  $("board").addEventListener("pointerdown", (e) => {
+    if (e.button > 0 || drag.id) return;
+    const card = e.target.closest ? e.target.closest(".card") : null;
+    if (!card || e.target.closest("button,a,input,select,textarea")) return;
+    drag.id = card.dataset.id; drag.card = card; drag.pid = e.pointerId;
+    drag.type = e.pointerType === "mouse" ? "mouse" : "touch";
+    drag.sx = drag.x = e.clientX; drag.sy = drag.y = e.clientY;
+    document.addEventListener("pointermove", onDragMove, { passive: false });
+    document.addEventListener("pointerup", onDragUp);
+    document.addEventListener("pointercancel", onDragCancel);
+    if (drag.type === "touch") drag.timer = setTimeout(dragStart, 260);
+  });
+  $("board").addEventListener("dragstart", (e) => e.preventDefault());
+
+  /* =====================================================================
+     Plánovač (styl Trello Planner): karty do časových bloků
+     Blok říká, KDY na kartě budeš pracovat. Není to termín: nic nehoří, když ho nestihneš.
+     Blok je uložený u úkolu jako plan = { d: "RRRR-MM-DD", s: začátek v minutách od půlnoci, m: délka v minutách }.
+     ===================================================================== */
+  const PLAN_STEP = 15;
+  const PLAN_LENS = [15, 30, 45, 60, 90, 120, 180, 240];
+  const WD_SHORT = ["Po", "Út", "St", "Čt", "Pá", "So", "Ne"];
+  const planSet = Object.assign({ from: 7, to: 21, view: "" }, store.get("stickies:plannerset", {}));
+  const planUi = { date: dayKey(), hidePlanned: true, cat: "", shown: false };
+  const savePlanSet = () => store.set("stickies:plannerset", planSet);
+  const planView = () => (planSet.view === "day" || planSet.view === "week" ? planSet.view : isMobile() ? "day" : "week");
+  const planHH = () => (isMobile() ? 60 : 52);
+  const fmtHM = (m) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;
+  const dAdd = (d, n) => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); return x; };
+  const dMonday = (d) => dAdd(d, -((d.getDay() + 6) % 7));
+  const planned = () => liveTasks().filter((t) => t.plan && catById(t.category_id));
+  const nowMin = () => { const n = new Date(); return n.getHours() * 60 + n.getMinutes(); };
+
+  /** Krátký popis bloku pro kartu: Dnes 9:00, Zítra 14:30, Čt 9:00 nebo 24. 12. 9:00. */
+  function planLabel(p) {
+    const today = parseDay(dayKey()), d = parseDay(p.d), diff = Math.round((d - today) / 86400000);
+    const day = diff === 0 ? "Dnes" : diff === 1 ? "Zítra" : diff > 1 && diff < 7 ? WD_SHORT[(d.getDay() + 6) % 7] : `${d.getDate()}. ${d.getMonth() + 1}.`;
+    return `${day} ${fmtHM(p.s)}`;
+  }
+
+  /** Uloží (nebo zruší, plan = null) blok. Naplánování na dnešek přesune kartu ze zásobníku do Dnes. */
+  function setPlan(id, plan, quiet) {
+    const t = taskById(id);
+    if (!t) return;
+    let moved = false;
+    commit((s) => {
+      const x = s.tasks.find((y) => y.id === id);
+      if (!plan) { delete x.plan; return; }
+      x.plan = { d: plan.d, s: plan.s, m: plan.m };
+      if (plan.d === dayKey() && x.status === "backlog") { x.status = "today"; x.pos = Date.now(); moved = true; }
+    }, quiet ? null : !plan ? "Blok zrušen." : moved ? `Naplánováno ${planLabel(plan).toLowerCase()} a přesunuto do Dnes.` : `Naplánováno: ${planLabel(plan)}.`);
+  }
+
+  /* ---------- Vykreslení ---------- */
+  function planRange() {
+    const base = parseDay(planUi.date), wk = planView() === "week";
+    const first = wk ? dMonday(base) : base;
+    return Array.from({ length: wk ? 7 : 1 }, (_, i) => dAdd(first, i));
+  }
+
+  function renderPlan() {
+    if (pd.active) { pd.dirty = true; return; }
+    const days = planRange(), keys = days.map(dayKey), hh = planHH();
+    const blocks = planned().filter((t) => keys.includes(t.plan.d));
+    let lo = planSet.from * 60, hi = planSet.to * 60;
+    for (const t of blocks) { lo = Math.min(lo, Math.floor(t.plan.s / 60) * 60); hi = Math.max(hi, Math.ceil((t.plan.s + t.plan.m) / 60) * 60); }
+    pd.lo = lo; pd.hi = hi; pd.hh = hh;
+
+    // hlavička
+    const first = days[0], last = days[days.length - 1];
+    $("plan-range").textContent = days.length === 1
+      ? first.toLocaleDateString("cs-CZ", { weekday: "long", day: "numeric", month: "numeric" })
+      : `${first.getDate()}. ${first.getMonth() + 1}. – ${last.getDate()}. ${last.getMonth() + 1}. ${last.getFullYear()}`;
+    $("plan-view").replaceChildren(...[["day", "Den"], ["week", "Týden"]].map(([v, l]) => h("button", {
+      type: "button", class: "filter-chip", "aria-pressed": String(planView() === v), "data-k": "pview:" + v,
+      on: { click: () => { planSet.view = v; savePlanSet(); render(); } },
+    }, l)));
+    const hourOpts = (from, to, cur) => { const arr = []; for (let i = from; i <= to; i++) arr.push(h("option", { value: String(i), ...(i === cur ? { selected: "" } : {}) }, i + ":00")); return arr; };
+    $("plan-from").replaceChildren(...hourOpts(0, 20, planSet.from));
+    $("plan-to").replaceChildren(...hourOpts(4, 24, planSet.to));
+    $("plan-from").value = String(planSet.from); $("plan-to").value = String(planSet.to);
+
+    // kalendář
+    const cal = $("plan-cal");
+    const sx = $("plan-scroll").scrollTop;
+    cal.style.setProperty("--n", String(days.length));
+    cal.style.setProperty("--hh", hh + "px");
+    cal.style.setProperty("--rows", String((hi - lo) / 60));
+    const cells = [h("div", { class: "ph ph-corner" })];
+    days.forEach((d, i) => {
+      const k = keys[i], mine = blocks.filter((t) => t.plan.d === k);
+      const total = mine.filter((t) => t.status !== "done").reduce((a, t) => a + t.plan.m, 0);
+      const cap = (planSet.to - planSet.from) * 60;
+      cells.push(h("div", { class: "ph" + (k === dayKey() ? " is-today" : "") },
+        h("span", { class: "ph-wd" }, WD_SHORT[(d.getDay() + 6) % 7]),
+        h("span", { class: "ph-d" }, `${d.getDate()}. ${d.getMonth() + 1}.`),
+        total ? h("span", { class: "ph-sum" + (total > cap * 0.8 ? " is-full" : ""), title: total > cap * 0.8 ? "Hodně na jeden den, něco můžeš přesunout." : "Naplánováno" }, fmtDur(total)) : null));
+    });
+    const gutter = h("div", { class: "pgutter" }, Array.from({ length: (hi - lo) / 60 }, (_, i) => h("span", { class: "ptime" }, `${lo / 60 + i}:00`)));
+    cells.push(gutter);
+    days.forEach((d, i) => {
+      const k = keys[i];
+      const body = h("div", { class: "pday-body" + (k === dayKey() ? " is-today" : ""), "data-date": k, role: "group", "aria-label": `Plán na ${d.toLocaleDateString("cs-CZ", { weekday: "long", day: "numeric", month: "numeric" })}` });
+      blocks.filter((t) => t.plan.d === k).sort((a, b) => a.plan.s - b.plan.s).forEach((t) => body.append(blockEl(t, lo, hh)));
+      if (k === dayKey()) {
+        const n = nowMin();
+        if (n >= lo && n <= hi) body.append(h("div", { class: "pnow", style: `top:${((n - lo) / 60) * hh}px`, "aria-hidden": "true" }));
+      }
+      body.addEventListener("click", (e) => {
+        if (pd.justDragged || e.target.closest(".pblock")) return;
+        const r = body.getBoundingClientRect();
+        const s = Math.max(lo, Math.min(hi - 60, Math.floor(((e.clientY - r.top) / hh * 60 + lo) / PLAN_STEP) * PLAN_STEP));
+        openPlanDialog({ date: k, start: s });
+      });
+      cells.push(body);
+    });
+    cal.replaceChildren(...cells);
+    $("plan-scroll").scrollTop = planUi.shown ? sx : Math.max(0, ((Math.max(lo, Math.min(nowMin(), hi - 120)) - lo) / 60) * hh - 70);
+    planUi.shown = true;
+    renderPlanTray();
+  }
+
+  function blockEl(t, lo, hh) {
+    const c = catById(t.category_id) || { color: "violet" };
+    const p = t.plan, done = t.status === "done";
+    const past = !done && p.d < dayKey() || (!done && p.d === dayKey() && p.s + p.m < nowMin());
+    const el = h("article", {
+      class: `pblock c-${c.color}${done ? " is-done" : ""}${past ? " is-past" : ""}`, "data-id": t.id, tabindex: "0", role: "button", "data-k": "block:" + t.id,
+      "aria-label": `${t.text}, ${fmtHM(p.s)} až ${fmtHM(p.s + p.m)}. Upravit blok.`,
+      style: `top:${((p.s - lo) / 60) * hh}px;height:${Math.max(22, (p.m / 60) * hh - 2)}px`,
+    });
+    const check = h("button", {
+      class: "pcheck", type: "button", "data-k": "pcheck:" + t.id, "aria-label": done ? `Vrátit mezi otevřené: ${t.text}` : `Hotovo: ${t.text}`,
+      on: { click: (e) => { e.stopPropagation(); done ? boardReopen(t) : act.complete(t.id, e.currentTarget); } },
+    }, icon(done ? "check-filled" : "circle"));
+    el.append(check, h("div", { class: "pb-text" }, h("p", { class: "pb-title" }, t.text), p.m >= 45 ? h("p", { class: "pb-time" }, `${fmtHM(p.s)}–${fmtHM(p.s + p.m)}`) : null),
+      h("div", { class: "pgrip", title: "Změnit délku", "aria-hidden": "true" }));
+    el.addEventListener("click", () => { if (!pd.justDragged) openPlanDialog({ id: t.id }); });
+    el.addEventListener("keydown", (e) => { if (e.target === el && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openPlanDialog({ id: t.id }); } });
+    el.addEventListener("contextmenu", (e) => { if (e.pointerType === "touch" || pd.active || pd.timer) e.preventDefault(); });
+    return el;
+  }
+
+  function renderPlanTray() {
+    const tray = $("plan-tray");
+    const scope = planUi.cat;
+    const head = h("div", { class: "tray-head" },
+      h("h2", null, "Karty"),
+      h("label", { class: "tray-check" }, h("input", { type: "checkbox", ...(planUi.hidePlanned ? { checked: "" } : {}), on: { change: (e) => { planUi.hidePlanned = e.target.checked; render(); } } }), "Jen nenaplánované"));
+    const catSel = h("select", { class: "tray-cat", "aria-label": "Kategorie", "data-k": "traycat", on: { change: (e) => { planUi.cat = e.target.value; render(); } } },
+      h("option", { value: "" }, "Všechny kategorie"), ...liveCats().map((c) => h("option", { value: c.id }, c.name)));
+    catSel.value = scope;
+    const groups = BOARD_COLS.filter((c) => c.key !== "done" && c.key !== "block").map((def) => {
+      let list = boardTasks(def.key, scope);
+      if (planUi.hidePlanned) list = list.filter((t) => !t.plan);
+      if (!list.length) return null;
+      return h("section", { class: "tray-group" }, h("h3", null, def.label, h("span", null, String(list.length))),
+        ...list.map((t) => {
+          const c = catById(t.category_id) || { color: "violet" };
+          return h("article", { class: `tcard c-${c.color}`, "data-id": t.id, tabindex: "0", role: "button", "data-k": "tcard:" + t.id, "aria-label": `${t.text}. Naplánovat.` },
+            h("p", { class: "tc-text" }, t.text),
+            h("div", { class: "tc-meta" },
+              h("span", { class: "badge" }, icon("clock"), "~" + fmtDur(estOf(t))),
+              t.plan ? h("span", { class: "badge badge-week" }, planLabel(t.plan)) : null));
+        }));
+    }).filter(Boolean);
+    tray.replaceChildren(head, catSel, ...(groups.length ? groups : [h("p", { class: "tray-empty" }, planUi.hidePlanned ? "Všechno je naplánované nebo hotové." : "Žádné otevřené karty.")]));
+    qa(".tcard", tray).forEach((el) => {
+      el.addEventListener("click", () => { if (!pd.justDragged) openPlanDialog({ id: el.dataset.id }); });
+      el.addEventListener("keydown", (e) => { if (e.target === el && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openPlanDialog({ id: el.dataset.id }); } });
+    });
+  }
+
+  /* ---------- Dialog Naplánovat ---------- */
+  let planEditId = null;
+  function openPlanDialog(o = {}) {
+    const t = o.id ? taskById(o.id) : null;
+    planEditId = t ? t.id : null;
+    const sel = $("plan-card");
+    const open = [];
+    BOARD_COLS.filter((c) => c.key !== "done" && c.key !== "block").forEach((def) => boardTasks(def.key, "").forEach((x) => open.push([def.label, x])));
+    sel.replaceChildren(...BOARD_COLS.filter((c) => c.key !== "done" && c.key !== "block").map((def) => {
+      const items = open.filter(([l]) => l === def.label);
+      return items.length ? h("optgroup", { label: def.label }, ...items.map(([, x]) => h("option", { value: x.id }, x.text.slice(0, 70)))) : null;
+    }).filter(Boolean));
+    $("plan-card-field").hidden = Boolean(t);
+    $("plan-card-name").hidden = !t;
+    $("plan-card-name").textContent = t ? t.text : "";
+    if (!t && !open.length) { toast("Nejdřív přidej nějakou kartu."); return; }
+    if (!t) sel.value = open[0][1].id;
+    const p = t && t.plan;
+    $("plan-date").value = p ? p.d : (o.date || dayKey());
+    $("plan-start").value = fmtHM2(p ? p.s : (o.start != null ? o.start : Math.max(planSet.from * 60, Math.ceil(nowMin() / 60) * 60)));
+    const base = t ? estOf(t) : open.length ? estOf(open[0][1]) : 45;
+    const cur = p ? p.m : Math.max(15, Math.min(240, Math.round(base / PLAN_STEP) * PLAN_STEP));
+    const lens = [...new Set([...PLAN_LENS, cur])].sort((a, b) => a - b);
+    $("plan-len").replaceChildren(...lens.map((m) => h("option", { value: String(m) }, fmtDur(m))));
+    $("plan-len").value = String(cur);
+    $("plan-remove").hidden = !p;
+    $("plan-title").textContent = p ? "Upravit blok" : "Naplánovat práci";
+    const dlg = $("plan-dialog");
+    if (!dlg.open) dlg.showModal();
+  }
+  const fmtHM2 = (m) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+
+  $("plan-card").addEventListener("change", () => {
+    const t = taskById($("plan-card").value);
+    if (t) $("plan-len").value = String(Math.max(15, Math.min(240, Math.round(estOf(t) / PLAN_STEP) * PLAN_STEP)));
+  });
+  $("plan-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const id = planEditId || $("plan-card").value;
+    const d = $("plan-date").value, [hh, mm] = ($("plan-start").value || "").split(":").map(Number);
+    if (!id || !d || !Number.isFinite(hh)) return;
+    const s = Math.max(0, Math.min(24 * 60 - PLAN_STEP, hh * 60 + (mm || 0)));
+    const m = Math.min(24 * 60 - s, Number($("plan-len").value) || 60);
+    $("plan-dialog").close();
+    setPlan(id, { d, s, m });
+    if (ROUTE.name === "plan") planUi.date = d;
+  });
+  $("plan-remove").addEventListener("click", () => { $("plan-dialog").close(); if (planEditId) setPlan(planEditId, null); });
+
+  /* ---------- Ovládání ---------- */
+  const planShift = (dir) => { planUi.date = dayKey(dAdd(parseDay(planUi.date), dir * (planView() === "week" ? 7 : 1))); render(); };
+  $("plan-prev").addEventListener("click", () => planShift(-1));
+  $("plan-next").addEventListener("click", () => planShift(1));
+  $("plan-today").addEventListener("click", () => { planUi.date = dayKey(); planUi.shown = false; render(); });
+  $("plan-from").addEventListener("change", () => { planSet.from = Number($("plan-from").value); if (planSet.to <= planSet.from + 1) planSet.to = Math.min(24, planSet.from + 2); savePlanSet(); render(); });
+  $("plan-to").addEventListener("change", () => { planSet.to = Number($("plan-to").value); if (planSet.to <= planSet.from + 1) planSet.from = Math.max(0, planSet.to - 2); savePlanSet(); render(); });
+
+  /** Export bloků do kalendáře (.ics): otevře se v Google Kalendáři, Outlooku i Apple Kalendáři. */
+  $("plan-ics").addEventListener("click", () => {
+    const list = planned().filter((t) => t.status !== "done" && t.plan.d >= dayKey());
+    if (!list.length) { toast("Zatím tu není žádný budoucí blok."); return; }
+    const esc = (s) => String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+    const stamp = (d, m) => `${d.replace(/-/g, "")}T${String(Math.floor(m / 60) % 24).padStart(2, "0")}${String(m % 60).padStart(2, "0")}00`;
+    const utc = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
+    const ev = list.map((t) => ["BEGIN:VEVENT", `UID:${t.id}@stickies`, `DTSTAMP:${utc}`, `DTSTART:${stamp(t.plan.d, t.plan.s)}`, `DTEND:${stamp(t.plan.d, Math.min(24 * 60 - 1, t.plan.s + t.plan.m))}`,
+      `SUMMARY:${esc(t.text)}`, `DESCRIPTION:${esc("Blok práce ze Stickies · " + (catById(t.category_id) || { name: "" }).name)}`, "END:VEVENT"].join("\r\n"));
+    const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Stickies//CS", "CALSCALE:GREGORIAN", ...ev, "END:VCALENDAR"].join("\r\n") + "\r\n";
+    const a = h("a", { href: URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" })), download: "stickies-plan.ics" });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    toast(`Staženo ${list.length} ${plural(list.length, "blok", "bloky", "bloků")}. Otevři soubor v kalendáři.`);
+  });
+
+  /* ---------- Tažení v plánovači: karta z lišty, přesun bloku, změna délky ---------- */
+  const pd = { mode: null, id: null, el: null, pid: 0, type: "", sx: 0, sy: 0, x: 0, y: 0, oy: 0, active: false, dirty: false, justDragged: false,
+    timer: null, raf: 0, ghost: null, prev: null, target: null, dur: 60, body: null, lo: 420, hi: 1260, hh: 52 };
+
+  function planCleanup() {
+    clearTimeout(pd.timer); pd.timer = null;
+    cancelAnimationFrame(pd.raf); pd.raf = 0;
+    document.removeEventListener("pointermove", onPlanMove);
+    document.removeEventListener("pointerup", onPlanUp);
+    document.removeEventListener("pointercancel", onPlanCancel);
+    document.removeEventListener("keydown", onPlanKey, true);
+    document.removeEventListener("touchmove", blockPlanTouch);
+    document.body.classList.remove("is-dragging");
+    if (pd.ghost) pd.ghost.remove();
+    if (pd.prev) pd.prev.remove();
+    if (pd.el) pd.el.classList.remove("is-lifted");
+    $("plan-tray").classList.remove("is-drop");
+    const was = pd.active, dirty = pd.dirty;
+    pd.active = false; pd.ghost = pd.prev = pd.el = pd.target = pd.body = null; pd.id = null; pd.mode = null; pd.dirty = false;
+    if (was) { pd.justDragged = true; setTimeout(() => { pd.justDragged = false; }, 60); if (dirty) render(); }
+  }
+  const blockPlanTouch = (e) => { if (pd.active) e.preventDefault(); };
+
+  function planStart() {
+    clearTimeout(pd.timer); pd.timer = null;
+    const el = pd.el;
+    if (!el || !el.isConnected) { planCleanup(); return; }
+    const t = taskById(pd.id);
+    if (!t) { planCleanup(); return; }
+    pd.active = true;
+    el.classList.add("is-lifted");
+    pd.dur = t.plan ? t.plan.m : Math.max(15, Math.min(240, Math.round(estOf(t) / PLAN_STEP) * PLAN_STEP));
+    if (pd.mode === "resize") pd.body = el.closest(".pday-body");
+    else {
+      const r = el.getBoundingClientRect();
+      pd.ghost = el.cloneNode(true);
+      pd.ghost.removeAttribute("data-k"); pd.ghost.removeAttribute("tabindex"); pd.ghost.classList.add("pghost");
+      pd.ghost.style.width = Math.min(r.width, 220) + "px";
+      pd.ghost.style.left = pd.x - 16 + "px"; pd.ghost.style.top = pd.y - pd.oy + "px"; pd.ghost.style.height = "auto";
+      document.body.append(pd.ghost);
+    }
+    pd.prev = h("div", { class: "pblock pprev" }, h("span", { class: "pprev-time" }));
+    document.body.classList.add("is-dragging");
+    try { $("view-plan").setPointerCapture(pd.pid); } catch { /* nic */ }
+    if (navigator.vibrate) { try { navigator.vibrate(12); } catch { /* nic */ } }
+    document.addEventListener("keydown", onPlanKey, true);
+    document.addEventListener("touchmove", blockPlanTouch, { passive: false });
+    pd.raf = requestAnimationFrame(planLoop);
+    planAim();
+  }
+
+  /** Spočítá, kam by blok dopadl, a ukáže náhled. */
+  function planAim() {
+    if (!pd.active) return;
+    const under = document.elementFromPoint(pd.x, pd.y);
+    let body = pd.mode === "resize" ? pd.body : (under && under.closest ? under.closest(".pday-body") : null);
+    if (!body) {
+      pd.prev.remove(); pd.target = null;
+      const overTray = pd.mode === "move" && under && under.closest && under.closest(".plan-tray");
+      $("plan-tray").classList.toggle("is-drop", Boolean(overTray));
+      if (overTray) pd.target = { remove: true };
+      return;
+    }
+    $("plan-tray").classList.remove("is-drop");
+    const r = body.getBoundingClientRect(), { hh, lo, hi } = pd;
+    let s, m = pd.dur;
+    if (pd.mode === "resize") {
+      const t = taskById(pd.id);
+      s = t.plan.s;
+      const end = Math.round(((pd.y - r.top) / hh * 60 + lo) / PLAN_STEP) * PLAN_STEP;
+      m = Math.max(PLAN_STEP, Math.min(hi - s, end - s));
+    } else {
+      s = Math.round(((pd.y - pd.oy - r.top) / hh * 60 + lo) / PLAN_STEP) * PLAN_STEP;
+      s = Math.max(lo, Math.min(hi - m, s));
+    }
+    pd.target = { d: body.dataset.date, s, m };
+    if (pd.prev.parentNode !== body) body.append(pd.prev);
+    pd.prev.style.top = ((s - lo) / 60) * hh + "px";
+    pd.prev.style.height = Math.max(22, (m / 60) * hh - 2) + "px";
+    pd.prev.firstChild.textContent = `${fmtHM(s)}–${fmtHM(s + m)}`;
+  }
+
+  function planLoop() {
+    if (!pd.active) return;
+    const sc = $("plan-scroll"), r = sc.getBoundingClientRect(), edge = 56, speed = 12;
+    if (pd.x > r.left && pd.x < r.right) {
+      if (pd.y < r.top + edge) sc.scrollTop -= speed;
+      else if (pd.y > r.bottom - edge) sc.scrollTop += speed;
+    }
+    planAim();
+    pd.raf = requestAnimationFrame(planLoop);
+  }
+
+  function onPlanMove(e) {
+    if (e.pointerId !== pd.pid) return;
+    pd.x = e.clientX; pd.y = e.clientY;
+    if (!pd.active) {
+      const dist = Math.hypot(pd.x - pd.sx, pd.y - pd.sy);
+      if (pd.type === "mouse") { if (dist > 5) planStart(); }
+      else if (dist > 9) planCleanup();
+      return;
+    }
+    e.preventDefault();
+    if (pd.ghost) { pd.ghost.style.left = pd.x - 16 + "px"; pd.ghost.style.top = pd.y - pd.oy + "px"; }
+    if (pd.mode === "resize") planAim();
+  }
+  function onPlanKey(e) { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); planCleanup(); } }
+  function onPlanCancel(e) { if (e.pointerId === pd.pid) planCleanup(); }
+  function onPlanUp(e) {
+    if (e.pointerId !== pd.pid) return;
+    if (!pd.active) { planCleanup(); return; }
+    planAim();
+    const id = pd.id, target = pd.target;
+    planCleanup();
+    if (!target) return;
+    if (target.remove) { setPlan(id, null); return; }
+    const t = taskById(id);
+    if (t && t.plan && t.plan.d === target.d && t.plan.s === target.s && t.plan.m === target.m) return;
+    setPlan(id, target);
+  }
+
+  $("view-plan").addEventListener("pointerdown", (e) => {
+    if (e.button > 0 || pd.id) return;
+    const grip = e.target.closest(".pgrip"), blk = e.target.closest(".pblock:not(.pprev)"), tc = e.target.closest(".tcard");
+    if (!grip && !blk && !tc) return;
+    if (!grip && e.target.closest("button,a,input,select,textarea")) return;
+    const el = grip ? blk : (blk || tc);
+    pd.mode = grip ? "resize" : blk ? "move" : "tray";
+    pd.id = el.dataset.id; pd.el = el; pd.pid = e.pointerId;
+    pd.type = e.pointerType === "mouse" ? "mouse" : "touch";
+    pd.sx = pd.x = e.clientX; pd.sy = pd.y = e.clientY;
+    pd.oy = blk ? e.clientY - blk.getBoundingClientRect().top : 14;
+    document.addEventListener("pointermove", onPlanMove, { passive: false });
+    document.addEventListener("pointerup", onPlanUp);
+    document.addEventListener("pointercancel", onPlanCancel);
+    if (grip) { e.preventDefault(); planStart(); }
+    else if (pd.type === "touch") pd.timer = setTimeout(planStart, 260);
+  });
+  $("view-plan").addEventListener("dragstart", (e) => e.preventDefault());
 
   /* ---------- Přidání úkolu ---------- */
   function buildSeg(box, name, value) {
@@ -1518,7 +2222,8 @@
     const typing = t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable);
     if (!typing && !e.metaKey && !e.ctrlKey && !e.altKey && (e.key === "n" || e.key === "N") && !document.querySelector("dialog[open]")) {
       e.preventDefault();
-      openComposer();
+      if ((ROUTE.name === "nastenka" || ROUTE.name === "kat") && !isMobile()) openBoardAdd("wait");
+      else openComposer();
     }
   });
 
@@ -1675,7 +2380,7 @@
       s.routines.forEach((r) => { if (r.category_id === id && !r.deleted) r.deleted = true; });
     }, n ? `Kategorie „${c.name}“ smazána i s ${n} ${plural(n, "úkolem", "úkoly", "úkoly")}.` : `Kategorie „${c.name}“ smazána.`);
     $("cat-dialog").close();
-    if (ROUTE.name === "kat" && ROUTE.id === id) location.hash = "#/dnes";
+    if (ROUTE.name === "kat" && ROUTE.id === id) location.hash = "#/nastenka";
   });
 
   /* ---------- Rutiny ---------- */
@@ -2661,7 +3366,7 @@
   }
 
   function pageTitle() {
-    return ROUTE.name === "kat" && catById(ROUTE.id) ? `${catById(ROUTE.id).name} · Stickies` : ROUTE.name === "zasobnik" ? "Zásobník · Stickies" : ROUTE.name === "rutiny" ? "Rutiny · Stickies" : ROUTE.name === "prehled" ? "Přehled · Stickies" : ROUTE.name === "kariera" ? "Kariéra · Stickies" : ROUTE.name === "smer" ? "Směr · Stickies" : ROUTE.name === "hlava" ? "Hlava · Stickies" : "Dnes · Stickies";
+    return ROUTE.name === "kat" && catById(ROUTE.id) ? `${catById(ROUTE.id).name} · Stickies` : ROUTE.name === "nastenka" ? "Nástěnka · Stickies" : ROUTE.name === "rutiny" ? "Rutiny · Stickies" : ROUTE.name === "prehled" ? "Přehled · Stickies" : ROUTE.name === "kariera" ? "Kariéra · Stickies" : ROUTE.name === "smer" ? "Směr · Stickies" : ROUTE.name === "hlava" ? "Hlava · Stickies" : ROUTE.name === "studium" ? "Studium · Stickies" : ROUTE.name === "plan" ? "Plánovač · Stickies" : ROUTE.name === "dnes" ? "Dnes · Stickies" : "Nástěnka · Stickies";
   }
   function setTitle() { document.title = focus.running ? `⏱ ${fmtClock(focus.left)} · Stickies` : pageTitle(); }
 
@@ -2918,7 +3623,7 @@
     }
     if (reconcileStudyLinks()) { version++; meta.dirty = true; persist(); }
     ROUTE = parseRoute();
-    if (ROUTE.fix) { ROUTE = { name: "dnes" }; history.replaceState(null, "", "#/dnes"); }
+    if (ROUTE.fix) { ROUTE = { name: "nastenka" }; history.replaceState(null, "", "#/nastenka"); }
     setComposerDefaults();
     setSync(gh ? (navigator.onLine ? (meta.dirty ? "pending" : "ok") : "offline") : "local");
     render();

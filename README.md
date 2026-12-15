@@ -40,11 +40,12 @@ V SQL Editoru ve Supabase: `insert into public.allowed_emails (email) values ('j
 
 ## 4. Jak se s tím pracuje
 - **Dnes**: dnešní priority (nahoře karta **Teď**), hotovo dnes a **Stav dne**.
-- **Zásobník**: lístky jsou ve třech skupinách **Hoří deadline**, **Priorita** a **Počká**. Skupinu měníš výběrem přímo na lístku nebo v *Upravit úkol*. Nová skupina je vždy Počká. Uvnitř skupiny jsou nahoře lístky s nejbližším termínem, pak podle kategorie. Přepínač nahoře vrátí původní pohled po kategoriích. Je tu i **Vyber za mě** a v každé skupině nejvýš 8 lístků a tlačítko pro zbytek.
+- **Nástěnka** (úvodní stránka, styl Trello): šest sloupců **Dnes**, **Hoří deadline**, **Priorita**, **Zablokováno** (důležité, ale teď se na tom nedá pracovat, karta je šrafovaná a „Nevím, kde začít“ ji přeskakuje), **Počká** a **Hotovo**. Karta je úkol. Přetažením (myší, na dotyku po krátkém podržení, Esc tažení zruší) ji přesuneš do jiného sloupce nebo změníš pořadí. Přesun mění status a skupinu úkolu, pořadí ve sloupci je `pos`. Přesun do Hotovo úkol splní, přesun ven ho vrátí. Pod každým sloupcem je **Přidat kartu** (Enter přidá a nechá pole otevřené, Esc zavře). Tlačítko **⋯** na kartě nabídne přesun bez tažení, úpravu a smazání. Kategorie jsou štítky karet a filtr nahoře. Hotovo ukazuje poslední týden, starší jdou tlačítkem. Klávesa **N** otevře přidání karty do sloupce Počká. Tlačítko **Nevím, kde začít** je i tady. Odkaz `#/zasobnik` vede na nástěnku. Žádné termíny na kartách nejsou. Karta, na kterou se 14 dní nesáhlo, zesvětlá a ukáže „Čeká N týdnů“ (bez červené a bez výčitek).
+- **Plánovač** (`#/plan`): týdenní nebo denní kalendář vedle nástěnky. Kartu přetáhneš ze seznamu vpravo do času (na mobilu klepneš do času nebo zvolíš ⋯ → Naplánovat). Blok jde přesouvat, tažením za spodní okraj prodloužit a přetažením zpět do seznamu zrušit. Blok je jen čas práce, ne termín. Plánování na dnes přesune kartu do Dnes. Pracovní doba a zobrazení se pamatují jen v tomto zařízení. Tlačítko **Do kalendáře** stáhne budoucí bloky jako `.ics` (přímé propojení s Google nebo Outlookem statická aplikace neumí).
 - **Rutiny**: opakující se seznamy úkolů (viz níže).
 - **Vytisknout úkoly** (tlačítko ve spodu postranního panelu): vytiskne úkoly ze všech kategorií po kategoriích. Volitelně s kroky a s hotovými úkoly. V okně tisku jde zvolit uložení do PDF.
 - **Přehled**: historie energie a vytížení, statistiky a odhad (viz níže).
-- **Kategorie** v boční liště (na mobilu tlačítko *Kategorie*): vlastní stránka. Klávesa **N** otevře přidání úkolu.
+- **Kategorie** v boční liště (na mobilu tlačítko *Kategorie*): vlastní nástěnka se stejnými sloupci jen pro tuto kategorii.
 - **Lístky jsou barevné podle kategorie**, i ty hotové (tlumeněji, s barevným pruhem).
 - **Rozepsat / rozbalit**: každý úkol má tlačítko *Rozepsat*. Kroky se píšou rovnou na lístku (Enter = další krok), odškrtávají se a jdou sbalit. *Vložit šablonu kroků* dá čtyři startovní kroky. *Udělat z kroků samostatné úkoly* rozdělí úkol na nezávislé lehké úkoly (jde vrátit tlačítkem Zpět).
 
@@ -143,6 +144,7 @@ Co aplikace **neumí**: připomínky a upozornění, když máš zavřené okno.
 | Soubor | K čemu |
 |---|---|
 | `index.html`, `style.css`, `app.js` | Aplikace |
+| `board.css` | Vzhled nástěnky (sloupce, karty, tažení) |
 | `plan.js` | Výpočet doporučení na dnes |
 | `stats.js` | Statistiky a odhad energie |
 | `studium.html`, `studium.js`, `studium.css` | Stránka Studium (studia, předměty, deadliny, zápisy, závěrečná práce) |
