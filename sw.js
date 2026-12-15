@@ -3,7 +3,7 @@
    Písma: z cache, na pozadí se obnovují.
    Požadavky na Supabase (jiný původ) se nezasahují. */
 
-const VERSION = "stickies-v37";
+const VERSION = "stickies-v38";
 const SHELL = [
   "./", "index.html", "style.css", "board.css", "plan.js", "stats.js", "cloud.js", "app.js", "studium.html", "studium.css", "studium.js", "diplomka.js", "manifest.webmanifest",
   "icons/favicon.svg", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png",

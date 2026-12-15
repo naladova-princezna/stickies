@@ -14,9 +14,9 @@
   const EFFORTS = ["light", "medium", "hard"];
   const EFFORT_LABEL = { light: "Lehký", medium: "Střední", hard: "Náročný" };
   /* Skupiny lístků v zásobníku: co hoří, co je priorita a co počká */
-  const LANES = ["fire", "prio", "wait", "block"];
-  const LANE_LABEL = { fire: "Hoří deadline", prio: "Priorita", block: "Zablokováno", wait: "Počká" };
-  const LANE_HINT = { fire: "Termín je blízko nebo už uplynul.", prio: "Důležité, ale ještě nehoří.", block: "Důležité, ale teď na tom nejde nic dělat (čekáš na někoho nebo na něco).", wait: "Může chvíli počkat, nic se neděje." };
+  const LANES = ["fire", "doing", "prio", "wait", "block"];
+  const LANE_LABEL = { fire: "Hoří deadline", doing: "V procesu", prio: "Priorita", block: "Zablokováno", wait: "Počká" };
+  const LANE_HINT = { fire: "Termín je blízko nebo už uplynul.", doing: "Na tom právě pracuješ nebo je to rozdělané.", prio: "Důležité, ale ještě nehoří.", block: "Důležité, ale teď na tom nejde nic dělat (čekáš na někoho nebo na něco).", wait: "Může chvíli počkat, nic se neděje." };
   const laneOf = (t) => (LANES.includes(t.lane) ? t.lane : "wait");
   const STATUSES = ["today", "backlog", "done"];
   const TOMBSTONE_DAYS = 60;
@@ -1220,7 +1220,7 @@
   /** Pořadí návrhů: co už je na dnes, pak Hoří, Priorita, Počká; uvnitř od nejlehčího. */
   function starterQueue() {
     const effortRank = { light: 0, medium: 1, hard: 2 };
-    const laneRank = { fire: 0, prio: 1, wait: 2 };
+    const laneRank = { fire: 0, doing: 1, prio: 2, wait: 3, block: 4 };
     return liveTasks().filter((t) => t.status !== "done" && laneOf(t) !== "block")
       .sort((x, y) => (x.status === "today" ? 0 : 1) - (y.status === "today" ? 0 : 1)
         || (x.week === weekId() ? 0 : 1) - (y.week === weekId() ? 0 : 1)
@@ -1234,6 +1234,7 @@
     if (t.status === "today") parts.push("už máš na dnes");
     if (t.week === weekId()) parts.push("je to priorita týdne");
     if (laneOf(t) === "fire") parts.push("hoří");
+    else if (laneOf(t) === "doing") parts.push("už je rozdělaný");
     else if (laneOf(t) === "prio") parts.push("je to priorita");
     parts.push(t.effort === "light" ? "je lehký" : t.effort === "medium" ? "zvládneš ho v jednom bloku" : "půjde po malých krocích");
     const txt = parts.join(", ");
@@ -1288,6 +1289,7 @@
      ===================================================================== */
   const BOARD_COLS = [
     { key: "fire", label: LANE_LABEL.fire, hint: LANE_HINT.fire },
+    { key: "doing", label: LANE_LABEL.doing, hint: LANE_HINT.doing },
     { key: "prio", label: LANE_LABEL.prio, hint: LANE_HINT.prio },
     { key: "wait", label: LANE_LABEL.wait, hint: LANE_HINT.wait },
     { key: "block", label: LANE_LABEL.block, hint: LANE_HINT.block },
@@ -1845,6 +1847,7 @@
     planUi.shown = true;
     renderPlanTray();
     renderEnergy();
+    renderPlanEnergy();
   }
 
   function blockEl(t, lo, hh) {
@@ -1896,6 +1899,27 @@
       el.addEventListener("click", () => { if (!pd.justDragged) openPlanDialog({ id: el.dataset.id }); });
       el.addEventListener("keydown", (e) => { if (e.target === el && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openPlanDialog({ id: el.dataset.id }); } });
     });
+  }
+
+  /** Kompaktní energie v plánu: tři předvolby energie a vytížení, doporučení jednou větou. Ukládá přes skrytý panel Stav dne. */
+  function renderPlanEnergy() {
+    const box = $("plan-energy");
+    const v = dayValues(), rec = Plan.recommend(v.energy, v.load);
+    const near = (kind, cur) => PRESETS[kind].reduce((b, p) => (Math.abs(p[0] - cur) < Math.abs(b[0] - cur) ? p : b))[0];
+    const row = (kind, label, cur) => h("div", { class: "pe-row" },
+      h("span", { class: "pe-lbl" }, `${label} · ${cur} %`),
+      h("div", { class: "pe-seg", role: "group", "aria-label": label }, ...PRESETS[kind].map(([val, txt]) =>
+        h("button", { type: "button", class: "pe-btn", "aria-pressed": String(near(kind, cur) === val), "data-k": `pe:${kind}:${val}`, on: { click: () => setSlider(kind + "-range", val) } }, txt))));
+    const words = [];
+    if (rec.hard) words.push(`${rec.hard} ${plural(rec.hard, "náročný", "náročné", "náročných")}`);
+    if (rec.medium) words.push(`${rec.medium} ${plural(rec.medium, "střední", "střední", "středních")}`);
+    if (rec.light) words.push(`${rec.light} ${plural(rec.light, "lehký", "lehké", "lehkých")}`);
+    box.replaceChildren(
+      h("div", { class: "pe-head" }, h("h2", null, "Energie dnes"), h("span", { class: "zone zone-" + rec.zone.id }, rec.zone.label)),
+      row("energy", "Energie", rec.energy),
+      row("load", "Vytížení", rec.load),
+      h("p", { class: "pe-sum" }, rec.total ? `Dnes zvládneš zhruba: ${words.join(", ")}.` : "Dnes bez úkolů, odpočinek se počítá.",
+        v.set ? "" : " Odhad podle tvých dat, klepnutím ho potvrdíš."));
   }
 
   /* ---------- Dialog Naplánovat ---------- */
@@ -2909,7 +2933,7 @@
     const list = visions();
     qa("#vision-layout button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === visionUi.layout)));
     const board = $("vision-board");
-    board.className = `vision-board is-${visionUi.layout}`;
+    board.className = `vision-board is-${visionUi.layout}${list.length ? "" : " is-empty"}`;
     $("vision-export").disabled = !list.length;
     if (!list.length) {
       board.replaceChildren(h("div", { class: "vision-empty" },

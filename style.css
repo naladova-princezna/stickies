@@ -893,6 +893,7 @@ dialog select, dialog input[type="text"], dialog textarea { max-width: 100%; }
 .head-actions { flex-wrap: wrap; }
 .lane { --lc: #6fb7c9; border-top: 3px solid var(--lc); }
 .lane-fire { --lc: #ff9f5a; background: rgba(255, 159, 90, .06); }
+.lane-doing { --lc: #4fb98a; }
 .lane-prio { --lc: #8f84ff; background: rgba(92,80,150,.07); }
 .lane-block { --lc: #c8606b; }
 .lane-wait { --lc: #6fb7c9; }
@@ -903,6 +904,7 @@ select.lane-sel {
   border-radius: 99px; border: 1px solid var(--lc, var(--line-2)); background-color: transparent; background-position: right 10px center;
 }
 select.lane-sel.lane-fire { --lc: #ff9f5a; color: #8a4210; }
+select.lane-sel.lane-doing { --lc: #4fb98a; color: #1f6b49; }
 select.lane-sel.lane-prio { --lc: #8f84ff; color: #4b3f8f; }
 select.lane-sel.lane-block { --lc: #c8606b; color: #8a2f39; }
 select.lane-sel.lane-wait { --lc: #6fb7c9; color: var(--muted); }
