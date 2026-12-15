@@ -100,8 +100,7 @@
 
       <nav class="side-nav" aria-label="Hlavní stránky">
         <a class="nav-item" href="#/nastenka" data-route="nastenka"><svg class="i"><use href="#i-board"/></svg><span>Nástěnka</span></a>
-        <a class="nav-item" href="#/plan" data-route="plan"><svg class="i"><use href="#i-plan"/></svg><span>Plánovač</span></a>
-        <a class="nav-item" href="#/dnes" data-route="dnes"><svg class="i"><use href="#i-today"/></svg><span>Dnes</span><b id="nav-today-n" class="nav-n" hidden></b></a>
+        <a class="nav-item" href="#/plan" data-route="plan"><svg class="i"><use href="#i-plan"/></svg><span>Plán a energie</span></a>
         <a class="nav-item" href="#/hlava" data-route="hlava"><svg class="i"><use href="#i-cloud"/></svg><span>Hlava</span><b id="nav-mind-n" class="nav-n" hidden></b></a>
         <a class="nav-item" href="#/smer" data-route="smer"><svg class="i"><use href="#i-compass"/></svg><span>Směr</span></a>
         <a class="nav-item" href="#/rutiny" data-route="rutiny"><svg class="i"><use href="#i-repeat"/></svg><span>Rutiny</span><b id="nav-routines-n" class="nav-n" hidden></b></a>
@@ -149,87 +148,12 @@
           <label class="sr-only" for="add-cat">Kategorie</label>
           <select id="add-cat"></select>
           <div id="add-effort" class="seg-wrap"></div>
-          <label class="toggle"><input type="checkbox" id="add-today"><span><svg class="i"><use href="#i-today"/></svg>Rovnou na dnes</span></label>
         </div>
       </form>
 
       <main id="main" tabindex="-1">
 
         <!-- ===== Dnes ===== -->
-        <section id="view-today" class="view" aria-labelledby="h-today">
-          <div class="hero">
-            <div>
-              <p class="eyebrow" id="date"></p>
-              <h1 id="h-today">Dnes</h1>
-              <p class="muted" id="progress-text"></p>
-            </div>
-            <div class="ring" aria-hidden="true">
-              <svg viewBox="0 0 72 72" width="72" height="72">
-                <defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3d6b59"/><stop offset="1" stop-color="#3d6b59"/></linearGradient></defs>
-                <circle cx="36" cy="36" r="28" fill="none" stroke="#e6ded0" stroke-width="7"/>
-                <circle id="ring-fg" cx="36" cy="36" r="28" fill="none" stroke="url(#ringGrad)" stroke-width="7" stroke-linecap="round"
-                        stroke-dasharray="175.93" stroke-dashoffset="175.93" transform="rotate(-90 36 36)"/>
-              </svg>
-              <span id="ring-pct" class="ring-pct"></span>
-            </div>
-          </div>
-
-          <section id="now" class="panel now" aria-live="polite"></section>
-          <div id="routine-due" class="routine-due" hidden></div>
-
-          <details id="day-rest" class="day-rest">
-          <summary><span>Celý den</span><svg class="i chev"><use href="#i-chevron"/></svg></summary>
-          <div id="week-strip" class="week-strip" hidden></div>
-
-          <div class="today-grid">
-          <!-- Stav dne -->
-          <section class="panel energy" id="energy-panel" aria-labelledby="h-energy">
-            <header class="panel-head">
-              <h2 id="h-energy">Stav dne</h2>
-              <span id="energy-zone" class="zone"></span>
-              <span id="energy-unset" class="unset">výchozí odhad</span>
-              <button id="energy-toggle" class="energy-toggle" type="button" aria-expanded="true" aria-controls="energy-body">Upravit<svg class="i"><use href="#i-chevron"/></svg></button>
-            </header>
-            <p id="energy-brief" class="energy-brief" hidden></p>
-            <div id="energy-body">
-            <p id="energy-zone-desc" class="muted zone-desc"></p>
-            <div class="sliders">
-              <div class="slider">
-                <div class="slider-top"><label for="energy-range">Energie</label><output id="energy-val" for="energy-range">60 %</output></div>
-                <div id="energy-presets" class="presets" role="group" aria-label="Rychlá volba energie"></div>
-                <input id="energy-range" class="range range-energy" type="range" min="0" max="100" step="5" value="60">
-                <div class="slider-ends" aria-hidden="true"><span>vyčerpaný/á</span><span>plný/á sil</span></div>
-              </div>
-              <div class="slider">
-                <div class="slider-top"><label for="load-range">Vytížení dne</label><output id="load-val" for="load-range">40 %</output></div>
-                <div id="load-presets" class="presets" role="group" aria-label="Rychlá volba vytížení"></div>
-                <input id="load-range" class="range range-load" type="range" min="0" max="100" step="5" value="40" aria-describedby="load-help">
-                <div class="slider-ends" aria-hidden="true"><span>volno</span><span>plný rozvrh</span></div>
-              </div>
-            </div>
-            <p id="load-help" class="fine-left">Vytížení = kolik dne už zabírají pevné závazky (schůzky, výuka, cestování, povinnosti).</p>
-            <div id="energy-out" class="energy-out" aria-live="polite"></div>
-            </div>
-          </section>
-
-          <section class="panel timeline-panel" aria-labelledby="h-timeline">
-            <header class="panel-head"><h2 id="h-timeline">Plán dne</h2><span id="tl-sum" class="muted tl-sum"></span></header>
-            <ol id="tl-list" class="seq" aria-label="Pořadí úkolů na dnes"></ol>
-            <p class="muted hint">Jen pořadí, žádné hodiny. Šipkami úkoly seřadíš, klepnutím na odhad času ho změníš.</p>
-          </section>
-          <div class="today-main">
-            <section class="panel" aria-labelledby="h-today-list">
-              <header class="panel-head"><h2 id="h-today-list">Dnešní priority</h2><span class="count" id="count-today">0</span></header>
-              <div id="today-list" class="notes" data-zone="today"></div>
-            </section>
-            <section class="panel" aria-labelledby="h-done-list">
-              <header class="panel-head"><h2 id="h-done-list">Hotovo dnes</h2><span class="count" id="count-done">0</span></header>
-              <div id="done-list" class="notes rows" data-zone="done"></div>
-            </section>
-          </div>
-          </div>
-          </details>
-        </section>
 
         <!-- ===== Hlava ===== -->
         <section id="view-mind" class="view view-mind" aria-labelledby="h-mind" hidden>
@@ -265,7 +189,7 @@
         <!-- ===== Plánovač ===== -->
         <section id="view-plan" class="view view-board view-plan" aria-labelledby="h-plan" hidden>
           <header class="board-bar plan-bar">
-            <div class="board-title"><h1 id="h-plan">Plánovač</h1></div>
+            <div class="board-title"><h1 id="h-plan">Plán a energie</h1></div>
             <div class="plan-nav">
               <button id="plan-prev" class="board-btn plan-arrow" type="button" aria-label="Předchozí"><svg class="i flip"><use href="#i-arrow-right"/></svg></button>
               <button id="plan-today" class="board-btn" type="button">Dnes</button>
@@ -280,7 +204,38 @@
           </header>
           <div class="plan-body">
             <div id="plan-scroll" class="plan-scroll"><div id="plan-cal" class="plan-cal"></div></div>
-            <aside id="plan-tray" class="plan-tray" aria-label="Karty k naplánování"></aside>
+            <div class="plan-side">
+          <!-- Stav dne -->
+          <section class="panel energy" id="energy-panel" aria-labelledby="h-energy">
+            <header class="panel-head">
+              <h2 id="h-energy">Stav dne</h2>
+              <span id="energy-zone" class="zone"></span>
+              <span id="energy-unset" class="unset">výchozí odhad</span>
+              <button id="energy-toggle" class="energy-toggle" type="button" aria-expanded="true" aria-controls="energy-body">Upravit<svg class="i"><use href="#i-chevron"/></svg></button>
+            </header>
+            <p id="energy-brief" class="energy-brief" hidden></p>
+            <div id="energy-body">
+            <p id="energy-zone-desc" class="muted zone-desc"></p>
+            <div class="sliders">
+              <div class="slider">
+                <div class="slider-top"><label for="energy-range">Energie</label><output id="energy-val" for="energy-range">60 %</output></div>
+                <div id="energy-presets" class="presets" role="group" aria-label="Rychlá volba energie"></div>
+                <input id="energy-range" class="range range-energy" type="range" min="0" max="100" step="5" value="60">
+                <div class="slider-ends" aria-hidden="true"><span>vyčerpaný/á</span><span>plný/á sil</span></div>
+              </div>
+              <div class="slider">
+                <div class="slider-top"><label for="load-range">Vytížení dne</label><output id="load-val" for="load-range">40 %</output></div>
+                <div id="load-presets" class="presets" role="group" aria-label="Rychlá volba vytížení"></div>
+                <input id="load-range" class="range range-load" type="range" min="0" max="100" step="5" value="40" aria-describedby="load-help">
+                <div class="slider-ends" aria-hidden="true"><span>volno</span><span>plný rozvrh</span></div>
+              </div>
+            </div>
+            <p id="load-help" class="fine-left">Vytížení = kolik dne už zabírají pevné závazky (schůzky, výuka, cestování, povinnosti).</p>
+            <div id="energy-out" class="energy-out" aria-live="polite"></div>
+            </div>
+          </section>
+              <aside id="plan-tray" class="plan-tray" aria-label="Karty k naplánování"></aside>
+            </div>
           </div>
         </section>
 
@@ -392,9 +347,8 @@
     <!-- ========== SPODNÍ NAVIGACE (mobil) ========== -->
     <nav class="tabbar" aria-label="Rychlá navigace">
       <a class="tab" href="#/nastenka" data-route="nastenka"><svg class="i"><use href="#i-board"/></svg><span>Nástěnka</span></a>
-      <a class="tab" href="#/plan" data-route="plan"><svg class="i"><use href="#i-plan"/></svg><span>Plánovač</span></a>
+      <a class="tab" href="#/plan" data-route="plan"><svg class="i"><use href="#i-plan"/></svg><span>Plán</span></a>
       <button id="fab" class="fab" type="button" aria-label="Přidat úkol"><svg class="i"><use href="#i-plus"/></svg></button>
-      <a class="tab" href="#/dnes" data-route="dnes"><svg class="i"><use href="#i-today"/></svg><span>Dnes</span><b id="tab-today-n" class="tab-n" hidden></b></a>
       <a class="tab" href="#/hlava" data-route="hlava"><svg class="i"><use href="#i-cloud"/></svg><span>Hlava</span><b id="tab-mind-n" class="tab-n" hidden></b></a>
     </nav>
   </div>

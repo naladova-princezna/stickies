@@ -14,7 +14,7 @@
   const EFFORTS = ["light", "medium", "hard"];
   const EFFORT_LABEL = { light: "Lehký", medium: "Střední", hard: "Náročný" };
   /* Skupiny lístků v zásobníku: co hoří, co je priorita a co počká */
-  const LANES = ["fire", "prio", "block", "wait"];
+  const LANES = ["fire", "prio", "wait", "block"];
   const LANE_LABEL = { fire: "Hoří deadline", prio: "Priorita", block: "Zablokováno", wait: "Počká" };
   const LANE_HINT = { fire: "Termín je blízko nebo už uplynul.", prio: "Důležité, ale ještě nehoří.", block: "Důležité, ale teď na tom nejde nic dělat (čekáš na někoho nebo na něco).", wait: "Může chvíli počkat, nic se neděje." };
   const laneOf = (t) => (LANES.includes(t.lane) ? t.lane : "wait");
@@ -823,7 +823,7 @@
   let ROUTE = { name: "nastenka" };
 
   function parseRoute() {
-    const m = (location.hash || "").match(/^#\/(nastenka|plan|dnes|zasobnik|rutiny|prehled|kat|studium|kariera|smer|hlava)(?:\/([\w-]+))?$/);
+    const m = (location.hash || "").match(/^#\/(nastenka|plan|zasobnik|rutiny|prehled|kat|studium|kariera|smer|hlava)(?:\/([\w-]+))?$/);
     if (!m) return { name: "nastenka" };
     if (m[1] === "zasobnik") return { name: "nastenka" };
     if (m[1] === "studium") return { name: "studium", sub: m[2] || "" };
@@ -861,15 +861,13 @@
     renderSide();
     $("view-board").hidden = ROUTE.name !== "nastenka" && ROUTE.name !== "kat";
     $("view-plan").hidden = ROUTE.name !== "plan";
-    $("view-today").hidden = ROUTE.name !== "dnes";
     $("view-routines").hidden = ROUTE.name !== "rutiny";
     $("view-stats").hidden = ROUTE.name !== "prehled";
     $("view-study").hidden = ROUTE.name !== "studium";
     $("view-career").hidden = ROUTE.name !== "kariera";
     $("view-compass").hidden = ROUTE.name !== "smer";
     $("view-mind").hidden = ROUTE.name !== "hlava";
-    if (ROUTE.name === "dnes") renderToday();
-    else if (ROUTE.name === "rutiny") renderRoutines();
+    if (ROUTE.name === "rutiny") renderRoutines();
     else if (ROUTE.name === "prehled") renderStats();
     else if (ROUTE.name === "studium") renderStudy();
     else if (ROUTE.name === "kariera") renderCareer();
@@ -897,8 +895,6 @@
       const here = ROUTE.name === "studium" || ROUTE.name === "kariera" ? "smer" : ROUTE.name;
       if (a.dataset.route === here) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     }
-    setBadge("nav-today-n", open);
-    setBadge("tab-today-n", open);
     setBadge("nav-mind-n", worries().length); setBadge("tab-mind-n", worries().length);
     setBadge("nav-routines-n", dueRoutines().length);
 
@@ -1040,10 +1036,6 @@
     return el;
   }
 
-  function fillList(box, tasks, mode, empty, o) {
-    if (!tasks.length) { box.replaceChildren(empty); return; }
-    box.replaceChildren(...tasks.map((t) => noteEl(t, mode, typeof o === "function" ? o(t) : o)));
-  }
 
   const emptyEl = (title, text, extra) => h("div", { class: "empty" },
     h("strong", null, title), text ? h("p", null, text) : null, extra || null);
@@ -1051,77 +1043,10 @@
   const moreBtn = (key, shown, hidden, toggle) => h("button", { class: "more-btn", type: "button", "data-k": "more:" + key, "aria-expanded": String(shown), on: { click: toggle } },
     shown ? "Ukázat méně" : `Ukázat dalších ${hidden}`);
 
-  /* ---------- Dnes ---------- */
-  function renderTodayList(open) {
-    const box = $("today-list");
-    if (!open.length) {
-      box.replaceChildren(emptyEl("Zatím nic na dnes", "Vyber úkol ze zásobníku, přidej nový, nebo ti pomůžu začít.",
-        h("div", { class: "empty-actions" },
-          h("button", { class: "btn btn-primary", type: "button", on: { click: pickForMe } }, icon("sparkle"), "Nevím, kde začít"),
-          h("a", { class: "btn", href: "#/nastenka" }, "Otevřít nástěnku"))));
-      return;
-    }
-    const shown = ui.allToday ? open : open.slice(0, TODAY_LIMIT);
-    const els = shown.map((t) => noteEl(t, "today"));
-    if (open.length > TODAY_LIMIT) els.push(moreBtn("today", ui.allToday, open.length - TODAY_LIMIT, () => { ui.allToday = !ui.allToday; render(); }));
-    box.replaceChildren(...els);
-  }
-
-  function renderToday() {
-    const open = todayOpen(), done = doneToday();
-    $("date").textContent = capitalize(new Date().toLocaleDateString("cs-CZ", { weekday: "long", day: "numeric", month: "long" }));
-    const total = open.length + done.length;
-    const pct = total ? Math.round((done.length / total) * 100) : 0;
-    $("ring-fg").style.strokeDashoffset = String(175.93 * (1 - pct / 100));
-    $("ring-pct").textContent = total ? pct + " %" : "";
-    $("progress-text").textContent = !total ? "Čistý stůl. Přidej první věc, nebo ti pomůžu začít."
-      : open.length === 0 ? "Všechno hotovo. Dobrá práce."
-      : done.length === 0 ? (open.length === 1 ? "Dnes máš jednu věc. Stačí začít." : `Dnes máš ${open.length} ${plural(open.length, "věc", "věci", "věcí")}. Stačí začít jednou.`)
-      : `Hotovo ${done.length} z ${total}. Jde ti to.`;
-    $("count-today").textContent = open.length;
-    $("count-done").textContent = done.length;
-
-    renderNow();
-    renderRoutineDue();
-    renderWeekStrip();
-    renderTodayList(open);
-    renderTimeline(open);
-    fillList($("done-list"), done, "done", emptyEl("Zatím nic hotového", "Co dokončíš, se objeví tady."), {});
-    renderEnergy(open, done);
-  }
 
 
-  /* ---------- Plán dne: pořadí bez hodin ---------- */
-  const SEQ_STEPS = [5, 15, 30, 45, 60, 90, 120];
-  const nextEst = (m) => SEQ_STEPS.find((x) => x > m) || SEQ_STEPS[0];
 
-  function renderTimeline(open) {
-    const list = $("tl-list");
-    const total = open.reduce((a, t) => a + estOf(t), 0);
-    $("tl-sum").textContent = open.length ? `${open.length} ${plural(open.length, "úkol", "úkoly", "úkolů")} · celkem ${fmtDur(total)}` : "";
-    if (!open.length) {
-      list.replaceChildren(h("li", { class: "seq-empty muted" }, "Na dnes zatím nic nemáš. Přidej úkol nebo ho vyber ze zásobníku."));
-      return;
-    }
-    list.replaceChildren(...open.map((t, i) => {
-      const c = catById(t.category_id) || { color: "violet", name: "" };
-      const dur = estOf(t);
-      const h_ = Math.round(Math.max(64, Math.min(150, 48 + dur * 0.9)));
-      return h("li", { class: "seq-item", "data-id": t.id },
-        h("span", { class: "seq-dot", "aria-hidden": "true" }, String(i + 1)),
-        h("div", { class: `seq-block c-${c.color}`, style: `min-height:${h_}px` },
-          h("button", { type: "button", class: "seq-check", "aria-label": `Hotovo: ${t.text}`, on: { click: (e) => act.complete(t.id, e.currentTarget) } }, icon("circle")),
-          h("div", { class: "seq-main" },
-            h("strong", null, t.text),
-            h("div", { class: "seq-meta" },
-              h("span", null, c.name),
-              h("button", { type: "button", class: "seq-dur", title: "Změnit odhad času", "aria-label": `Odhad času ${fmtDur(dur)}. Klepnutím změníš.`, on: { click: () => act.setEst(t.id, nextEst(dur)) } },
-                icon("clock"), (t.est ? "" : "~") + fmtDur(dur)))),
-          h("div", { class: "seq-move" },
-            h("button", { type: "button", class: "icon-btn", "aria-label": `Posunout výš: ${t.text}`, disabled: i === 0, on: { click: () => act.moveToday(t.id, -1) } }, icon("chevron-up")),
-            h("button", { type: "button", class: "icon-btn", "aria-label": `Posunout níž: ${t.text}`, disabled: i === open.length - 1, on: { click: () => act.moveToday(t.id, 1) } }, icon("chevron")))));
-    }));
-  }
+
 
 
   const liveDays = () => (state.days || []).filter((d) => !d.deleted);
@@ -1266,8 +1191,9 @@
       : `Energie ${rec.energy} %, vytížení ${rec.load} %. Dnes bez úkolů, odpočívej.`);
     const isOpen = energyIsOpen();
     $("energy-panel").classList.toggle("is-collapsed", !isOpen);
-    $("energy-body").hidden = !isOpen && isMobile();
-    brief.hidden = isOpen || !isMobile();
+    const compact = isMobile() || ROUTE.name === "plan";
+    $("energy-body").hidden = !isOpen && compact;
+    brief.hidden = isOpen || !compact;
     $("energy-toggle").setAttribute("aria-expanded", String(isOpen));
     $("energy-toggle").firstChild.textContent = isOpen ? "Skrýt" : isSet ? "Upravit" : "Zadat";
   }
@@ -1342,7 +1268,7 @@
     if (!t) return;
     if (t.status === "backlog") commit((s) => { const x = s.tasks.find((y) => y.id === t.id); x.status = "today"; x.pos = Date.now(); }, `Na dnes: ${t.text}`);
     $("start-dialog").close();
-    if (ROUTE.name !== "nastenka" && ROUTE.name !== "kat" && location.hash !== "#/dnes") location.hash = "#/dnes";
+    if (ROUTE.name !== "nastenka" && ROUTE.name !== "kat" && location.hash !== "#/nastenka") location.hash = "#/nastenka";
   }
 
   $("start-go").addEventListener("click", startStarter);
@@ -1356,14 +1282,13 @@
      Hotovo = splněné. Přesun karty mezi sloupci mění status a skupinu, pořadí v sloupci je pos.
      ===================================================================== */
   const BOARD_COLS = [
-    { key: "today", label: "Dnes", hint: "Co dnes chceš stihnout." },
     { key: "fire", label: LANE_LABEL.fire, hint: LANE_HINT.fire },
     { key: "prio", label: LANE_LABEL.prio, hint: LANE_HINT.prio },
-    { key: "block", label: LANE_LABEL.block, hint: LANE_HINT.block },
     { key: "wait", label: LANE_LABEL.wait, hint: LANE_HINT.wait },
     { key: "done", label: "Hotovo", hint: "Splněno za posledních 7 dní." },
+    { key: "block", label: LANE_LABEL.block, hint: LANE_HINT.block },
   ];
-  const colOf = (t) => (t.status === "done" ? "done" : t.status === "today" ? "today" : laneOf(t));
+  const colOf = (t) => (t.status === "done" ? "done" : laneOf(t));
   const DONE_DAYS = 7, DONE_LIMIT = 12, DONE_MAX = 60, STALE_DAYS = 14;
 
   const boardUi = {
@@ -1379,8 +1304,8 @@
   function applyCol(t, key) {
     if (key === "done") { t.status = "done"; t.done_at = nowIso(); return; }
     t.done_at = null;
-    if (key === "today") t.status = "today";
-    else { t.status = "backlog"; t.lane = key; }
+    if (t.status === "done") t.status = "backlog";   // karta zůstává „na dnes“, pokud je naplánovaná na dnešek
+    t.lane = key;
   }
 
   function boardTasks(key, scope) {
@@ -1424,7 +1349,7 @@
     const stale = age >= STALE_DAYS;
     if (stale) badges.append(h("span", { class: "badge badge-stale", title: "Karta se dlouho nehýbala. Přesuň ji, uprav, nebo ji smaž." },
       age < 60 ? `Čeká ${Math.floor(age / 7)} ${plural(Math.floor(age / 7), "týden", "týdny", "týdnů")}` : `Čeká ${Math.floor(age / 30)} ${plural(Math.floor(age / 30), "měsíc", "měsíce", "měsíců")}`));
-    if (!done && key === "today") badges.append(h("span", { class: "badge", title: t.est ? "Odhad času" : "Odhad podle náročnosti" }, icon("clock"), (t.est ? "" : "~") + fmtDur(estOf(t))));
+    if (!done && t.status === "today") badges.append(h("span", { class: "badge", title: t.est ? "Odhad času" : "Odhad podle náročnosti" }, icon("clock"), (t.est ? "" : "~") + fmtDur(estOf(t))));
     if (done && t.done_at) badges.append(h("span", { class: "badge" }, isToday(t.done_at) ? fmtTime(t.done_at) : fmtDate(t.done_at)));
     if (!done && t.effort === "hard" && !t.steps.length) badges.append(h("span", { class: "badge badge-hint", title: "Náročný úkol jde rozepsat na kroky" }, icon("sparkle"), "Rozepsat"));
 
@@ -1866,6 +1791,7 @@
     $("plan-scroll").scrollTop = planUi.shown ? sx : Math.max(0, ((Math.max(lo, Math.min(nowMin(), hi - 120)) - lo) / 60) * hh - 70);
     planUi.shown = true;
     renderPlanTray();
+    renderEnergy();
   }
 
   function blockEl(t, lo, hh) {
@@ -2157,7 +2083,6 @@
     let id = ROUTE.name === "kat" ? ROUTE.id : store.get(K.lastcat, "");
     if (!cats.some((c) => c.id === id)) id = cats[0] ? cats[0].id : "";
     sel.value = id;
-    $("add-today").checked = ROUTE.name === "dnes";
   }
 
   function openComposer(catId) {
@@ -2181,7 +2106,7 @@
     const cid = $("add-cat").value;
     if (!cid) { toast("Nejdřív vytvoř kategorii."); openCatDialog(); return; }
     const effort = segValue($("add-effort"));
-    const today = $("add-today").checked;
+    const today = false;
     const id = uuid();
     store.set(K.lastcat, cid);
     commit((s) => {
@@ -2440,24 +2365,6 @@
     commit((s) => { s.routines.find((x) => x.id === id).snooze = addDays(dayKey(), 1); }, "Připomenu to zítra.");
   }
 
-  function renderRoutineDue() {
-    const box = $("routine-due");
-    const due = dueRoutines();
-    box.hidden = !due.length;
-    if (!due.length) { box.replaceChildren(); return; }
-    const rows = due.slice(0, 2).map((r) => {
-      const c = catById(r.category_id);
-      return h("div", { class: `due-row c-${c.color}` },
-        h("span", { class: "due-ic", "aria-hidden": "true" }, icon("repeat")),
-        h("div", { class: "due-txt" },
-          h("b", null, `Rutina „${r.name}“ je na řadě`),
-          h("span", null, `${r.items.length} ${plural(r.items.length, "úkol", "úkoly", "úkolů")} do kategorie ${c.name}`)),
-        h("button", { type: "button", class: "btn btn-sm due-add", on: { click: () => addRoutine(r.id) } }, "Přidat do zásobníku"),
-        h("button", { type: "button", class: "btn btn-sm btn-ghost due-later", on: { click: () => snoozeRoutine(r.id) } }, "Zítra"));
-    });
-    if (due.length > 2) rows.push(h("a", { class: "due-more", href: "#/rutiny" }, `Další rutiny na řadě: ${due.length - 2}`));
-    box.replaceChildren(...rows);
-  }
 
   const STARTER = {
     name: "Úklid bytu", every: 7, effort: "medium", cat: "Domácnost",
@@ -2832,12 +2739,6 @@
   }
 
   /** Na stránce Dnes: priority týdne, které ještě nejsou na dnešku ani hotové. */
-  function renderWeekStrip() {
-    const box = $("week-strip");
-    const rest = weekTasks().filter((t) => t.status === "backlog");
-    box.hidden = !rest.length;
-    box.replaceChildren(...(rest.length ? [h("p", { class: "eyebrow" }, "Priority týdne"), h("ul", { class: "dir-list" }, ...rest.map((t) => weekRow(t, false)))] : []));
-  }
 
   function studyDigest() {
     const open = [], out = [];
@@ -2904,36 +2805,6 @@
   }
 
   $("week-add").addEventListener("change", (e) => { if (e.target.value) setWeek(e.target.value, true); });
-
-  /* ---------- Teď: jediný další krok ---------- */
-  function renderNow() {
-    const box = $("now");
-    const queue = starterQueue();
-    let t = queue.find((x) => !help.skip.has(x.id));
-    if (!t && queue.length) { help.skip.clear(); t = queue[0]; }
-    const n = worries().length;
-    const mindLink = n ? h("a", { class: "now-mind", href: "#/hlava" }, `V hlavě čeká na rozhodnutí: ${n}`) : null;
-    if (!t) {
-      box.replaceChildren(h("p", { class: "eyebrow" }, "Teď"), h("h2", { class: "now-title" }, n ? "Rozhodni jednu věc z hlavy." : "Nic tu nečeká."),
-        h("div", { class: "now-actions" }, h("a", { class: "btn btn-primary", href: "#/hlava" }, "Vysypat hlavu")));
-      return;
-    }
-    const step = t.steps.find((x) => !x.done);
-    const c = catById(t.category_id);
-    box.replaceChildren(...[
-      h("p", { class: "eyebrow" }, c ? `Teď · ${c.name}` : "Teď"),
-      h("h2", { class: "now-title" }, step ? step.text : t.text),
-      step ? h("p", { class: "muted now-of" }, t.text) : null,
-      h("div", { class: "now-actions" },
-        h("button", { type: "button", class: "btn btn-primary", "data-k": "now-done", on: { click: (e) => (step ? act.step(t.id, step.id) : act.complete(t.id, e.currentTarget)) } }, icon("tick"), step ? "Krok hotový" : "Hotovo"),
-        queue.length > 1 ? h("button", { type: "button", class: "btn", "data-k": "now-skip", on: { click: () => { help.skip.add(t.id); render(); } } }, "Teď ne") : null),
-      mindLink].filter(Boolean));
-  }
-  const dayBox = $("day-rest");
-  /* Na počítači je místa dost, celý den je otevřený; na mobilu sbalený. Volba se pamatuje zvlášť. */
-  const dayKeyPref = window.matchMedia("(min-width: 861px)").matches ? "stickies:dayopen-pc" : "stickies:dayopen";
-  dayBox.open = store.get(dayKeyPref, dayKeyPref.endsWith("-pc")) === true;
-  dayBox.addEventListener("toggle", () => store.set(dayKeyPref, dayBox.open));
 
   /* ---------- Hlava: vysypat a po jedné věci rozhodnout ---------- */
   const PARK_DAYS = 7;
@@ -3106,9 +2977,9 @@
 
     if (st.n < Stats.CFG.minRows) {
       parts.push(statPanel("Zatím sbírám data",
-        h("p", { class: "muted" }, `Zadáno ${st.n} ze ${Stats.CFG.minRows} dní. Energii a vytížení zadáváš na stránce Dnes ve Stavu dne. Každý den se uloží sám. Po ${Stats.CFG.minRows} dnech ukážu první odhad, po 14 dnech týdenní rytmus a po několika týdnech případně i tvůj vlastní cyklus.`),
+        h("p", { class: "muted" }, `Zadáno ${st.n} ze ${Stats.CFG.minRows} dní. Energii a vytížení zadáváš v záložce Plán a energie ve Stavu dne. Každý den se uloží sám. Po ${Stats.CFG.minRows} dnech ukážu první odhad, po 14 dnech týdenní rytmus a po několika týdnech případně i tvůj vlastní cyklus.`),
         h("div", { class: "meter" }, h("div", { class: "meter-bar", role: "img", "aria-label": `${st.n} ze ${Stats.CFG.minRows} dní` }, h("span", { style: `width:${Math.min(100, (st.n / Stats.CFG.minRows) * 100)}%` })), h("span", { class: "meter-txt" }, `${st.n} / ${Stats.CFG.minRows}`)),
-        h("a", { class: "btn btn-primary", href: "#/dnes" }, "Zadat dnešek"),
+        h("a", { class: "btn btn-primary", href: "#/plan" }, "Zadat dnešek"),
         h("span", { class: "muted small" }, " Zapomněla jsi na některé dny? Použij Doplnit den nahoře.")));
     } else {
       // odhad
@@ -3366,7 +3237,7 @@
   }
 
   function pageTitle() {
-    return ROUTE.name === "kat" && catById(ROUTE.id) ? `${catById(ROUTE.id).name} · Stickies` : ROUTE.name === "nastenka" ? "Nástěnka · Stickies" : ROUTE.name === "rutiny" ? "Rutiny · Stickies" : ROUTE.name === "prehled" ? "Přehled · Stickies" : ROUTE.name === "kariera" ? "Kariéra · Stickies" : ROUTE.name === "smer" ? "Směr · Stickies" : ROUTE.name === "hlava" ? "Hlava · Stickies" : ROUTE.name === "studium" ? "Studium · Stickies" : ROUTE.name === "plan" ? "Plánovač · Stickies" : ROUTE.name === "dnes" ? "Dnes · Stickies" : "Nástěnka · Stickies";
+    return ROUTE.name === "kat" && catById(ROUTE.id) ? `${catById(ROUTE.id).name} · Stickies` : ROUTE.name === "nastenka" ? "Nástěnka · Stickies" : ROUTE.name === "rutiny" ? "Rutiny · Stickies" : ROUTE.name === "prehled" ? "Přehled · Stickies" : ROUTE.name === "kariera" ? "Kariéra · Stickies" : ROUTE.name === "smer" ? "Směr · Stickies" : ROUTE.name === "hlava" ? "Hlava · Stickies" : ROUTE.name === "studium" ? "Studium · Stickies" : ROUTE.name === "plan" ? "Plán a energie · Stickies" : ROUTE.name === "dnes" ? "Dnes · Stickies" : "Nástěnka · Stickies";
   }
   function setTitle() { document.title = focus.running ? `⏱ ${fmtClock(focus.left)} · Stickies` : pageTitle(); }
 

@@ -1,6 +1,6 @@
 # Stickies
 
-Úkoly ve stylu sticky notes, navržené tak, aby se s nimi dobře pracovalo i při ADHD a dalších odlišnostech pozornosti. Kategorie jsou podstránky v boční liště, každý lístek má barvu své kategorie, každý úkol jde rozepsat na kroky, stránka **Dnes** doporučí podle energie a vytížení, kolik toho dnes zvládneš, a úkol můžeš dělat v režimu **Soustředění** s viditelným časovačem. Data každého uživatele jsou v **databázi Supabase** a chrání je přihlášení (e-mail + heslo) a pravidla Row Level Security.
+Úkoly ve stylu sticky notes, navržené tak, aby se s nimi dobře pracovalo i při ADHD a dalších odlišnostech pozornosti. Kategorie jsou podstránky v boční liště, každý lístek má barvu své kategorie, každý úkol jde rozepsat na kroky, záložka **Plán a energie** doporučí podle energie a vytížení, kolik toho dnes zvládneš, a úkol můžeš dělat v režimu **Soustředění** s viditelným časovačem. Data každého uživatele jsou v **databázi Supabase** a chrání je přihlášení (e-mail + heslo) a pravidla Row Level Security.
 
 Statický web bez build kroku. Funguje i jako aplikace na mobilu.
 
@@ -39,9 +39,8 @@ V SQL Editoru ve Supabase: `insert into public.allowed_emails (email) values ('j
 - Místní kopie dat ze starší verze (GitHub) se při prvním přihlášení na zařízení převezme a sloučí, takže se neztratí ani změny udělané offline.
 
 ## 4. Jak se s tím pracuje
-- **Dnes**: dnešní priority (nahoře karta **Teď**), hotovo dnes a **Stav dne**.
-- **Nástěnka** (úvodní stránka, styl Trello): šest sloupců **Dnes**, **Hoří deadline**, **Priorita**, **Zablokováno** (důležité, ale teď se na tom nedá pracovat, karta je šrafovaná a „Nevím, kde začít“ ji přeskakuje), **Počká** a **Hotovo**. Karta je úkol. Přetažením (myší, na dotyku po krátkém podržení, Esc tažení zruší) ji přesuneš do jiného sloupce nebo změníš pořadí. Přesun mění status a skupinu úkolu, pořadí ve sloupci je `pos`. Přesun do Hotovo úkol splní, přesun ven ho vrátí. Pod každým sloupcem je **Přidat kartu** (Enter přidá a nechá pole otevřené, Esc zavře). Tlačítko **⋯** na kartě nabídne přesun bez tažení, úpravu a smazání. Kategorie jsou štítky karet a filtr nahoře. Hotovo ukazuje poslední týden, starší jdou tlačítkem. Klávesa **N** otevře přidání karty do sloupce Počká. Tlačítko **Nevím, kde začít** je i tady. Odkaz `#/zasobnik` vede na nástěnku. Žádné termíny na kartách nejsou. Karta, na kterou se 14 dní nesáhlo, zesvětlá a ukáže „Čeká N týdnů“ (bez červené a bez výčitek).
-- **Plánovač** (`#/plan`): týdenní nebo denní kalendář vedle nástěnky. Kartu přetáhneš ze seznamu vpravo do času (na mobilu klepneš do času nebo zvolíš ⋯ → Naplánovat). Blok jde přesouvat, tažením za spodní okraj prodloužit a přetažením zpět do seznamu zrušit. Blok je jen čas práce, ne termín. Plánování na dnes přesune kartu do Dnes. Pracovní doba a zobrazení se pamatují jen v tomto zařízení. Tlačítko **Do kalendáře** stáhne budoucí bloky jako `.ics` (přímé propojení s Google nebo Outlookem statická aplikace neumí).
+- **Nástěnka** (úvodní stránka, styl Trello): pět sloupců **Hoří deadline**, **Priorita**, **Počká**, **Hotovo** a **Zablokováno** (důležité, ale teď se na tom nedá pracovat, karta je šrafovaná a „Nevím, kde začít“ ji přeskakuje). Sloupec Dnes není, kartu na dnes dáš tak, že ji přetáhneš do dnešního dne v Plánovači. Karta si pak ve svém sloupci nese čas a stránka **Dnes** ji ukazuje. Karta je úkol. Přetažením (myší, na dotyku po krátkém podržení, Esc tažení zruší) ji přesuneš do jiného sloupce nebo změníš pořadí. Přesun mění status a skupinu úkolu, pořadí ve sloupci je `pos`. Přesun do Hotovo úkol splní, přesun ven ho vrátí. Pod každým sloupcem je **Přidat kartu** (Enter přidá a nechá pole otevřené, Esc zavře). Tlačítko **⋯** na kartě nabídne přesun bez tažení, úpravu a smazání. Kategorie jsou štítky karet a filtr nahoře. Hotovo ukazuje poslední týden, starší jdou tlačítkem. Klávesa **N** otevře přidání karty do sloupce Počká. Tlačítko **Nevím, kde začít** je i tady. Odkaz `#/zasobnik` vede na nástěnku. Žádné termíny na kartách nejsou. Karta, na kterou se 14 dní nesáhlo, zesvětlá a ukáže „Čeká N týdnů“ (bez červené a bez výčitek).
+- **Plán a energie** (`#/plan`, v postranním menu „Plán a energie“, v dolní liště „Plán“): týdenní nebo denní kalendář vedle nástěnky. Kartu přetáhneš ze seznamu vpravo do času (na mobilu klepneš do času nebo zvolíš ⋯ → Naplánovat). Blok jde přesouvat, tažením za spodní okraj prodloužit a přetažením zpět do seznamu zrušit. Blok je jen čas práce, ne termín. Plánování na dnes přesune kartu do Dnes. Nad seznamem karet je **Stav dne**: tady nastavíš energii a vytížení a dostaneš doporučení na dnešek. Pracovní doba a zobrazení se pamatují jen v tomto zařízení. Tlačítko **Do kalendáře** stáhne budoucí bloky jako `.ics` (přímé propojení s Google nebo Outlookem statická aplikace neumí).
 - **Rutiny**: opakující se seznamy úkolů (viz níže).
 - **Vytisknout úkoly** (tlačítko ve spodu postranního panelu): vytiskne úkoly ze všech kategorií po kategoriích. Volitelně s kroky a s hotovými úkoly. V okně tisku jde zvolit uložení do PDF.
 - **Přehled**: historie energie a vytížení, statistiky a odhad (viz níže).
@@ -56,7 +55,7 @@ Zadáš energii a vytížení dne (rychle přes předvolby nebo posuvníkem). Ap
 Stránka **Rutiny** v menu je pro seznamy úkolů, které se ti čas od času opakují (třeba úklid bytu).
 - **Nová rutina**: název, kategorie, jak často ti to má aplikace připomenout (ručně, týdně, po 2 týdnech, měsíčně…) a úkoly, každý na nový řádek. U prvního použití je tlačítko s hotovým příkladem *Úklid bytu*.
 - **Přidat do úkolů** vloží všechny úkoly rutiny jako lístky do zvolené kategorie (do zásobníku). Co už z rutiny máš nehotové, se nepřidá podruhé.
-- Když je rutina na řadě, nabídne ti to stránka **Dnes** (*Přidat do zásobníku* nebo *Zítra*). Nic se samo nepřidá, aby tě aplikace nezahltila.
+- Když je rutina na řadě, ukáže to počítadlo u položky Rutiny a štítek „Na řadě“ a tlačítko *Přidat do úkolů* na stránce Rutiny. Nic se samo nepřidá, aby tě aplikace nezahltila.
 - Rutiny jsou součástí dat uživatele a synchronizují se stejně jako úkoly. Smazání rutiny nesmaže úkoly, které z ní už vznikly. Smazání kategorie smaže i její rutiny.
 
 ### Přehled: historie energie, statistiky a odhad
@@ -79,11 +78,11 @@ Jak odhad vzniká (kód je v `stats.js`, testy na umělých datech ověřují, �
 
 ### Teď a Hlava
 
-Stránka Dnes ukazuje jediný další krok, zbytek je pod „Celý den“. Na stránce Hlava se vysype všechno, co tíží, a rozhoduje se po jedné věci. Ve Směru jsou nejvýš tři cíle s dalším krokem.
+Na stránce Hlava se vysype všechno, co tíží, a rozhoduje se po jedné věci. Ve Směru jsou nejvýš tři cíle s dalším krokem.
 
 ### Směr
 Jedna stránka pro věci, které přesahují dnešek. Nahradila v menu samostatné položky Studium a Kariéra.
-- **Priority týdne**: nejvýš 3 úkoly. Ukazují se i na stránce **Dnes** (dokud nejsou na dnešku) a **Nevím, kde začít** je nabízí přednostně. Od soboty se plánuje už další týden. Ukládají se u úkolu (`week` = datum pondělí).
+- **Priority týdne**: nejvýš 3 úkoly. **Nevím, kde začít** je nabízí přednostně. Od soboty se plánuje už další týden. Ukládají se u úkolu (`week` = datum pondělí).
 - Pod nimi, kolik úkolů jsi za posledních 7 dní dokončila v kterých kategoriích.
 - **Studium**: nejbližší termíny na 14 dní, co čeká na dořešení a kredity. **Kariéra**: cíl a rozdělané kurzy s dalším krokem.
 - Ve Studiu je záložka **Teď** (jedna věc, rychlé přidání, termíny). **Zápisy** se ukážou, až nějaký existuje. Kurzy v Kariéře jsou sbalené na jeden řádek.
