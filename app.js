@@ -181,11 +181,16 @@
     return o;
   }
 
-  /* Hlava: co tíží (kind "worry") a kam mířím (kind "goal"). */
+  /* Kolekce mind: staré starosti (kind "worry"), cíle ve Směru (kind "goal") a sny na vision boardu (kind "vision"). */
   function nMind(x) {
-    if (!x || !x.id || !["worry", "goal"].includes(x.kind)) return null;
+    if (!x || !x.id || !["worry", "goal", "vision"].includes(x.kind)) return null;
     const o = { id: String(x.id), kind: x.kind, text: String(x.text || "").slice(0, 200), pos: Number(x.pos) || 0, updated_at: x.updated_at || EPOCH };
     if (x.kind === "goal") o.next = String(x.next || "").slice(0, 200);
+    if (x.kind === "vision") {
+      o.next = String(x.next || "").slice(0, 200);
+      if (typeof x.img === "string" && /^data:image\/(jpeg|png|webp);base64,/.test(x.img) && x.img.length <= 450000) o.img = x.img;
+      if (x.done) o.done = true;
+    }
     if (/^\d{4}-\d{2}-\d{2}$/.test(x.back || "")) o.back = x.back;
     if (x.deleted) o.deleted = true;
     return o;
@@ -823,9 +828,10 @@
   let ROUTE = { name: "nastenka" };
 
   function parseRoute() {
-    const m = (location.hash || "").match(/^#\/(nastenka|plan|zasobnik|rutiny|prehled|kat|studium|kariera|smer|hlava)(?:\/([\w-]+))?$/);
+    const m = (location.hash || "").match(/^#\/(nastenka|plan|zasobnik|rutiny|prehled|kat|studium|kariera|smer|vize|hlava)(?:\/([\w-]+))?$/);
     if (!m) return { name: "nastenka" };
     if (m[1] === "zasobnik") return { name: "nastenka" };
+    if (m[1] === "hlava") return { name: "vize" };
     if (m[1] === "studium") return { name: "studium", sub: m[2] || "" };
     if (m[1] === "kat") return catById(m[2]) ? { name: "kat", id: m[2] } : { name: "nastenka", fix: true };
     return { name: m[1] };
@@ -866,13 +872,13 @@
     $("view-study").hidden = ROUTE.name !== "studium";
     $("view-career").hidden = ROUTE.name !== "kariera";
     $("view-compass").hidden = ROUTE.name !== "smer";
-    $("view-mind").hidden = ROUTE.name !== "hlava";
+    $("view-vision").hidden = ROUTE.name !== "vize";
     if (ROUTE.name === "rutiny") renderRoutines();
     else if (ROUTE.name === "prehled") renderStats();
     else if (ROUTE.name === "studium") renderStudy();
     else if (ROUTE.name === "kariera") renderCareer();
     else if (ROUTE.name === "smer") renderCompass();
-    else if (ROUTE.name === "hlava") renderMind();
+    else if (ROUTE.name === "vize") renderVision();
     else if (ROUTE.name === "plan") renderPlan();
     else renderBoard();
     renderComposerOptions();
@@ -895,7 +901,6 @@
       const here = ROUTE.name === "studium" || ROUTE.name === "kariera" ? "smer" : ROUTE.name;
       if (a.dataset.route === here) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     }
-    setBadge("nav-mind-n", worries().length); setBadge("tab-mind-n", worries().length);
     setBadge("nav-routines-n", dueRoutines().length);
 
     const box = $("side-cats");
@@ -1285,7 +1290,6 @@
     { key: "fire", label: LANE_LABEL.fire, hint: LANE_HINT.fire },
     { key: "prio", label: LANE_LABEL.prio, hint: LANE_HINT.prio },
     { key: "wait", label: LANE_LABEL.wait, hint: LANE_HINT.wait },
-    { key: "done", label: "Hotovo", hint: "Splněno za posledních 7 dní." },
     { key: "block", label: LANE_LABEL.block, hint: LANE_HINT.block },
   ];
   const colOf = (t) => (t.status === "done" ? "done" : laneOf(t));
@@ -1368,6 +1372,58 @@
     commit((s) => { const x = s.tasks.find((y) => y.id === t.id); x.status = isToday(x.done_at) ? "today" : "backlog"; x.done_at = null; x.pos = Date.now(); }, "Vráceno mezi otevřené.");
   }
 
+  /* ---------- Našeptávač z hotových úkolů ---------- */
+  const normTxt = (v) => String(v || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim();
+
+  /** Hotové úkoly, jejichž název odpovídá psanému textu. Každý název jednou (nejnovější), s jeho skupinou, časem a kategorií. */
+  function doneSuggestions(query, scope) {
+    const q = normTxt(query);
+    if (q.length < 2) return [];
+    const seen = new Set(), hits = [];
+    const done = liveTasks().filter((t) => t.status === "done" && catById(t.category_id) && (!scope || t.category_id === scope))
+      .sort((x, y) => new Date(y.done_at || y.updated_at || 0) - new Date(x.done_at || x.updated_at || 0));
+    for (const t of done) {
+      const n = normTxt(t.text);
+      if (!n || seen.has(n)) continue;
+      seen.add(n);
+      const at = n.indexOf(q);
+      if (at < 0) continue;
+      hits.push({ rank: at === 0 ? 0 : 1, text: t.text, category_id: t.category_id, lane: laneOf(t), effort: t.effort, est: t.est || null });
+    }
+    return hits.sort((x, y) => x.rank - y.rank).slice(0, 5);
+  }
+
+  /** Napojí nabídku hotových úkolů na textové pole. Vrací seznam k vložení do stránky a get() s vybraným úkolem. */
+  function attachSuggest(input, o) {
+    const list = h("ul", { class: "suggest", role: "listbox", "aria-label": "Podobné hotové úkoly", hidden: "" });
+    let items = [], idx = -1, picked = null;
+    const hide = () => { list.hidden = true; idx = -1; };
+    const paint = () => qa("li", list).forEach((li, i) => li.setAttribute("aria-selected", String(i === idx)));
+    const pick = (sg) => { input.value = sg.text; picked = sg; hide(); if (o.onPick) o.onPick(sg); input.focus(); };
+    const show = () => {
+      items = doneSuggestions(input.value, o.scope ? o.scope() : "");
+      if (!items.length) { hide(); return; }
+      list.replaceChildren(...items.map((sg) => h("li", { role: "option", "aria-selected": "false", on: { pointerdown: (e) => { e.preventDefault(); pick(sg); } } },
+        h("span", { class: "sg-text" }, sg.text),
+        h("span", { class: "sg-meta" }, `${(catById(sg.category_id) || {}).name || ""} · ${LANE_LABEL[sg.lane]} · ${sg.est ? "" : "~"}${fmtDur(sg.est || EST_DEFAULT[sg.effort] || 45)}`))));
+      idx = -1; list.hidden = false;
+    };
+    input.addEventListener("input", () => { picked = null; show(); });
+    input.addEventListener("blur", hide);
+    input.addEventListener("keydown", (e) => {
+      if (list.hidden) return;
+      if (e.key === "ArrowDown") { e.preventDefault(); idx = idx >= items.length - 1 ? -1 : idx + 1; paint(); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); idx = idx <= -1 ? items.length - 1 : idx - 1; paint(); }
+      else if (e.key === "Enter" && idx >= 0) { e.preventDefault(); e.stopImmediatePropagation(); pick(items[idx]); }
+      else if (e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); hide(); }
+    });
+    return {
+      el: list,
+      get: () => (picked && normTxt(picked.text) === normTxt(input.value) ? picked : null),
+      reset: () => { picked = null; hide(); },
+    };
+  }
+
   function addCardForm(key, scope) {
     const cats = liveCats();
     if (!boardUi.addCat || !catById(boardUi.addCat)) boardUi.addCat = store.get(K.lastcat, "") && catById(store.get(K.lastcat, "")) ? store.get(K.lastcat, "") : (cats[0] ? cats[0].id : "");
@@ -1376,6 +1432,10 @@
     });
     area.value = boardUi.draft;
     area.addEventListener("input", () => { boardUi.draft = area.value; });
+    const sg = attachSuggest(area, {
+      scope: () => scope,
+      onPick: (p) => { boardUi.draft = p.text; if (!scope && catById(p.category_id)) { sel.value = p.category_id; boardUi.addCat = p.category_id; } },
+    });
     const close = () => { boardUi.adding = null; boardUi.draft = ""; render(); };
     const submit = () => {
       const text = area.value.trim();
@@ -1384,12 +1444,14 @@
       if (!cid) { toast("Nejdřív vytvoř kategorii."); openCatDialog(); return; }
       store.set(K.lastcat, cid); boardUi.addCat = cid; boardUi.draft = "";
       const base = Date.now();
+      const p = sg.get();
       pendingFocus = "addcard:" + key;
       commit((s) => {
-        const t = { id: uuid(), category_id: cid, text, status: key === "today" ? "today" : "backlog", done_at: null, pos: base, effort: "medium", steps: [], updated_at: nowIso() };
-        if (LANES.includes(key)) t.lane = key;
+        const t = { id: uuid(), category_id: cid, text, status: "backlog", done_at: null, pos: base, effort: p ? p.effort : "medium", steps: [], updated_at: nowIso() };
+        if (p && p.est) t.est = p.est;
+        t.lane = p ? p.lane : (LANES.includes(key) ? key : "wait");
         s.tasks.push(t);
-      }, null);
+      }, p ? `Převzato z hotového úkolu: ${LANE_LABEL[p.lane]}, ${fmtDur(p.est || EST_DEFAULT[p.effort] || 45)}.` : null);
     };
     area.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); submit(); }
@@ -1399,7 +1461,7 @@
       ...cats.map((c) => h("option", { value: c.id }, c.name)));
     sel.value = boardUi.addCat;
     return h("form", { class: "add-card", on: { submit: (e) => { e.preventDefault(); submit(); } } },
-      area,
+      area, sg.el,
       h("div", { class: "add-card-row" },
         scope ? null : sel,
         h("button", { class: "btn btn-primary btn-sm", type: "submit" }, "Přidat kartu"),
@@ -1445,22 +1507,13 @@
     board.replaceChildren(...BOARD_COLS.map((def) => {
       const key = def.key;
       const all = boardTasks(key, scope);
-      let shown = all;
-      if (key === "done" && !boardUi.allDone) shown = all.slice(0, DONE_LIMIT);
-      if (key === "done" && boardUi.allDone) shown = all.slice(0, DONE_MAX);
+      const shown = all;
       const col = h("section", { class: `col col-${key}`, "data-col": key, "aria-label": `${def.label}: ${all.length}` });
       col.append(h("header", { class: "col-head", title: def.hint },
         h("h2", { class: "col-title" }, def.label), h("span", { class: "col-count" }, String(all.length))));
       const list = h("div", { class: "col-cards" }, shown.map((t) => cardEl(t, key, scope)));
       col.append(list);
-      if (key === "done") {
-        const olderExists = liveTasks().some((t) => (!scope || t.category_id === scope) && t.status === "done" && t.done_at
-          && new Date(t.done_at).getTime() < Date.now() - DONE_DAYS * 86400000);
-        if (all.length > DONE_LIMIT || olderExists || boardUi.allDone) {
-          col.append(h("button", { class: "col-more", type: "button", "data-k": "doneall", on: { click: () => { boardUi.allDone = !boardUi.allDone; render(); } } },
-            boardUi.allDone ? "Jen poslední týden" : "Ukázat i starší"));
-        }
-      } else if (boardUi.adding === key) {
+      if (boardUi.adding === key) {
         col.append(addCardForm(key, scope));
       } else {
         col.append(h("button", { class: "col-add", type: "button", "data-k": "add:" + key, on: { click: () => openBoardAdd(key) } }, icon("plus"), "Přidat kartu"));
@@ -1871,6 +1924,8 @@
     $("plan-len").replaceChildren(...lens.map((m) => h("option", { value: String(m) }, fmtDur(m))));
     $("plan-len").value = String(cur);
     $("plan-remove").hidden = !p;
+    $("plan-cal-row").hidden = !p;
+    if (p) $("plan-gcal").href = googleCalUrl(t);
     $("plan-title").textContent = p ? "Upravit blok" : "Naplánovat práci";
     const dlg = $("plan-dialog");
     if (!dlg.open) dlg.showModal();
@@ -1903,19 +1958,31 @@
   $("plan-to").addEventListener("change", () => { planSet.to = Number($("plan-to").value); if (planSet.to <= planSet.from + 1) planSet.from = Math.max(0, planSet.to - 2); savePlanSet(); render(); });
 
   /** Export bloků do kalendáře (.ics): otevře se v Google Kalendáři, Outlooku i Apple Kalendáři. */
+  /* Kalendář: .ics pro Apple, Outlook i import do Googlu a odkaz pro přidání jednoho bloku do Google kalendáře. */
+  const icsStamp = (d, m) => `${d.replace(/-/g, "")}T${String(Math.floor(m / 60) % 24).padStart(2, "0")}${String(m % 60).padStart(2, "0")}00`;
+  const planEnd = (p) => Math.min(24 * 60 - 1, p.s + p.m);
+  function downloadIcs(list, name) {
+    const esc = (v) => String(v).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+    const utc = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
+    const ev = list.map((t) => ["BEGIN:VEVENT", `UID:${t.id}@stickies`, `DTSTAMP:${utc}`, `DTSTART:${icsStamp(t.plan.d, t.plan.s)}`, `DTEND:${icsStamp(t.plan.d, planEnd(t.plan))}`,
+      `SUMMARY:${esc(t.text)}`, `DESCRIPTION:${esc("Blok práce ze Stickies · " + (catById(t.category_id) || { name: "" }).name)}`, "END:VEVENT"].join("\r\n"));
+    const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Stickies//CS", "CALSCALE:GREGORIAN", ...ev, "END:VCALENDAR"].join("\r\n") + "\r\n";
+    const a = h("a", { href: URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" })), download: name });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+  const googleCalUrl = (t) => "https://calendar.google.com/calendar/render?action=TEMPLATE"
+    + `&text=${encodeURIComponent(t.text)}&dates=${icsStamp(t.plan.d, t.plan.s)}/${icsStamp(t.plan.d, planEnd(t.plan))}`
+    + `&details=${encodeURIComponent("Blok práce ze Stickies · " + (catById(t.category_id) || { name: "" }).name)}`;
   $("plan-ics").addEventListener("click", () => {
     const list = planned().filter((t) => t.status !== "done" && t.plan.d >= dayKey());
     if (!list.length) { toast("Zatím tu není žádný budoucí blok."); return; }
-    const esc = (s) => String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
-    const stamp = (d, m) => `${d.replace(/-/g, "")}T${String(Math.floor(m / 60) % 24).padStart(2, "0")}${String(m % 60).padStart(2, "0")}00`;
-    const utc = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
-    const ev = list.map((t) => ["BEGIN:VEVENT", `UID:${t.id}@stickies`, `DTSTAMP:${utc}`, `DTSTART:${stamp(t.plan.d, t.plan.s)}`, `DTEND:${stamp(t.plan.d, Math.min(24 * 60 - 1, t.plan.s + t.plan.m))}`,
-      `SUMMARY:${esc(t.text)}`, `DESCRIPTION:${esc("Blok práce ze Stickies · " + (catById(t.category_id) || { name: "" }).name)}`, "END:VEVENT"].join("\r\n"));
-    const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Stickies//CS", "CALSCALE:GREGORIAN", ...ev, "END:VCALENDAR"].join("\r\n") + "\r\n";
-    const a = h("a", { href: URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" })), download: "stickies-plan.ics" });
-    document.body.append(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-    toast(`Staženo ${list.length} ${plural(list.length, "blok", "bloky", "bloků")}. Otevři soubor v kalendáři.`);
+    downloadIcs(list, "stickies-plan.ics");
+    toast(`Staženo ${list.length} ${plural(list.length, "blok", "bloky", "bloků")}. Otevři soubor v Apple kalendáři, nebo ho importuj do Googlu.`);
+  });
+  $("plan-apple").addEventListener("click", () => {
+    const t = planEditId && taskById(planEditId);
+    if (t && t.plan) { downloadIcs([t], "stickies-blok.ics"); toast("Otevři soubor v kalendáři."); }
   });
 
   /* ---------- Tažení v plánovači: karta z lišty, přesun bloku, změna délky ---------- */
@@ -2099,26 +2166,33 @@
   }
   function closeComposer() { document.body.classList.remove("add-open"); }
 
+  const composerSuggest = attachSuggest($("add-text"), {
+    onPick: (p) => { if (catById(p.category_id)) $("add-cat").value = p.category_id; buildSeg($("add-effort"), "add-effort", p.effort); },
+  });
+  $("add-text").parentElement.append(composerSuggest.el);
   $("composer").addEventListener("submit", (e) => {
     e.preventDefault();
     const text = $("add-text").value.trim();
     if (!text) { $("add-text").focus(); return; }
     const cid = $("add-cat").value;
     if (!cid) { toast("Nejdřív vytvoř kategorii."); openCatDialog(); return; }
-    const effort = segValue($("add-effort"));
-    const today = false;
+    const p = composerSuggest.get();
+    const effort = p ? p.effort : segValue($("add-effort"));
     const id = uuid();
     store.set(K.lastcat, cid);
     commit((s) => {
-      s.tasks.push({ id, category_id: cid, text, status: today ? "today" : "backlog", done_at: null, pos: Date.now(), effort, steps: [], updated_at: nowIso() });
-    }, today ? "Přidáno na dnes." : "Přidáno do zásobníku.", effort === "hard"
+      const t = { id, category_id: cid, text, status: "backlog", done_at: null, pos: Date.now(), effort, steps: [], updated_at: nowIso() };
+      if (p) { t.lane = p.lane; if (p.est) t.est = p.est; }
+      s.tasks.push(t);
+    }, p ? `Převzato z hotového úkolu: ${LANE_LABEL[p.lane]}, ${fmtDur(p.est || EST_DEFAULT[p.effort] || 45)}.` : "Přidáno do zásobníku.", effort === "hard"
       ? { action: { label: "Rozepsat", fn: () => openEdit(id, { steps: true }) }, ms: 8000 } : {});
     $("add-text").value = "";
+    composerSuggest.reset();
     buildSeg($("add-effort"), "add-effort", "medium");
     $("add-text").focus();
   });
 
-  $("fab").addEventListener("click", () => openComposer());
+  $("fab").addEventListener("click", () => { if (ROUTE.name === "vize") openVision(); else openComposer(); });
   $("scrim").addEventListener("click", closeComposer);
   $("composer-close").addEventListener("click", closeComposer);
 
@@ -2806,66 +2880,215 @@
 
   $("week-add").addEventListener("change", (e) => { if (e.target.value) setWeek(e.target.value, true); });
 
-  /* ---------- Hlava: vysypat a po jedné věci rozhodnout ---------- */
-  const PARK_DAYS = 7;
   const liveMind = () => (state.mind || []).filter((x) => !x.deleted).sort(byPos);
-  const worries = () => liveMind().filter((x) => x.kind === "worry" && !(x.back && x.back > dayKey()));
-  const parkedWorries = () => liveMind().filter((x) => x.kind === "worry" && x.back && x.back > dayKey());
-
   const editMind = (id, fn, msg) => commit((s) => { const x = (s.mind || []).find((y) => y.id === id); if (x) fn(x); }, msg);
 
-  function decide(w, toToday) {
-    const cat = $("mind-cat") && $("mind-cat").value;
-    if (!cat) { toast("Nejdřív si přidej kategorii."); return; }
-    const step = $("mind-step").value.trim().slice(0, 200);
-    $("mind-step").value = "";
-    commit((s) => {
-      s.tasks.push(nTask({ id: uuid(), category_id: cat, text: w.text, status: toToday ? "today" : "backlog", pos: Date.now(), effort: "light",
-        steps: step ? [{ id: uuid(), text: step }] : [], updated_at: nowIso() }));
-      const x = s.mind.find((y) => y.id === w.id); if (x) x.deleted = true;
-    }, toToday ? "Je to na dnes." : "Uloženo do zásobníku.");
+  /* ---------- Vision board: sen + obrázek ---------- */
+  const VISION_LIMIT = 30;
+  const VISION_ROT = [-1.6, 1.1, -0.7, 1.8, -1.2, 0.8];
+  const VISION_TINTS = [["#6d5fb0", "#9a8fd6"], ["#3d6b59", "#6fa58f"], ["#b4540f", "#e08a4a"], ["#3b7685", "#6fb7c9"], ["#a8323e", "#d4707a"], ["#8a6d1f", "#c9a84a"]];
+  const visionUi = { layout: store.get("stickies:visionlayout", "collage") === "grid" ? "grid" : "collage", editId: null, img: "" };
+  const visions = () => liveMind().filter((x) => x.kind === "vision").sort((a, b) => b.pos - a.pos);
+  const tintOf = (id) => VISION_TINTS[[...String(id)].reduce((a, c) => a + c.charCodeAt(0), 0) % VISION_TINTS.length];
+
+  function visionTile(v, i) {
+    const [c1, c2] = tintOf(v.id);
+    const el = h("article", {
+      class: `vtile${v.done ? " is-done" : ""}${v.img ? "" : " no-img"}`, tabindex: "0", role: "button", "data-id": v.id, "data-k": "vision:" + v.id,
+      "aria-label": `Sen: ${v.text}${v.done ? ", splněno" : ""}. Upravit.`, style: `--rot:${VISION_ROT[i % VISION_ROT.length]}deg;--t1:${c1};--t2:${c2}`,
+    },
+      v.img ? h("img", { src: v.img, alt: "", draggable: "false" }) : null,
+      h("div", { class: "vcap" }, h("strong", null, v.text), v.next ? h("small", null, "První krok: " + v.next) : null),
+      v.done ? h("span", { class: "vstamp" }, icon("tick"), "Splněno") : null);
+    el.addEventListener("click", () => openVision(v.id));
+    el.addEventListener("keydown", (e) => { if (e.target === el && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openVision(v.id); } });
+    return el;
   }
 
-  function renderMind() {
-    const list = worries(), box = $("mind-card"), w = list[0];
-    if (!w) box.replaceChildren();
-    else {
-      const prevStep = $("mind-step") && box.dataset.id === w.id ? $("mind-step").value : "";
-      const prevCat = $("mind-cat") && $("mind-cat").value;
-      box.dataset.id = w.id;
-      const step = h("input", { id: "mind-step", class: "mind-input", type: "text", maxlength: "200", autocomplete: "off", "data-k": "mind-step", placeholder: "např. najít ten e-mail" });
-      step.value = prevStep;
-      const sel = h("select", { id: "mind-cat", class: "mind-input", "data-k": "mind-cat" }, ...liveCats().map((c) => h("option", { value: c.id }, c.name)));
-      if (prevCat && liveCats().some((c) => c.id === prevCat)) sel.value = prevCat;
-      box.replaceChildren(h("section", { class: "panel mind-one" },
-        h("p", { class: "eyebrow" }, list.length > 1 ? `Jen tahle. Zbývá ${list.length}.` : "Poslední."),
-        h("h2", { class: "now-title" }, w.text),
-        h("label", { class: "lbl", for: "mind-step" }, "Jaký je nejmenší první krok?"), step,
-        h("label", { class: "sr-only", for: "mind-cat" }, "Kategorie"), sel,
-        h("div", { class: "now-actions" },
-          h("button", { type: "button", class: "btn btn-primary", on: { click: () => decide(w, true) } }, "Udělám dnes"),
-          h("button", { type: "button", class: "btn", on: { click: () => decide(w, false) } }, "Udělám později"),
-          h("button", { type: "button", class: "btn", on: { click: () => { const d = new Date(); d.setDate(d.getDate() + PARK_DAYS); editMind(w.id, (x) => { x.back = dayKey(d); }, "Zaparkováno na týden."); } } }, "Teď s tím nic nejde"),
-          h("button", { type: "button", class: "btn btn-ghost", on: { click: () => editMind(w.id, (x) => { x.deleted = true; }, "Puštěno.") } }, "Pustit z hlavy"))));
+  function renderVision() {
+    const list = visions();
+    qa("#vision-layout button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === visionUi.layout)));
+    const board = $("vision-board");
+    board.className = `vision-board is-${visionUi.layout}`;
+    $("vision-export").disabled = !list.length;
+    if (!list.length) {
+      board.replaceChildren(h("div", { class: "vision-empty" },
+        h("strong", null, "Tady bude tvoje vize"),
+        h("p", null, "Přidej první sen a k němu fotku. Piš ho jako konkrétní akci, třeba „Uběhnout půlmaraton“."),
+        h("button", { class: "btn btn-primary", type: "button", on: { click: () => openVision() } }, icon("plus"), "Přidat první sen")));
+      return;
     }
-    const parked = parkedWorries();
-    $("mind-parked").hidden = !parked.length;
-    $("mind-parked-n").textContent = parked.length;
-    $("mind-parked-list").replaceChildren(...parked.map((p) => h("li", { class: "dir-row" },
-      h("span", { class: "dir-text" }, p.text, h("small", null, `vrátí se ${fmtDM(p.back)}`)),
-      h("button", { type: "button", class: "pill pill-sm", on: { click: () => editMind(p.id, (x) => { delete x.back; }) } }, "Vrátit"))));
+    board.replaceChildren(...list.map(visionTile));
   }
 
-  $("mind-form").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const lines = $("mind-dump").value.split("\n").map((l) => l.trim().slice(0, 200)).filter(Boolean);
-    if (!lines.length) return;
-    $("mind-dump").value = "";
-    commit((s) => {
-      s.mind = s.mind || [];
-      lines.forEach((text, i) => s.mind.push({ id: uuid(), kind: "worry", text, pos: Date.now() + i, updated_at: nowIso() }));
-    }, "Venku z hlavy.");
+  /** Zmenší fotku a uloží ji jako JPEG, aby se vešla do dat a synchronizace zůstala rychlá. */
+  function readVisionImage(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file), img = new Image();
+      img.onload = () => {
+        try {
+          for (const [max, q] of [[800, 0.72], [640, 0.65], [480, 0.6]]) {
+            const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+            const c = document.createElement("canvas");
+            c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+            const g = c.getContext("2d");
+            g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+            g.drawImage(img, 0, 0, c.width, c.height);
+            const out = c.toDataURL("image/jpeg", q);
+            if (out.length <= 400000) { URL.revokeObjectURL(url); resolve(out); return; }
+          }
+          URL.revokeObjectURL(url); reject(new Error("big"));
+        } catch (err) { URL.revokeObjectURL(url); reject(err); }
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("bad")); };
+      img.src = url;
+    });
+  }
+
+  function paintVisionPreview() {
+    const has = Boolean(visionUi.img);
+    $("vision-preview").hidden = !has;
+    if (has) $("vision-preview").src = visionUi.img;
+    $("vision-drop-t").hidden = has;
+    $("vision-clear").hidden = !has;
+    $("vision-pick").textContent = has ? "Vybrat jiný obrázek" : "Vybrat obrázek";
+  }
+
+  function openVision(id) {
+    const v = id ? visions().find((x) => x.id === id) : null;
+    if (!v && visions().length >= VISION_LIMIT) { toast(`Víc než ${VISION_LIMIT} snů se na board nevejde. Nějaký splněný smaž.`); return; }
+    visionUi.editId = v ? v.id : null;
+    visionUi.img = v && v.img ? v.img : "";
+    $("vision-title").textContent = v ? "Upravit sen" : "Nový sen";
+    $("vision-text").value = v ? v.text : "";
+    $("vision-step").value = v ? (v.next || "") : "";
+    $("vision-done").checked = Boolean(v && v.done);
+    $("vision-done-row").hidden = !v;
+    $("vision-delete").hidden = !v;
+    $("vision-task").hidden = !v;
+    paintVisionPreview();
+    const dlg = $("vision-dialog");
+    if (!dlg.open) dlg.showModal();
+    $("vision-text").focus();
+  }
+
+  async function takeVisionFile(file) {
+    if (!file || !/^image\//.test(file.type)) { toast("Tohle není obrázek."); return; }
+    try { visionUi.img = await readVisionImage(file); paintVisionPreview(); }
+    catch (err) { toast(err && err.message === "big" ? "Obrázek je moc velký, zkus menší." : "Obrázek se nepodařilo načíst."); }
+  }
+
+  $("vision-add").addEventListener("click", () => openVision());
+  $("vision-pick").addEventListener("click", () => $("vision-file").click());
+  $("vision-drop").addEventListener("click", () => $("vision-file").click());
+  $("vision-file").addEventListener("change", (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ""; takeVisionFile(f); });
+  $("vision-clear").addEventListener("click", () => { visionUi.img = ""; paintVisionPreview(); });
+  const drop = $("vision-drop");
+  drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("is-over"); });
+  drop.addEventListener("dragleave", () => drop.classList.remove("is-over"));
+  drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("is-over"); takeVisionFile(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]); });
+  $("vision-dialog").addEventListener("paste", (e) => {
+    const f = [...((e.clipboardData && e.clipboardData.files) || [])].find((x) => /^image\//.test(x.type));
+    if (f) { e.preventDefault(); takeVisionFile(f); }
   });
+  qa("#vision-layout button").forEach((b) => b.addEventListener("click", () => { visionUi.layout = b.dataset.v; store.set("stickies:visionlayout", visionUi.layout); renderVision(); }));
+
+  $("vision-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const text = $("vision-text").value.trim().slice(0, 200);
+    if (!text) { $("vision-text").focus(); return; }
+    const next = $("vision-step").value.trim().slice(0, 200), img = visionUi.img, id = visionUi.editId;
+    if (id) {
+      const wasDone = Boolean((visions().find((x) => x.id === id) || {}).done), done = $("vision-done").checked;
+      editMind(id, (x) => { x.text = text; x.next = next; x.done = done; if (img) x.img = img; else delete x.img; if (!done) delete x.done; },
+        done && !wasDone ? "Splněno. Gratuluju." : "Sen uložen.");
+    } else {
+      commit((s) => { s.mind = s.mind || []; const x = { id: uuid(), kind: "vision", text, next, pos: Date.now(), updated_at: nowIso() }; if (img) x.img = img; s.mind.push(x); }, "Sen přidán na board.");
+    }
+    $("vision-dialog").close();
+  });
+  $("vision-delete").addEventListener("click", () => {
+    const id = visionUi.editId;
+    if (!id) return;
+    editMind(id, (x) => { x.deleted = true; }, "Sen smazán.");
+    $("vision-dialog").close();
+  });
+  $("vision-task").addEventListener("click", () => {
+    if (visionUi.editId && goalToTask(visionUi.editId, $("vision-step").value)) $("vision-step").value = "";
+  });
+
+  /* Stažení boardu jako obrázku (tapeta do mobilu, na plochu, čtverec). Všechny obrázky jsou vlastní data, takže plátno nezůstane zablokované. */
+  const VISION_SIZES = { phone: [1080, 1920, "mobil"], desktop: [1920, 1080, "plocha"], square: [1080, 1080, "ctverec"] };
+  function roundRectPath(g, x, y, w, hh, r) {
+    g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + hh, r); g.arcTo(x + w, y + hh, x, y + hh, r); g.arcTo(x, y + hh, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+  }
+  function wrapLines(g, text, maxW, maxLines) {
+    const words = String(text).split(/\s+/), lines = [];
+    let cur = "";
+    for (const w of words) {
+      const t = cur ? cur + " " + w : w;
+      if (g.measureText(t).width <= maxW || !cur) cur = t; else { lines.push(cur); cur = w; }
+    }
+    if (cur) lines.push(cur);
+    if (lines.length > maxLines) { lines.length = maxLines; lines[maxLines - 1] = lines[maxLines - 1].replace(/\s*\S*$/, "") + "…"; }
+    return lines;
+  }
+  const loadImg = (src) => new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
+
+  async function exportVision(kind) {
+    const spec = VISION_SIZES[kind], list = visions();
+    if (!spec || !list.length) return;
+    const [W, H, label] = spec;
+    const imgs = await Promise.all(list.map((v) => (v.img ? loadImg(v.img) : null)));
+    const c = document.createElement("canvas"); c.width = W; c.height = H;
+    const g = c.getContext("2d");
+    const bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, "#3d6b59"); bg.addColorStop(1, "#244637");
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    const M = Math.round(Math.min(W, H) * 0.05), titleH = Math.round(Math.min(W, H) * 0.1), gap = Math.round(Math.min(W, H) * 0.014);
+    g.fillStyle = "#fff"; g.textBaseline = "middle"; g.font = `800 ${Math.round(titleH * 0.5)}px system-ui, sans-serif`;
+    g.fillText("Moje vize", M, M + titleH / 2);
+    const ax = M, ay = M + titleH, aw = W - 2 * M, ah = H - ay - M, n = list.length;
+    let best = { cols: 1, area: 0 };
+    for (let cols = 1; cols <= n; cols++) {
+      const rows = Math.ceil(n / cols), cw = (aw - (cols - 1) * gap) / cols, ch = (ah - (rows - 1) * gap) / rows;
+      if (cw > 0 && ch > 0 && cw * ch > best.area) best = { cols, area: cw * ch };
+    }
+    const cols = best.cols, rows = Math.ceil(n / cols), cw = (aw - (cols - 1) * gap) / cols, ch = (ah - (rows - 1) * gap) / rows;
+    list.forEach((v, i) => {
+      const r = Math.floor(i / cols), inRow = r === rows - 1 ? n - r * cols : cols;
+      const x = ax + (aw - (inRow * cw + (inRow - 1) * gap)) / 2 + (i % cols) * (cw + gap), y = ay + r * (ch + gap);
+      g.save(); roundRectPath(g, x, y, cw, ch, Math.min(cw, ch) * 0.06); g.clip();
+      const im = imgs[i];
+      if (im) {
+        const k = Math.max(cw / im.naturalWidth, ch / im.naturalHeight), dw = im.naturalWidth * k, dh = im.naturalHeight * k;
+        g.drawImage(im, x + (cw - dw) / 2, y + (ch - dh) / 2, dw, dh);
+      } else {
+        const [t1, t2] = tintOf(v.id), gr = g.createLinearGradient(x, y, x + cw, y + ch); gr.addColorStop(0, t1); gr.addColorStop(1, t2);
+        g.fillStyle = gr; g.fillRect(x, y, cw, ch);
+      }
+      const fs = Math.max(16, Math.min(44, Math.round(Math.min(cw, ch) * 0.1)));
+      g.font = `700 ${fs}px system-ui, sans-serif`;
+      const lines = wrapLines(g, v.text, cw - fs * 1.2, 3), bh = lines.length * fs * 1.25 + fs * 1.1;
+      const sh = g.createLinearGradient(0, y + ch - bh * 1.4, 0, y + ch); sh.addColorStop(0, "rgba(0,0,0,0)"); sh.addColorStop(1, "rgba(0,0,0,.72)");
+      g.fillStyle = sh; g.fillRect(x, y + ch - bh * 1.4, cw, bh * 1.4);
+      g.fillStyle = "#fff"; g.textBaseline = "top";
+      lines.forEach((ln, li) => g.fillText(ln, x + fs * 0.6, y + ch - bh + fs * 0.4 + li * fs * 1.25));
+      if (v.done) {
+        const rr = fs * 0.9; g.fillStyle = "#3d6b59"; g.beginPath(); g.arc(x + cw - rr * 1.3, y + rr * 1.3, rr, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = "#fff"; g.lineWidth = Math.max(3, rr * 0.18); g.lineCap = "round"; g.lineJoin = "round";
+        g.beginPath(); g.moveTo(x + cw - rr * 1.3 - rr * 0.45, y + rr * 1.3); g.lineTo(x + cw - rr * 1.3 - rr * 0.1, y + rr * 1.3 + rr * 0.35); g.lineTo(x + cw - rr * 1.3 + rr * 0.5, y + rr * 1.3 - rr * 0.35); g.stroke();
+      }
+      g.restore(); g.textBaseline = "middle";
+    });
+    c.toBlob((blob) => {
+      if (!blob) { toast("Obrázek se nepodařilo vytvořit."); return; }
+      const a = h("a", { href: URL.createObjectURL(blob), download: `vision-board-${label}.png` });
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+      toast("Vision board je stažený.");
+    }, "image/png");
+  }
+  $("vision-export").addEventListener("change", (e) => { const k = e.target.value; e.target.value = ""; if (k) exportVision(k); });
 
   /* ---------- Kam mířím ---------- */
   const GOAL_LIMIT = 3;
@@ -3237,7 +3460,7 @@
   }
 
   function pageTitle() {
-    return ROUTE.name === "kat" && catById(ROUTE.id) ? `${catById(ROUTE.id).name} · Stickies` : ROUTE.name === "nastenka" ? "Nástěnka · Stickies" : ROUTE.name === "rutiny" ? "Rutiny · Stickies" : ROUTE.name === "prehled" ? "Přehled · Stickies" : ROUTE.name === "kariera" ? "Kariéra · Stickies" : ROUTE.name === "smer" ? "Směr · Stickies" : ROUTE.name === "hlava" ? "Hlava · Stickies" : ROUTE.name === "studium" ? "Studium · Stickies" : ROUTE.name === "plan" ? "Plán a energie · Stickies" : ROUTE.name === "dnes" ? "Dnes · Stickies" : "Nástěnka · Stickies";
+    return ROUTE.name === "kat" && catById(ROUTE.id) ? `${catById(ROUTE.id).name} · Stickies` : ROUTE.name === "nastenka" ? "Nástěnka · Stickies" : ROUTE.name === "rutiny" ? "Rutiny · Stickies" : ROUTE.name === "prehled" ? "Přehled · Stickies" : ROUTE.name === "kariera" ? "Kariéra · Stickies" : ROUTE.name === "smer" ? "Směr · Stickies" : ROUTE.name === "vize" ? "Vision board · Stickies" : ROUTE.name === "studium" ? "Studium · Stickies" : ROUTE.name === "plan" ? "Plán a energie · Stickies" : ROUTE.name === "dnes" ? "Dnes · Stickies" : "Nástěnka · Stickies";
   }
   function setTitle() { document.title = focus.running ? `⏱ ${fmtClock(focus.left)} · Stickies` : pageTitle(); }
 

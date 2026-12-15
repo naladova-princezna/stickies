@@ -16,8 +16,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=35">
-  <link rel="stylesheet" href="board.css?v=35">
+  <link rel="stylesheet" href="style.css?v=37">
+  <link rel="stylesheet" href="board.css?v=37">
 </head>
 <body>
 
@@ -101,7 +101,7 @@
       <nav class="side-nav" aria-label="Hlavní stránky">
         <a class="nav-item" href="#/nastenka" data-route="nastenka"><svg class="i"><use href="#i-board"/></svg><span>Nástěnka</span></a>
         <a class="nav-item" href="#/plan" data-route="plan"><svg class="i"><use href="#i-plan"/></svg><span>Plán a energie</span></a>
-        <a class="nav-item" href="#/hlava" data-route="hlava"><svg class="i"><use href="#i-cloud"/></svg><span>Hlava</span><b id="nav-mind-n" class="nav-n" hidden></b></a>
+        <a class="nav-item" href="#/vize" data-route="vize"><svg class="i"><use href="#i-sparkle"/></svg><span>Vision board</span></a>
         <a class="nav-item" href="#/smer" data-route="smer"><svg class="i"><use href="#i-compass"/></svg><span>Směr</span></a>
         <a class="nav-item" href="#/rutiny" data-route="rutiny"><svg class="i"><use href="#i-repeat"/></svg><span>Rutiny</span><b id="nav-routines-n" class="nav-n" hidden></b></a>
         <a class="nav-item" href="#/prehled" data-route="prehled"><svg class="i"><use href="#i-chart"/></svg><span>Přehled</span></a>
@@ -142,7 +142,7 @@
           <button type="button" id="composer-close" class="icon-btn" aria-label="Zavřít"><svg class="i"><use href="#i-x"/></svg></button>
         </div>
         <label class="sr-only" for="add-text">Nový úkol</label>
-        <input id="add-text" class="composer-text" type="text" placeholder="Co je potřeba udělat?" maxlength="200" enterkeyhint="done">
+        <div class="suggest-wrap"><input id="add-text" class="composer-text" type="text" placeholder="Co je potřeba udělat?" maxlength="200" enterkeyhint="done"></div>
         <button class="btn btn-primary composer-submit" type="submit">Přidat</button>
         <div class="composer-opts">
           <label class="sr-only" for="add-cat">Kategorie</label>
@@ -155,19 +155,26 @@
 
         <!-- ===== Dnes ===== -->
 
-        <!-- ===== Hlava ===== -->
-        <section id="view-mind" class="view view-mind" aria-labelledby="h-mind" hidden>
-          <div class="page-head"><div><p class="eyebrow">Všechno, co tě tíží</p><h1 id="h-mind">Hlava</h1></div></div>
-          <form id="mind-form" class="panel">
-            <label class="lbl" for="mind-dump">Vysyp to sem. Každá věc na nový řádek, nemusí to být úkol.</label>
-            <textarea id="mind-dump" class="mind-input" rows="4" placeholder="bojím se, že nestíhám diplomku&#10;neodepsaný e-mail"></textarea>
-            <button class="btn btn-primary" type="submit">Vysypat</button>
-          </form>
-          <div id="mind-card"></div>
-          <details id="mind-parked" class="panel archive" hidden>
-            <summary><span>Zaparkované</span><span class="count" id="mind-parked-n">0</span><svg class="i chev"><use href="#i-chevron"/></svg></summary>
-            <ul id="mind-parked-list" class="dir-list"></ul>
-          </details>
+        <!-- ===== Vision board ===== -->
+        <section id="view-vision" class="view view-vision" aria-labelledby="h-vision" hidden>
+          <div class="page-head vision-head">
+            <div><p class="eyebrow">Kam mířím</p><h1 id="h-vision">Vision board</h1></div>
+            <div class="vision-ctl">
+              <div id="vision-layout" class="board-filter" role="group" aria-label="Rozložení">
+                <button type="button" class="board-chip" data-v="collage" aria-pressed="true">Koláž</button>
+                <button type="button" class="board-chip" data-v="grid" aria-pressed="false">Mřížka</button>
+              </div>
+              <label class="sr-only" for="vision-export">Stáhnout jako obrázek</label>
+              <select id="vision-export" class="vision-export" aria-label="Stáhnout jako obrázek">
+                <option value="">Stáhnout jako…</option>
+                <option value="phone">Tapeta do mobilu (1080 × 1920)</option>
+                <option value="desktop">Tapeta na plochu (1920 × 1080)</option>
+                <option value="square">Čtverec (1080 × 1080)</option>
+              </select>
+              <button id="vision-add" class="btn btn-primary" type="button"><svg class="i"><use href="#i-plus"/></svg>Přidat sen</button>
+            </div>
+          </div>
+          <div id="vision-board" class="vision-board"></div>
         </section>
 
         <!-- ===== Nástěnka (a nástěnka jedné kategorie) ===== -->
@@ -199,7 +206,7 @@
             <div class="board-actions plan-ctl">
               <div id="plan-view" class="board-filter" role="group" aria-label="Zobrazení"></div>
               <label class="plan-hours"><span>Od</span><select id="plan-from" aria-label="Začátek pracovní doby"></select><span>do</span><select id="plan-to" aria-label="Konec pracovní doby"></select></label>
-              <button id="plan-ics" class="board-btn" type="button" title="Stáhnout budoucí bloky do kalendáře (.ics)"><svg class="i"><use href="#i-download"/></svg>Do kalendáře</button>
+              <button id="plan-ics" class="board-btn" type="button" title="Stáhnout všechny budoucí bloky jako .ics (Apple kalendář, Outlook, import do Googlu)"><svg class="i"><use href="#i-download"/></svg>Do kalendáře</button>
             </div>
           </header>
           <div class="plan-body">
@@ -349,7 +356,7 @@
       <a class="tab" href="#/nastenka" data-route="nastenka"><svg class="i"><use href="#i-board"/></svg><span>Nástěnka</span></a>
       <a class="tab" href="#/plan" data-route="plan"><svg class="i"><use href="#i-plan"/></svg><span>Plán</span></a>
       <button id="fab" class="fab" type="button" aria-label="Přidat úkol"><svg class="i"><use href="#i-plus"/></svg></button>
-      <a class="tab" href="#/hlava" data-route="hlava"><svg class="i"><use href="#i-cloud"/></svg><span>Hlava</span><b id="tab-mind-n" class="tab-n" hidden></b></a>
+      <a class="tab" href="#/vize" data-route="vize"><svg class="i"><use href="#i-sparkle"/></svg><span>Vize</span></a>
     </nav>
   </div>
 
@@ -402,6 +409,37 @@
     </form>
   </dialog>
 
+  <dialog id="vision-dialog" aria-labelledby="vision-title">
+    <form id="vision-form">
+      <h2 id="vision-title">Nový sen</h2>
+      <div class="field">
+        <label for="vision-text">Sen nebo cíl</label>
+        <input id="vision-text" type="text" maxlength="200" required autocomplete="off" placeholder="např. Uběhnout půlmaraton">
+      </div>
+      <div class="field">
+        <label for="vision-pick">Obrázek</label>
+        <div id="vision-drop" class="vision-drop"><img id="vision-preview" alt="" hidden><span id="vision-drop-t">Vyber fotku, nebo ji sem přetáhni</span></div>
+        <input id="vision-file" type="file" accept="image/*" class="sr-only" tabindex="-1">
+        <div class="vision-imgbtns">
+          <button type="button" id="vision-pick" class="btn btn-sm">Vybrat obrázek</button>
+          <button type="button" id="vision-clear" class="btn btn-sm btn-ghost" hidden>Odebrat obrázek</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="vision-step">První krok (nepovinné)</label>
+        <input id="vision-step" type="text" maxlength="200" autocomplete="off" placeholder="např. zapsat se na první běh">
+      </div>
+      <label class="toggle" id="vision-done-row" hidden><input type="checkbox" id="vision-done"><span>Splněno</span></label>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-danger" id="vision-delete" hidden>Smazat</button>
+        <button type="button" class="btn" id="vision-task" hidden>První krok do úkolů</button>
+        <span class="grow"></span>
+        <button type="button" class="btn" data-close>Zavřít</button>
+        <button type="submit" class="btn btn-primary">Uložit</button>
+      </div>
+    </form>
+  </dialog>
+
   <dialog id="plan-dialog" aria-labelledby="plan-title">
     <form id="plan-form">
       <h2 id="plan-title">Naplánovat práci</h2>
@@ -416,6 +454,10 @@
       </div>
       <div class="field"><label for="plan-len">Délka</label><select id="plan-len"></select></div>
       <p class="steps-hint">Blok říká, kdy na kartě budeš pracovat. Není to termín, nic nehoří, když ho nestihneš.</p>
+      <div id="plan-cal-row" class="plan-cal-row" hidden>
+        <a id="plan-gcal" class="btn btn-sm" target="_blank" rel="noopener">Přidat do Google kalendáře</a>
+        <button type="button" id="plan-apple" class="btn btn-sm">Do Apple kalendáře (.ics)</button>
+      </div>
       <div class="dialog-actions">
         <button type="button" class="btn btn-danger" id="plan-remove" hidden>Zrušit blok</button>
         <button type="button" class="btn" data-close>Zavřít</button>
@@ -663,9 +705,9 @@
     <button id="toast-undo" type="button" hidden>Zpět</button>
   </div>
 
-  <script src="cloud.js?v=35"></script>
-  <script src="plan.js?v=35"></script>
-  <script src="stats.js?v=35"></script>
-  <script src="app.js?v=35"></script>
+  <script src="cloud.js?v=37"></script>
+  <script src="plan.js?v=37"></script>
+  <script src="stats.js?v=37"></script>
+  <script src="app.js?v=37"></script>
 </body>
 </html>

@@ -39,7 +39,7 @@ V SQL Editoru ve Supabase: `insert into public.allowed_emails (email) values ('j
 - Místní kopie dat ze starší verze (GitHub) se při prvním přihlášení na zařízení převezme a sloučí, takže se neztratí ani změny udělané offline.
 
 ## 4. Jak se s tím pracuje
-- **Nástěnka** (úvodní stránka, styl Trello): pět sloupců **Hoří deadline**, **Priorita**, **Počká**, **Hotovo** a **Zablokováno** (důležité, ale teď se na tom nedá pracovat, karta je šrafovaná a „Nevím, kde začít“ ji přeskakuje). Sloupec Dnes není, kartu na dnes dáš tak, že ji přetáhneš do dnešního dne v Plánovači. Karta si pak ve svém sloupci nese čas a stránka **Dnes** ji ukazuje. Karta je úkol. Přetažením (myší, na dotyku po krátkém podržení, Esc tažení zruší) ji přesuneš do jiného sloupce nebo změníš pořadí. Přesun mění status a skupinu úkolu, pořadí ve sloupci je `pos`. Přesun do Hotovo úkol splní, přesun ven ho vrátí. Pod každým sloupcem je **Přidat kartu** (Enter přidá a nechá pole otevřené, Esc zavře). Tlačítko **⋯** na kartě nabídne přesun bez tažení, úpravu a smazání. Kategorie jsou štítky karet a filtr nahoře. Hotovo ukazuje poslední týden, starší jdou tlačítkem. Klávesa **N** otevře přidání karty do sloupce Počká. Tlačítko **Nevím, kde začít** je i tady. Odkaz `#/zasobnik` vede na nástěnku. Žádné termíny na kartách nejsou. Karta, na kterou se 14 dní nesáhlo, zesvětlá a ukáže „Čeká N týdnů“ (bez červené a bez výčitek).
+- **Nástěnka** (úvodní stránka, styl Trello): čtyři sloupce **Hoří deadline**, **Priorita**, **Počká** a **Zablokováno** (důležité, ale teď se na tom nedá pracovat, karta je šrafovaná a „Nevím, kde začít“ ji přeskakuje). Sloupec Dnes není, kartu na dnes dáš tak, že ji přetáhneš do dnešního dne v Plánovači. Karta si pak ve svém sloupci nese čas a stránka **Dnes** ji ukazuje. Karta je úkol. Přetažením (myší, na dotyku po krátkém podržení, Esc tažení zruší) ji přesuneš do jiného sloupce nebo změníš pořadí. Přesun mění status a skupinu úkolu, pořadí ve sloupci je `pos`. Úkol splníš odškrtnutím na kartě (vrátí ho tlačítko Zpět), hotové karty z nástěnky mizí. Pod každým sloupcem je **Přidat kartu** (Enter přidá a nechá pole otevřené, Esc zavře). Tlačítko **⋯** na kartě nabídne přesun bez tažení, úpravu a smazání. Kategorie jsou štítky karet a filtr nahoře. Klávesa **N** otevře přidání karty do sloupce Počká. Tlačítko **Nevím, kde začít** je i tady. Odkaz `#/zasobnik` vede na nástěnku. Žádné termíny na kartách nejsou. Karta, na kterou se 14 dní nesáhlo, zesvětlá a ukáže „Čeká N týdnů“ (bez červené a bez výčitek).
 - **Plán a energie** (`#/plan`, v postranním menu „Plán a energie“, v dolní liště „Plán“): týdenní nebo denní kalendář vedle nástěnky. Kartu přetáhneš ze seznamu vpravo do času (na mobilu klepneš do času nebo zvolíš ⋯ → Naplánovat). Blok jde přesouvat, tažením za spodní okraj prodloužit a přetažením zpět do seznamu zrušit. Blok je jen čas práce, ne termín. Plánování na dnes přesune kartu do Dnes. Nad seznamem karet je **Stav dne**: tady nastavíš energii a vytížení a dostaneš doporučení na dnešek. Pracovní doba a zobrazení se pamatují jen v tomto zařízení. Tlačítko **Do kalendáře** stáhne budoucí bloky jako `.ics` (přímé propojení s Google nebo Outlookem statická aplikace neumí).
 - **Rutiny**: opakující se seznamy úkolů (viz níže).
 - **Vytisknout úkoly** (tlačítko ve spodu postranního panelu): vytiskne úkoly ze všech kategorií po kategoriích. Volitelně s kroky a s hotovými úkoly. V okně tisku jde zvolit uložení do PDF.
@@ -76,9 +76,9 @@ Jak odhad vzniká (kód je v `stats.js`, testy na umělých datech ověřují, �
 
 **Je to statistika z tvých vlastních záznamů, ne měření a ne zdravotní pomůcka.** Čím víc dní zadáš, tím lepší odhad. Nepravidelný život (nemoc, cestování, zkouškové) odhad zhorší. Když ti nesedí, ignoruj ho.
 
-### Teď a Hlava
+### Teď a Vision board
 
-Na stránce Hlava se vysype všechno, co tíží, a rozhoduje se po jedné věci. Ve Směru jsou nejvýš tři cíle s dalším krokem.
+Na stránce **Vision board** (`#/vize`, dříve Hlava) si zadáš sen, k němu fotku a nepovinný první krok. Sny tvoří koláž nebo mřížku, jdou označit jako splněné a celý board se dá stáhnout jako tapeta do mobilu, na plochu nebo jako čtverec (PNG). Fotky se zmenší a ukládají se do tvých dat, nejvýš 30 snů. Tlačítko *První krok do úkolů* z kroku udělá kartu. Staré záznamy z Hlavy zůstaly v datech, jen se nezobrazují. Ve Směru jsou nejvýš tři cíle s dalším krokem.
 
 ### Směr
 Jedna stránka pro věci, které přesahují dnešek. Nahradila v menu samostatné položky Studium a Kariéra.
@@ -152,3 +152,7 @@ Co aplikace **neumí**: připomínky a upozornění, když máš zavřené okno.
 | `sw.js`, `manifest.webmanifest`, `icons/` | Offline režim a instalace na mobil |
 
 
+
+
+### Našeptávač z hotových úkolů
+Když píšeš nový úkol (na nástěnce i v přidání úkolu), nabídne se pod polem až pět podobných **hotových** úkolů. Po výběru se převezme stejná priorita (sloupec), stejný odhad času a náročnost i kategorie. Každý název se nabízí jednou, podle nejnovějšího splnění. Enter vybere zvýrazněnou položku, Esc nabídku zavře.
