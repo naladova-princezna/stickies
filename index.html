@@ -58,6 +58,7 @@
     <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="9" rx="2"/><path d="M7 14h10v7H7z"/></symbol>
     <symbol id="i-board" viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="10" rx="1.5"/><rect x="17" y="4" width="4" height="13" rx="1.5"/></symbol>
     <symbol id="i-dots" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.4"/></symbol>
+    <symbol id="i-plan" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/><path d="M7 14h4v4H7z"/><path d="M14 14h3"/></symbol>
     <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 21h20Z"/><path d="M12 10v5M12 18h.01"/></symbol>
   </svg>
 
@@ -99,6 +100,7 @@
 
       <nav class="side-nav" aria-label="Hlavní stránky">
         <a class="nav-item" href="#/nastenka" data-route="nastenka"><svg class="i"><use href="#i-board"/></svg><span>Nástěnka</span></a>
+        <a class="nav-item" href="#/plan" data-route="plan"><svg class="i"><use href="#i-plan"/></svg><span>Plánovač</span></a>
         <a class="nav-item" href="#/dnes" data-route="dnes"><svg class="i"><use href="#i-today"/></svg><span>Dnes</span><b id="nav-today-n" class="nav-n" hidden></b></a>
         <a class="nav-item" href="#/hlava" data-route="hlava"><svg class="i"><use href="#i-cloud"/></svg><span>Hlava</span><b id="nav-mind-n" class="nav-n" hidden></b></a>
         <a class="nav-item" href="#/smer" data-route="smer"><svg class="i"><use href="#i-compass"/></svg><span>Směr</span></a>
@@ -260,6 +262,28 @@
           <div id="board" class="board" data-zone="board"></div>
         </section>
 
+        <!-- ===== Plánovač ===== -->
+        <section id="view-plan" class="view view-board view-plan" aria-labelledby="h-plan" hidden>
+          <header class="board-bar plan-bar">
+            <div class="board-title"><h1 id="h-plan">Plánovač</h1></div>
+            <div class="plan-nav">
+              <button id="plan-prev" class="board-btn plan-arrow" type="button" aria-label="Předchozí"><svg class="i flip"><use href="#i-arrow-right"/></svg></button>
+              <button id="plan-today" class="board-btn" type="button">Dnes</button>
+              <button id="plan-next" class="board-btn plan-arrow" type="button" aria-label="Další"><svg class="i"><use href="#i-arrow-right"/></svg></button>
+              <span id="plan-range" class="plan-range" aria-live="polite"></span>
+            </div>
+            <div class="board-actions plan-ctl">
+              <div id="plan-view" class="board-filter" role="group" aria-label="Zobrazení"></div>
+              <label class="plan-hours"><span>Od</span><select id="plan-from" aria-label="Začátek pracovní doby"></select><span>do</span><select id="plan-to" aria-label="Konec pracovní doby"></select></label>
+              <button id="plan-ics" class="board-btn" type="button" title="Stáhnout budoucí bloky do kalendáře (.ics)"><svg class="i"><use href="#i-download"/></svg>Do kalendáře</button>
+            </div>
+          </header>
+          <div class="plan-body">
+            <div id="plan-scroll" class="plan-scroll"><div id="plan-cal" class="plan-cal"></div></div>
+            <aside id="plan-tray" class="plan-tray" aria-label="Karty k naplánování"></aside>
+          </div>
+        </section>
+
         <!-- ===== Rutiny ===== -->
         <section id="view-routines" class="view" aria-labelledby="h-routines" hidden>
           <div class="page-head">
@@ -368,10 +392,10 @@
     <!-- ========== SPODNÍ NAVIGACE (mobil) ========== -->
     <nav class="tabbar" aria-label="Rychlá navigace">
       <a class="tab" href="#/nastenka" data-route="nastenka"><svg class="i"><use href="#i-board"/></svg><span>Nástěnka</span></a>
-      <a class="tab" href="#/dnes" data-route="dnes"><svg class="i"><use href="#i-today"/></svg><span>Dnes</span><b id="tab-today-n" class="tab-n" hidden></b></a>
+      <a class="tab" href="#/plan" data-route="plan"><svg class="i"><use href="#i-plan"/></svg><span>Plánovač</span></a>
       <button id="fab" class="fab" type="button" aria-label="Přidat úkol"><svg class="i"><use href="#i-plus"/></svg></button>
+      <a class="tab" href="#/dnes" data-route="dnes"><svg class="i"><use href="#i-today"/></svg><span>Dnes</span><b id="tab-today-n" class="tab-n" hidden></b></a>
       <a class="tab" href="#/hlava" data-route="hlava"><svg class="i"><use href="#i-cloud"/></svg><span>Hlava</span><b id="tab-mind-n" class="tab-n" hidden></b></a>
-      <a class="tab" href="#/smer" data-route="smer"><svg class="i"><use href="#i-compass"/></svg><span>Směr</span></a>
     </nav>
   </div>
 
@@ -395,7 +419,7 @@
       </div>
       <div class="two">
         <div class="field">
-          <label for="edit-lane">Skupina v zásobníku</label>
+          <label for="edit-lane">Sloupec na nástěnce</label>
           <select id="edit-lane"></select>
         </div>
         <div class="field">
@@ -419,6 +443,28 @@
       </div>
       <div class="dialog-actions">
         <button type="button" class="btn" data-close>Zrušit</button>
+        <button type="submit" class="btn btn-primary">Uložit</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="plan-dialog" aria-labelledby="plan-title">
+    <form id="plan-form">
+      <h2 id="plan-title">Naplánovat práci</h2>
+      <div class="field" id="plan-card-field">
+        <label for="plan-card">Karta</label>
+        <select id="plan-card"></select>
+      </div>
+      <p id="plan-card-name" class="plan-card-name" hidden></p>
+      <div class="two">
+        <div class="field"><label for="plan-date">Den</label><input id="plan-date" type="date" required></div>
+        <div class="field"><label for="plan-start">Začátek</label><input id="plan-start" type="time" step="900" required></div>
+      </div>
+      <div class="field"><label for="plan-len">Délka</label><select id="plan-len"></select></div>
+      <p class="steps-hint">Blok říká, kdy na kartě budeš pracovat. Není to termín, nic nehoří, když ho nestihneš.</p>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-danger" id="plan-remove" hidden>Zrušit blok</button>
+        <button type="button" class="btn" data-close>Zavřít</button>
         <button type="submit" class="btn btn-primary">Uložit</button>
       </div>
     </form>
