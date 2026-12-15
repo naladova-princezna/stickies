@@ -905,7 +905,7 @@
 
     const box = $("side-cats");
     box.replaceChildren(...cats.map((c) => {
-      const n = liveTasks().filter((t) => t.category_id === c.id && t.status !== "done").length;
+      const n = liveTasks().filter((t) => t.category_id === c.id && t.status !== "done" && laneOf(t) !== "doing" && laneOf(t) !== "block").length;   // rozdělané a zablokované se do počtu nepočítají
       return h("a", {
         class: `nav-item c-${c.color}`, href: "#/kat/" + c.id, "data-k": "cat:" + c.id,
         "aria-current": ROUTE.name === "kat" && ROUTE.id === c.id ? "page" : false,
