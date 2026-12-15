@@ -16,8 +16,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=40">
-  <link rel="stylesheet" href="board.css?v=40">
+  <link rel="stylesheet" href="style.css?v=41">
+  <link rel="stylesheet" href="board.css?v=41">
 </head>
 <body>
 
@@ -95,6 +95,7 @@
           <span class="logo"><svg class="i"><use href="#i-tick"/></svg></span>
           <span class="brand-name">Stickies</span>
         </a>
+        <button id="side-collapse" class="icon-btn side-collapse" type="button" aria-expanded="true" aria-controls="sidebar" aria-label="Sbalit boční nabídku" title="Sbalit boční nabídku"><svg class="i"><use href="#i-arrow-right"/></svg></button>
         <button id="side-close" class="icon-btn only-mobile" type="button" aria-label="Zavřít navigaci"><svg class="i"><use href="#i-x"/></svg></button>
       </div>
 
@@ -109,7 +110,7 @@
 
       <div class="side-section">
         <div class="side-head">
-          <h2>Kategorie</h2>
+          <button id="side-cats-toggle" class="side-head-toggle" type="button" aria-expanded="true" aria-controls="side-cats"><svg class="i"><use href="#i-chevron"/></svg><h2>Kategorie</h2></button>
           <button id="side-add-cat" class="icon-btn" type="button" aria-label="Nová kategorie"><svg class="i"><use href="#i-plus"/></svg></button>
         </div>
         <nav id="side-cats" class="side-nav" aria-label="Kategorie"></nav>
@@ -206,6 +207,8 @@
             <div class="board-actions plan-ctl">
               <div id="plan-view" class="board-filter" role="group" aria-label="Zobrazení"></div>
               <label class="plan-hours"><span>Od</span><select id="plan-from" aria-label="Začátek pracovní doby"></select><span>do</span><select id="plan-to" aria-label="Konec pracovní doby"></select></label>
+              <button id="plan-calshow" class="board-btn" type="button" aria-pressed="true" title="Hromadně zobrazit nebo schovat události z připojených kalendářů"><svg class="i"><use href="#i-eye"/></svg><span id="plan-calshow-t">Schovat kalendář</span></button>
+              <button id="plan-cals" class="board-btn" type="button" aria-haspopup="dialog" title="Připojit Google nebo Apple kalendář"><svg class="i"><use href="#i-plan"/></svg>Kalendáře</button>
               <button id="plan-ics" class="board-btn" type="button" title="Stáhnout všechny budoucí bloky jako .ics (Apple kalendář, Outlook, import do Googlu)"><svg class="i"><use href="#i-download"/></svg>Do kalendáře</button>
             </div>
           </header>
@@ -408,6 +411,35 @@
         <button type="submit" class="btn btn-primary">Uložit</button>
       </div>
     </form>
+  </dialog>
+
+  <dialog id="cal-dialog" aria-labelledby="cal-title">
+    <div class="cal-box">
+      <h2 id="cal-title">Kalendáře v plánu</h2>
+      <p class="cal-lead">Události z Google nebo Apple kalendáře se v plánu ukážou vedle tvých bloků. Jen ke čtení, upravuješ je dál ve svém kalendáři.</p>
+      <p id="cal-note" class="cal-warn" hidden>Kalendáře se načítají přes tvůj účet. Nejdřív se přihlas (Úložiště a synchronizace).</p>
+      <label class="toggle cal-master-row"><input type="checkbox" id="cal-master"><span>Zobrazit kalendáře v plánu</span></label>
+      <ul id="cal-list" class="cal-list"></ul>
+      <form id="cal-add" class="cal-add" novalidate>
+        <h3>Přidat kalendář</h3>
+        <div class="field"><label for="cal-name">Název</label><input id="cal-name" type="text" maxlength="60" autocomplete="off" placeholder="např. Škola"></div>
+        <div class="field"><label for="cal-url">Odkaz na kalendář (iCal)</label><input id="cal-url" type="url" inputmode="url" autocomplete="off" placeholder="https://calendar.google.com/…/basic.ics  nebo  webcal://…"></div>
+        <p id="cal-err" class="cal-err" role="alert"></p>
+        <details class="cal-help">
+          <summary>Kde odkaz vzít</summary>
+          <p><b>Google:</b> calendar.google.com, u kalendáře Nastavení a sdílení, dole Integrovat kalendář, zkopíruj Tajnou adresu ve formátu iCal.</p>
+          <p><b>Apple:</b> v aplikaci Kalendář pravý klik na kalendář, Sdílet kalendář, zapnout Veřejný kalendář a zkopírovat odkaz (webcal://…).</p>
+          <p><b>Outlook:</b> Nastavení, Kalendář, Sdílené kalendáře, Publikovat kalendář, odkaz ICS.</p>
+          <p>Odkaz je tajný. Kdo ho má, vidí tvoje události, proto ho nikam nesdílej.</p>
+        </details>
+        <div class="dialog-actions">
+          <button type="button" class="btn" id="cal-refresh">Obnovit</button>
+          <span class="grow"></span>
+          <button type="button" class="btn" data-close>Zavřít</button>
+          <button type="submit" class="btn btn-primary">Přidat</button>
+        </div>
+      </form>
+    </div>
   </dialog>
 
   <dialog id="vision-dialog" aria-labelledby="vision-title">
@@ -706,9 +738,9 @@
     <button id="toast-undo" type="button" hidden>Zpět</button>
   </div>
 
-  <script src="cloud.js?v=40"></script>
-  <script src="plan.js?v=40"></script>
-  <script src="stats.js?v=40"></script>
-  <script src="app.js?v=40"></script>
+  <script src="cloud.js?v=41"></script>
+  <script src="plan.js?v=41"></script>
+  <script src="stats.js?v=41"></script>
+  <script src="app.js?v=41"></script>
 </body>
 </html>

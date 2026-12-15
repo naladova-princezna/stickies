@@ -380,3 +380,69 @@ body.is-dragging .card-more { opacity: 0; }
 .pe-sum { margin: 0; font-size: 13px; line-height: 1.4; color: var(--muted); }
 /* Vision board: prázdný stav nesmí být rozlámaný do sloupců */
 .vision-board.is-empty { display: block; column-width: auto; columns: auto; }
+
+/* ===== Události z kalendářů (jen ke čtení) ===== */
+.cev {
+  position: absolute; left: 2px; right: 2px; z-index: 1; overflow: hidden; padding: 2px 6px; border-radius: 6px; pointer-events: none;
+  border-left: 3px solid var(--cc, #4a7fb5); color: #33302b; font-size: 11.5px; line-height: 1.25;
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--cc, #4a7fb5) 16%, #fffdf9) 0 6px, color-mix(in srgb, var(--cc, #4a7fb5) 8%, #fffdf9) 6px 12px);
+}
+.cev-t { display: block; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cev-l { display: block; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pblock { z-index: 2; }
+.ph-ad { display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; max-width: 100%; margin-top: 2px; }
+.ph-ad-i { max-width: 100%; padding: 1px 6px; border-radius: 5px; font-size: 11px; font-weight: 700; color: #33302b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  border-left: 3px solid var(--cc); background: color-mix(in srgb, var(--cc) 14%, #fffdf9); }
+.ph-ad-more { font-size: 11px; font-weight: 700; color: var(--muted); }
+#plan-calshow[aria-pressed="false"] { opacity: .75; }
+
+/* dialog Kalendáře */
+.cal-box { display: grid; gap: 12px; min-width: min(520px, 86vw); }
+.cal-box h2 { font-size: 20px; }
+.cal-box h3 { font-size: 15px; margin-bottom: 4px; }
+.cal-lead { color: var(--muted); font-size: 14px; }
+.cal-warn { padding: 8px 12px; border-radius: 10px; background: #fbefd6; color: #7a4f0f; font-size: 14px; font-weight: 600; }
+.cal-list { list-style: none; display: grid; gap: 6px; padding: 0; margin: 0; }
+.cal-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background: var(--surface); }
+.cal-vis { position: relative; display: inline-grid; place-items: center; width: 34px; height: 34px; cursor: pointer; }
+.cal-vis input { position: absolute; inset: 0; opacity: 0; cursor: pointer; margin: 0; }
+.cal-dot { width: 18px; height: 18px; border-radius: 50%; border: 3px solid var(--cc); background: transparent; transition: background .15s; }
+.cal-vis input:checked + .cal-dot { background: var(--cc); }
+.cal-vis input:focus-visible + .cal-dot { outline: 2px solid #1f4f3d; outline-offset: 2px; }
+.cal-info { flex: 1; min-width: 0; display: grid; }
+.cal-info b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cal-info small { color: var(--muted); font-size: 12.5px; }
+.cal-info small.is-err, .cal-err { color: #a33a2a; }
+.cal-err { min-height: 1.2em; font-size: 13.5px; font-weight: 600; }
+.cal-empty { color: var(--faint); font-size: 14px; padding: 4px 2px; }
+.cal-add { display: grid; gap: 10px; padding-top: 8px; border-top: 1px solid var(--line); }
+.cal-help { font-size: 13.5px; color: var(--muted); }
+.cal-help summary { cursor: pointer; font-weight: 700; color: var(--text); }
+.cal-help p { margin-top: 6px; }
+
+/* ===== Boční nabídka: sbalení do lišty, rozbalení kategorií ===== */
+.side-collapse .i { transition: transform .2s; transform: rotate(180deg); }
+body.side-min .side-collapse .i { transform: none; }
+.side-head-toggle { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0 6px 0 4px; border: 0; border-radius: 8px; background: none; color: inherit; cursor: pointer; font: inherit; }
+.side-head-toggle:hover { background: var(--surface); }
+.side-head-toggle .i { width: 16px; height: 16px; transition: transform .2s; color: var(--faint); }
+.side-head-toggle[aria-expanded="false"] .i { transform: rotate(-90deg); }
+.side-head-toggle h2 { margin: 0; }
+#side-cats[hidden] { display: none; }
+@media (min-width: 861px) {
+  .layout { transition: grid-template-columns .2s ease; }
+  body.side-min .layout { grid-template-columns: 76px minmax(0, 1fr); }
+  body.side-min .sidebar { padding: 22px 10px 16px; align-items: stretch; }
+  body.side-min .side-top { flex-direction: column; gap: 10px; padding: 0; }
+  body.side-min .brand-name, body.side-min .nav-item > span:not(.dot), body.side-min .nav-n, body.side-min .side-head h2, body.side-min .side-head-toggle .i, body.side-min .sync #sync-text { display: none; }
+  body.side-min .brand { justify-content: center; }
+  body.side-min .nav-item { justify-content: center; padding: 0; }
+  body.side-min .nav-item[aria-current="page"]::before { left: -10px; }
+  body.side-min .side-head { padding: 0; justify-content: center; flex-direction: column; gap: 4px; }
+  body.side-min .side-head-toggle { display: none; }
+  body.side-min #side-cats[hidden] { display: grid; }
+  body.side-min .foot-btn { font-size: 0; justify-content: center; padding: 0; }
+  body.side-min .foot-btn .i { width: 20px; height: 20px; }
+  body.side-min .side-foot .sync { justify-content: center; padding: 0; }
+}
+@media (max-width: 860px) { .side-collapse { display: none; } }

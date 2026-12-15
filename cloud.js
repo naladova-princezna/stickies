@@ -164,8 +164,11 @@
     }
   }
 
+  /** Zavolá Edge Function s tokenem přihlášeného uživatele. */
+  const callFn = (name, body) => authed("/functions/v1/" + name, { method: "POST", body });
+
   window.StickiesCloud = {
-    CloudError, signIn, signUp, resetPassword, setPassword, signOut, consumeHash, getDoc, putDoc,
+    callFn, CloudError, signIn, signUp, resetPassword, setPassword, signOut, consumeHash, getDoc, putDoc,
     session: () => sess,
   };
 })();

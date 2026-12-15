@@ -184,7 +184,7 @@
 
   /* Kolekce mind: staré starosti (kind "worry"), cíle ve Směru (kind "goal") a sny na vision boardu (kind "vision"). */
   function nMind(x) {
-    if (!x || !x.id || !["worry", "goal", "vision"].includes(x.kind)) return null;
+    if (!x || !x.id || !["worry", "goal", "vision", "calendar"].includes(x.kind)) return null;
     const o = { id: String(x.id), kind: x.kind, text: String(x.text || "").slice(0, 200), pos: Number(x.pos) || 0, updated_at: x.updated_at || EPOCH };
     if (x.kind === "goal") o.next = String(x.next || "").slice(0, 200);
     if (x.kind === "vision") {
@@ -192,10 +192,17 @@
       if (typeof x.img === "string" && /^data:image\/(jpeg|png|webp);base64,/.test(x.img) && x.img.length <= 450000) o.img = x.img;
       if (x.done) o.done = true;
     }
+    if (x.kind === "calendar") {
+      const u = String(x.url || "").trim();
+      o.url = /^(https|webcals?):\/\//i.test(u) && u.length <= 800 ? u : "";
+      o.color = CAL_COLORS.includes(x.color) ? x.color : CAL_COLORS[0];
+      if (x.off) o.off = true;
+    }
     if (/^\d{4}-\d{2}-\d{2}$/.test(x.back || "")) o.back = x.back;
     if (x.deleted) o.deleted = true;
     return o;
   }
+  const CAL_COLORS = ["#4a7fb5", "#b5654a", "#7a5aa8", "#3d8b6e", "#b08a2e", "#a8527a"];
 
   /* Studium je pro hostitele jeden záznam; jeho obsah řeší stránka Studium (studium.js). */
   const studyStr = (o) => { const c = { ...o }; delete c.updated_at; delete c.deleted; return stable(c); };
@@ -866,6 +873,7 @@
 
     document.body.dataset.view = ROUTE.name;
     renderSide();
+    applySide();
     $("view-board").hidden = ROUTE.name !== "nastenka" && ROUTE.name !== "kat";
     $("view-plan").hidden = ROUTE.name !== "plan";
     $("view-routines").hidden = ROUTE.name !== "rutiny";
@@ -1747,7 +1755,7 @@
   const PLAN_STEP = 15;
   const PLAN_LENS = [15, 30, 45, 60, 90, 120, 180, 240];
   const WD_SHORT = ["Po", "Út", "St", "Čt", "Pá", "So", "Ne"];
-  const planSet = Object.assign({ from: 7, to: 21, view: "" }, store.get("stickies:plannerset", {}));
+  const planSet = Object.assign({ from: 7, to: 21, view: "", cal: true }, store.get("stickies:plannerset", {}));
   const planUi = { date: dayKey(), hidePlanned: true, cat: "", shown: false };
   const savePlanSet = () => store.set("stickies:plannerset", planSet);
   const planView = () => (planSet.view === "day" || planSet.view === "week" ? planSet.view : isMobile() ? "day" : "week");
@@ -1785,6 +1793,105 @@
     return Array.from({ length: wk ? 7 : 1 }, (_, i) => dAdd(first, i));
   }
 
+
+  /* ---------- Kalendáře (Google, Apple, Outlook): události jen ke čtení ---------- */
+  const calList = () => liveMind().filter((x) => x.kind === "calendar" && x.url);
+  const calShown = () => planSet.cal !== false;
+  const calCache = new Map();           // id → { key, at, events, err, loading }
+  const CAL_TTL = 5 * 60 * 1000;
+  const calSignedIn = () => Boolean(window.StickiesCloud && window.StickiesCloud.session && window.StickiesCloud.session());
+  const calTz = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "Europe/Prague"; } catch { return "Europe/Prague"; } };
+  const CAL_ERR = {
+    auth: "Přihlas se, kalendáře se načítají přes tvůj účet.", "bad-url": "Odkaz nevypadá jako kalendář z Googlu, iCloudu nebo Outlooku.",
+    "not-ics": "Odkaz nevrací kalendář. Zkopíruj adresu ve formátu iCal.", "too-big": "Kalendář je moc velký.", "fetch-failed": "Kalendář se nepodařilo stáhnout.",
+    "http-404": "Odkaz už neplatí (404). Zkopíruj nový.", "http-403": "Přístup odmítnut (403). Zkopíruj nový odkaz.", offline: "Server je nedostupný.",
+  };
+  const calErrText = (c) => CAL_ERR[c] || (String(c).startsWith("http-") ? "Kalendář vrátil chybu " + String(c).slice(5) + "." : "Kalendář se nepodařilo načíst.");
+
+  function calWindow() {
+    const days = planRange();
+    return { from: dayKey(days[0]), to: dayKey(dAdd(days[days.length - 1], 1)) };
+  }
+  /** Stáhne chybějící nebo zastaralé kalendáře pro zobrazené dny; po každém dokončení překreslí plán. */
+  function ensureCalendars(force) {
+    if (!calShown() || !calSignedIn()) return;
+    const { from, to } = calWindow(), key = from + "|" + to;
+    for (const c of calList()) {
+      if (c.off) continue;
+      const hit = calCache.get(c.id);
+      if (hit && hit.loading && hit.key === key) continue;
+      if (!force && hit && hit.key === key && hit.url === c.url && Date.now() - hit.at < CAL_TTL) continue;
+      const entry = { key, url: c.url, at: Date.now(), events: hit && hit.url === c.url ? hit.events : [], err: "", loading: true };
+      calCache.set(c.id, entry);
+      window.StickiesCloud.callFn("calendar-feed", { url: c.url, from, to, tz: calTz() }).then((r) => {
+        entry.events = Array.isArray(r.events) ? r.events : []; entry.err = ""; entry.truncated = Boolean(r.truncated);
+      }).catch((e) => {
+        const m = e && e.message;
+        entry.err = m && CAL_ERR[m] ? m : e && e.status === 0 ? "offline" : e && e.status === 401 ? "auth" : e && e.status ? "http-" + e.status : "fetch-failed";
+      }).finally(() => {
+        entry.loading = false; entry.at = Date.now();
+        if (calCache.get(c.id) === entry) { if (ROUTE.name === "plan") renderPlan(); renderCalDialog(); }
+      });
+    }
+  }
+  /** Události kalendářů pro jeden den: [{ cal, t, l, s, e }] v minutách od půlnoci, nebo { ad: true }. */
+  function calEventsFor(dateKey, daysCache) {
+    const out = [];
+    if (!calShown()) return out;
+    const d0 = parseDay(dateKey), startMs = d0.getTime(), endMs = dAdd(d0, 1).getTime();
+    for (const c of calList()) {
+      if (c.off) continue;
+      const hit = calCache.get(c.id);
+      if (!hit) continue;
+      for (const ev of hit.events) {
+        if (ev.ad) { if (ev.d <= dateKey && dateKey < ev.d2) out.push({ cal: c, t: ev.t, l: ev.l, ad: true }); continue; }
+        if (ev.s >= endMs || ev.e < startMs || (ev.e === ev.s && ev.s < startMs)) continue;
+        if (ev.e > ev.s && ev.e <= startMs) continue;
+        out.push({ cal: c, t: ev.t, l: ev.l, s: Math.max(0, Math.round((Math.max(ev.s, startMs) - startMs) / 60000)), e: Math.min(1440, Math.round((Math.min(ev.e, endMs) - startMs) / 60000)), s0: ev.s, e0: ev.e });
+      }
+    }
+    return out.sort((a, b) => (a.s || 0) - (b.s || 0));
+  }
+  function calEventEl(ev, lo, hi, hh) {
+    const s = Math.max(ev.s, lo), e = Math.min(Math.max(ev.e, ev.s + 20), hi);
+    if (e <= s) return null;
+    const hm = (ms) => new Date(ms).toLocaleTimeString("cs-CZ", { hour: "2-digit", minute: "2-digit" });
+    return h("div", {
+      class: "cev", style: `top:${((s - lo) / 60) * hh}px;height:${Math.max(18, ((e - s) / 60) * hh - 2)}px;--cc:${ev.cal.color}`,
+      title: `${ev.cal.text}: ${ev.t}${ev.l ? " (" + ev.l + ")" : ""}`, "aria-label": `Kalendář ${ev.cal.text}: ${ev.t}, ${hm(ev.s0)} až ${hm(ev.e0)}`,
+    }, h("span", { class: "cev-t" }, ev.t), e - s >= 45 && ev.l ? h("span", { class: "cev-l" }, ev.l) : null);
+  }
+
+  /* dialog Kalendáře */
+  function renderCalDialog() {
+    const dlg = $("cal-dialog");
+    if (!dlg || !dlg.open) return;
+    const signed = calSignedIn(), list = calList();
+    $("cal-master").checked = calShown();
+    $("cal-note").hidden = signed;
+    $("cal-add").querySelectorAll("input,button").forEach((el) => { el.disabled = !signed; });
+    const box = $("cal-list");
+    box.replaceChildren(...(list.length ? list.map((c) => {
+      const hit = calCache.get(c.id);
+      const st = c.off ? "Schovaný" : !signed ? "" : hit ? (hit.loading ? "Načítám…" : hit.err ? calErrText(hit.err) : `${hit.events.length} událostí v zobrazeném období`) : "";
+      return h("li", { class: "cal-row", style: `--cc:${c.color}` },
+        h("label", { class: "cal-vis", title: "Zobrazit v plánu" }, h("input", { type: "checkbox", ...(c.off ? {} : { checked: "" }), "aria-label": `Zobrazit kalendář ${c.text}`, on: { change: (e) => { editMind(c.id, (x) => { if (e.target.checked) delete x.off; else x.off = true; x.updated_at = nowIso(); }); if (e.target.checked) ensureCalendars(); } } }), h("span", { class: "cal-dot" })),
+        h("div", { class: "cal-info" }, h("b", null, c.text), h("small", { class: hit && hit.err && !c.off ? "is-err" : "" }, st)),
+        h("button", { type: "button", class: "icon-btn", "aria-label": `Odebrat kalendář ${c.text}`, on: { click: () => { editMind(c.id, (x) => { x.deleted = true; x.updated_at = nowIso(); }, "Kalendář odebrán."); calCache.delete(c.id); renderCalDialog(); } } }, icon("trash")));
+    }) : [h("li", { class: "cal-empty" }, "Zatím žádný kalendář. Vlož odkaz níže.")]));
+  }
+  function openCalDialog() {
+    $("cal-dialog").showModal();
+    renderCalDialog();
+    ensureCalendars();
+  }
+  function setCalShown(on) {
+    planSet.cal = on; savePlanSet();
+    if (on) ensureCalendars();
+    if (ROUTE.name === "plan") renderPlan();
+    renderCalDialog();
+  }
+
   function renderPlan() {
     if (pd.active) { pd.dirty = true; return; }
     const days = planRange(), keys = days.map(dayKey), hh = planHH();
@@ -1816,18 +1923,21 @@
     const cells = [h("div", { class: "ph ph-corner" })];
     days.forEach((d, i) => {
       const k = keys[i], mine = blocks.filter((t) => t.plan.d === k);
+      const ads = calEventsFor(k).filter((x) => x.ad);
       const total = mine.filter((t) => t.status !== "done").reduce((a, t) => a + t.plan.m, 0);
       const cap = (planSet.to - planSet.from) * 60;
       cells.push(h("div", { class: "ph" + (k === dayKey() ? " is-today" : "") },
         h("span", { class: "ph-wd" }, WD_SHORT[(d.getDay() + 6) % 7]),
         h("span", { class: "ph-d" }, `${d.getDate()}. ${d.getMonth() + 1}.`),
-        total ? h("span", { class: "ph-sum" + (total > cap * 0.8 ? " is-full" : ""), title: total > cap * 0.8 ? "Hodně na jeden den, něco můžeš přesunout." : "Naplánováno" }, fmtDur(total)) : null));
+        total ? h("span", { class: "ph-sum" + (total > cap * 0.8 ? " is-full" : ""), title: total > cap * 0.8 ? "Hodně na jeden den, něco můžeš přesunout." : "Naplánováno" }, fmtDur(total)) : null,
+        ads.length ? h("div", { class: "ph-ad" }, ...ads.slice(0, 3).map((a) => h("span", { class: "ph-ad-i", style: `--cc:${a.cal.color}`, title: `${a.cal.text}: ${a.t}` }, a.t)), ads.length > 3 ? h("span", { class: "ph-ad-more" }, `+${ads.length - 3}`) : null) : null));
     });
     const gutter = h("div", { class: "pgutter" }, Array.from({ length: (hi - lo) / 60 }, (_, i) => h("span", { class: "ptime" }, `${lo / 60 + i}:00`)));
     cells.push(gutter);
     days.forEach((d, i) => {
       const k = keys[i];
       const body = h("div", { class: "pday-body" + (k === dayKey() ? " is-today" : ""), "data-date": k, role: "group", "aria-label": `Plán na ${d.toLocaleDateString("cs-CZ", { weekday: "long", day: "numeric", month: "numeric" })}` });
+      calEventsFor(k).filter((x) => !x.ad).forEach((ev) => { const el = calEventEl(ev, lo, hi, hh); if (el) body.append(el); });
       blocks.filter((t) => t.plan.d === k).sort((a, b) => a.plan.s - b.plan.s).forEach((t) => body.append(blockEl(t, lo, hh)));
       if (k === dayKey()) {
         const n = nowMin();
@@ -1842,6 +1952,9 @@
       cells.push(body);
     });
     cal.replaceChildren(...cells);
+    $("plan-calshow").setAttribute("aria-pressed", String(calShown()));
+    $("plan-calshow-t").textContent = calShown() ? "Schovat kalendář" : "Zobrazit kalendář";
+    ensureCalendars();
     $("plan-scroll").scrollTop = planUi.shown ? sx : Math.max(0, ((Math.max(lo, Math.min(nowMin(), hi - 120)) - lo) / 60) * hh - 70);
     planUi.shown = true;
     renderPlanTray();
@@ -3452,6 +3565,45 @@
   }
   $("open-prefs").addEventListener("click", () => { closeSide(); $("prefs-dialog").showModal(); });
   $("open-print").addEventListener("click", () => { closeSide(); $("print-dialog").showModal(); });
+
+  /* ---------- Boční nabídka: sbalení do lišty s ikonami a rozbalení kategorií ---------- */
+  const sideUi = { min: store.get("stickies:sidemin", false) === true, cats: store.get("stickies:catsopen", true) !== false };
+  function applySide() {
+    document.body.classList.toggle("side-min", sideUi.min);
+    const b = $("side-collapse"), t = sideUi.min ? "Rozbalit boční nabídku" : "Sbalit boční nabídku";
+    b.setAttribute("aria-expanded", String(!sideUi.min)); b.setAttribute("aria-label", t); b.title = t;
+    $("side-cats-toggle").setAttribute("aria-expanded", String(sideUi.cats));
+    $("side-cats").hidden = !sideUi.cats;
+    for (const a of qa("#sidebar .nav-item")) { const l = a.querySelector("span:not(.dot):not(.nav-n)"); a.title = sideUi.min && l ? l.textContent : ""; }
+    for (const f of qa("#sidebar .foot-btn")) f.title = sideUi.min ? f.textContent.trim() : "";
+  }
+  $("side-collapse").addEventListener("click", () => { sideUi.min = !sideUi.min; store.set("stickies:sidemin", sideUi.min); applySide(); });
+  $("side-cats-toggle").addEventListener("click", () => { sideUi.cats = !sideUi.cats; store.set("stickies:catsopen", sideUi.cats); applySide(); });
+
+  $("plan-calshow").addEventListener("click", () => {
+    if (!calList().length) { openCalDialog(); return; }
+    setCalShown(!calShown());
+  });
+  $("plan-cals").addEventListener("click", openCalDialog);
+  $("cal-master").addEventListener("change", (e) => setCalShown(e.target.checked));
+  $("cal-refresh").addEventListener("click", () => { ensureCalendars(true); renderCalDialog(); });
+  $("cal-add").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const url = $("cal-url").value.trim();
+    const name = $("cal-name").value.trim() || "Kalendář";
+    if (!/^(https|webcals?):\/\/(calendar\.google\.com|[a-z0-9-]+\.icloud\.com|outlook\.(live|office365|office)\.com)\//i.test(url)) {
+      $("cal-err").textContent = "Podporuju odkazy z Google Kalendáře, iCloudu (Apple) a Outlooku. Zkopíruj adresu ve formátu iCal / webcal.";
+      return;
+    }
+    if (calList().some((c) => c.url === url)) { $("cal-err").textContent = "Tenhle kalendář už máš přidaný."; return; }
+    $("cal-err").textContent = "";
+    const color = CAL_COLORS[calList().length % CAL_COLORS.length];
+    commit((st) => { st.mind = st.mind || []; st.mind.push({ id: uuid(), kind: "calendar", text: name.slice(0, 200), url, color, pos: Date.now(), updated_at: nowIso() }); }, "Kalendář přidán.");
+    $("cal-url").value = ""; $("cal-name").value = "";
+    if (!calShown()) { planSet.cal = true; savePlanSet(); }
+    renderCalDialog();
+    if (ROUTE.name === "plan") renderPlan(); else ensureCalendars();
+  });
   $("print-go").addEventListener("click", () => { const d = $("print-done").checked, s = $("print-steps").checked; $("print-dialog").close(); printTasks(d, s); });
 
   /* =====================================================================
