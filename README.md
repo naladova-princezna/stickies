@@ -40,11 +40,11 @@ V SQL Editoru ve Supabase: `insert into public.allowed_emails (email) values ('j
 
 ## 4. Jak se s tím pracuje
 - **Dnes**: dnešní priority (nahoře karta **Teď**), hotovo dnes a **Stav dne**.
-- **Zásobník**: lístky jsou ve třech skupinách **Hoří deadline**, **Priorita** a **Počká**. Skupinu měníš výběrem přímo na lístku nebo v *Upravit úkol*. Nová skupina je vždy Počká. Uvnitř skupiny jsou nahoře lístky s nejbližším termínem, pak podle kategorie. Přepínač nahoře vrátí původní pohled po kategoriích. Je tu i **Vyber za mě** a v každé skupině nejvýš 8 lístků a tlačítko pro zbytek.
+- **Nástěnka** (úvodní stránka, styl Trello): pět sloupců **Dnes**, **Hoří deadline**, **Priorita**, **Počká** a **Hotovo**. Karta je úkol. Přetažením (myší, na dotyku po krátkém podržení, Esc tažení zruší) ji přesuneš do jiného sloupce nebo změníš pořadí. Přesun mění status a skupinu úkolu, pořadí ve sloupci je `pos`. Přesun do Hotovo úkol splní, přesun ven ho vrátí. Pod každým sloupcem je **Přidat kartu** (Enter přidá a nechá pole otevřené, Esc zavře). Tlačítko **⋯** na kartě nabídne přesun bez tažení, úpravu a smazání. Kategorie jsou štítky karet a filtr nahoře. Hotovo ukazuje poslední týden, starší jdou tlačítkem. Klávesa **N** otevře přidání karty do sloupce Počká. Tlačítko **Nevím, kde začít** je i tady. Odkaz `#/zasobnik` vede na nástěnku. Žádné termíny na kartách nejsou.
 - **Rutiny**: opakující se seznamy úkolů (viz níže).
 - **Vytisknout úkoly** (tlačítko ve spodu postranního panelu): vytiskne úkoly ze všech kategorií po kategoriích. Volitelně s kroky a s hotovými úkoly. V okně tisku jde zvolit uložení do PDF.
 - **Přehled**: historie energie a vytížení, statistiky a odhad (viz níže).
-- **Kategorie** v boční liště (na mobilu tlačítko *Kategorie*): vlastní stránka. Klávesa **N** otevře přidání úkolu.
+- **Kategorie** v boční liště (na mobilu tlačítko *Kategorie*): vlastní nástěnka se stejnými sloupci jen pro tuto kategorii.
 - **Lístky jsou barevné podle kategorie**, i ty hotové (tlumeněji, s barevným pruhem).
 - **Rozepsat / rozbalit**: každý úkol má tlačítko *Rozepsat*. Kroky se píšou rovnou na lístku (Enter = další krok), odškrtávají se a jdou sbalit. *Vložit šablonu kroků* dá čtyři startovní kroky. *Udělat z kroků samostatné úkoly* rozdělí úkol na nezávislé lehké úkoly (jde vrátit tlačítkem Zpět).
 
@@ -143,6 +143,7 @@ Co aplikace **neumí**: připomínky a upozornění, když máš zavřené okno.
 | Soubor | K čemu |
 |---|---|
 | `index.html`, `style.css`, `app.js` | Aplikace |
+| `board.css` | Vzhled nástěnky (sloupce, karty, tažení) |
 | `plan.js` | Výpočet doporučení na dnes |
 | `stats.js` | Statistiky a odhad energie |
 | `studium.html`, `studium.js`, `studium.css` | Stránka Studium (studia, předměty, deadliny, zápisy, závěrečná práce) |

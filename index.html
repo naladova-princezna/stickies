@@ -17,6 +17,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="board.css">
 </head>
 <body>
 
@@ -55,6 +56,8 @@
     <symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 13h18"/></symbol>
     <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/></symbol>
     <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="9" rx="2"/><path d="M7 14h10v7H7z"/></symbol>
+    <symbol id="i-board" viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="10" rx="1.5"/><rect x="17" y="4" width="4" height="13" rx="1.5"/></symbol>
+    <symbol id="i-dots" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.4"/></symbol>
     <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 21h20Z"/><path d="M12 10v5M12 18h.01"/></symbol>
   </svg>
 
@@ -87,7 +90,7 @@
     <!-- ========== BOČNÍ LIŠTA ========== -->
     <aside id="sidebar" class="sidebar" aria-label="Navigace">
       <div class="side-top">
-        <a class="brand" href="#/dnes" aria-label="Stickies – Dnes">
+        <a class="brand" href="#/nastenka" aria-label="Stickies – Nástěnka">
           <span class="logo"><svg class="i"><use href="#i-tick"/></svg></span>
           <span class="brand-name">Stickies</span>
         </a>
@@ -95,9 +98,9 @@
       </div>
 
       <nav class="side-nav" aria-label="Hlavní stránky">
+        <a class="nav-item" href="#/nastenka" data-route="nastenka"><svg class="i"><use href="#i-board"/></svg><span>Nástěnka</span></a>
         <a class="nav-item" href="#/dnes" data-route="dnes"><svg class="i"><use href="#i-today"/></svg><span>Dnes</span><b id="nav-today-n" class="nav-n" hidden></b></a>
         <a class="nav-item" href="#/hlava" data-route="hlava"><svg class="i"><use href="#i-cloud"/></svg><span>Hlava</span><b id="nav-mind-n" class="nav-n" hidden></b></a>
-        <a class="nav-item" href="#/zasobnik" data-route="zasobnik"><svg class="i"><use href="#i-list"/></svg><span>Zásobník</span><b id="nav-backlog-n" class="nav-n" hidden></b></a>
         <a class="nav-item" href="#/smer" data-route="smer"><svg class="i"><use href="#i-compass"/></svg><span>Směr</span></a>
         <a class="nav-item" href="#/rutiny" data-route="rutiny"><svg class="i"><use href="#i-repeat"/></svg><span>Rutiny</span><b id="nav-routines-n" class="nav-n" hidden></b></a>
         <a class="nav-item" href="#/prehled" data-route="prehled"><svg class="i"><use href="#i-chart"/></svg><span>Přehled</span></a>
@@ -241,21 +244,20 @@
           </details>
         </section>
 
-        <!-- ===== Zásobník ===== -->
-        <section id="view-backlog" class="view" aria-labelledby="h-backlog" hidden>
-          <div class="page-head">
-            <div>
-              <p class="eyebrow">Všechny kategorie</p>
-              <h1 id="h-backlog">Zásobník</h1>
+        <!-- ===== Nástěnka (a nástěnka jedné kategorie) ===== -->
+        <section id="view-board" class="view view-board" aria-labelledby="h-board">
+          <header class="board-bar">
+            <div class="board-title">
+              <span id="board-dot" class="dot dot-lg" hidden></span>
+              <h1 id="h-board">Nástěnka</h1>
             </div>
-            <div class="head-actions">
-              <div id="back-view" class="seg-switch" role="group" aria-label="Řazení zásobníku"></div>
-              <button id="pick-me" class="btn" type="button"><svg class="i"><use href="#i-sparkle"/></svg>Nevím, kde začít</button>
-              <span class="count count-lg" id="count-backlog">0</span>
+            <div id="board-filter" class="board-filter" role="group" aria-label="Zobrazit kategorii"></div>
+            <div class="board-actions">
+              <button id="pick-me" class="board-btn" type="button"><svg class="i"><use href="#i-sparkle"/></svg>Nevím, kde začít</button>
+              <button id="cat-edit" class="board-btn" type="button" hidden><svg class="i"><use href="#i-edit"/></svg>Upravit kategorii</button>
             </div>
-          </div>
-          <p class="muted hint">Klepnutím na lístek ho přesuneš do dnešních priorit. Do skupiny Hoří deadline, Priorita nebo Počká ho zařadíš výběrem přímo na lístku. Jak moc se to dnes vyplatí, ti poradí stránka Dnes.</p>
-          <div id="backlog-grid" class="cat-grid" data-zone="backlog"></div>
+          </header>
+          <div id="board" class="board" data-zone="board"></div>
         </section>
 
         <!-- ===== Rutiny ===== -->
@@ -360,44 +362,15 @@
             <div id="course-done-list" class="routine-grid course-grid"></div>
           </details>
         </section>
-
-        <!-- ===== Kategorie ===== -->
-        <section id="view-cat" class="view" aria-labelledby="h-cat" hidden>
-          <div class="page-head">
-            <div class="cat-title">
-              <span id="cat-dot" class="dot dot-lg"></span>
-              <div>
-                <p class="eyebrow">Kategorie</p>
-                <h1 id="h-cat"></h1>
-              </div>
-            </div>
-            <button id="cat-edit" class="btn" type="button"><svg class="i"><use href="#i-edit"/></svg>Upravit</button>
-          </div>
-
-          <section class="panel" aria-labelledby="h-cat-today">
-            <header class="panel-head"><h2 id="h-cat-today">Dnes</h2><span class="count" id="cat-today-n">0</span></header>
-            <div id="cat-today-list" class="notes" data-zone="cat-today"></div>
-          </section>
-
-          <section class="panel" aria-labelledby="h-cat-backlog">
-            <header class="panel-head"><h2 id="h-cat-backlog">Zásobník</h2><span class="count" id="cat-backlog-n">0</span></header>
-            <div id="cat-backlog-list" class="notes" data-zone="cat-backlog"></div>
-          </section>
-
-          <details id="cat-archive" class="panel archive">
-            <summary><span>Dříve splněno</span><span class="count" id="cat-archive-n">0</span><svg class="i chev"><use href="#i-chevron"/></svg></summary>
-            <div id="cat-archive-list" class="notes rows" data-zone="cat-archive"></div>
-          </details>
-        </section>
       </main>
     </div>
 
     <!-- ========== SPODNÍ NAVIGACE (mobil) ========== -->
     <nav class="tabbar" aria-label="Rychlá navigace">
+      <a class="tab" href="#/nastenka" data-route="nastenka"><svg class="i"><use href="#i-board"/></svg><span>Nástěnka</span></a>
       <a class="tab" href="#/dnes" data-route="dnes"><svg class="i"><use href="#i-today"/></svg><span>Dnes</span><b id="tab-today-n" class="tab-n" hidden></b></a>
-      <a class="tab" href="#/hlava" data-route="hlava"><svg class="i"><use href="#i-cloud"/></svg><span>Hlava</span><b id="tab-mind-n" class="tab-n" hidden></b></a>
-      <a class="tab" href="#/zasobnik" data-route="zasobnik"><svg class="i"><use href="#i-list"/></svg><span>Zásobník</span><b id="tab-backlog-n" class="tab-n" hidden></b></a>
       <button id="fab" class="fab" type="button" aria-label="Přidat úkol"><svg class="i"><use href="#i-plus"/></svg></button>
+      <a class="tab" href="#/hlava" data-route="hlava"><svg class="i"><use href="#i-cloud"/></svg><span>Hlava</span><b id="tab-mind-n" class="tab-n" hidden></b></a>
       <a class="tab" href="#/smer" data-route="smer"><svg class="i"><use href="#i-compass"/></svg><span>Směr</span></a>
     </nav>
   </div>
