@@ -16,8 +16,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=42">
-  <link rel="stylesheet" href="board.css?v=42">
+  <link rel="stylesheet" href="style.css?v=43">
+  <link rel="stylesheet" href="board.css?v=43">
 </head>
 <body>
 
@@ -424,6 +424,7 @@
         <h3>Přidat kalendář</h3>
         <div class="field"><label for="cal-name">Název</label><input id="cal-name" type="text" maxlength="60" autocomplete="off" placeholder="např. Škola"></div>
         <div class="field"><label for="cal-url">Odkaz na kalendář (iCal)</label><input id="cal-url" type="url" inputmode="url" autocomplete="off" placeholder="https://calendar.google.com/…/basic.ics  nebo  webcal://…"></div>
+        <div class="field"><label id="cal-color-l">Barva</label><div id="cal-colors" class="cal-colors" role="radiogroup" aria-labelledby="cal-color-l"></div></div>
         <p id="cal-err" class="cal-err" role="alert"></p>
         <details class="cal-help">
           <summary>Kde odkaz vzít</summary>
@@ -738,9 +739,9 @@
     <button id="toast-undo" type="button" hidden>Zpět</button>
   </div>
 
-  <script src="cloud.js?v=42"></script>
-  <script src="plan.js?v=42"></script>
-  <script src="stats.js?v=42"></script>
-  <script src="app.js?v=42"></script>
+  <script src="cloud.js?v=43"></script>
+  <script src="plan.js?v=43"></script>
+  <script src="stats.js?v=43"></script>
+  <script src="app.js?v=43"></script>
 </body>
 </html>

@@ -1863,11 +1863,18 @@
   }
 
   /* dialog Kalendáře */
+  const CAL_COLOR_NAMES = { "#4a7fb5": "Modrá", "#b5654a": "Cihlová", "#7a5aa8": "Fialová", "#3d8b6e": "Zelená", "#b08a2e": "Hořčicová", "#a8527a": "Růžová" };
+  const calUi = { pick: "", newColor: CAL_COLORS[0] };
+  const swatches = (cur, onPick) => CAL_COLORS.map((c) => h("button", {
+    type: "button", class: "cal-sw" + (c === cur ? " is-on" : ""), style: `--cc:${c}`, role: "radio", "aria-checked": String(c === cur),
+    "aria-label": CAL_COLOR_NAMES[c], title: CAL_COLOR_NAMES[c], on: { click: () => onPick(c) },
+  }));
   function renderCalDialog() {
     const dlg = $("cal-dialog");
     if (!dlg || !dlg.open) return;
     const signed = calSignedIn(), list = calList();
     $("cal-master").checked = calShown();
+    $("cal-colors").replaceChildren(...swatches(calUi.newColor, (c) => { calUi.newColor = c; renderCalDialog(); }));
     $("cal-note").hidden = signed;
     $("cal-add").querySelectorAll("input,button").forEach((el) => { el.disabled = !signed; });
     const box = $("cal-list");
@@ -1877,6 +1884,8 @@
       return h("li", { class: "cal-row", style: `--cc:${c.color}` },
         h("label", { class: "cal-vis", title: "Zobrazit v plánu" }, h("input", { type: "checkbox", ...(c.off ? {} : { checked: "" }), "aria-label": `Zobrazit kalendář ${c.text}`, on: { change: (e) => { editMind(c.id, (x) => { if (e.target.checked) delete x.off; else x.off = true; x.updated_at = nowIso(); }); if (e.target.checked) ensureCalendars(); } } }), h("span", { class: "cal-dot" })),
         h("div", { class: "cal-info" }, h("b", null, c.text), h("small", { class: hit && hit.err && !c.off ? "is-err" : "" }, st)),
+        h("button", { type: "button", class: "cal-colorbtn", "aria-label": `Změnit barvu kalendáře ${c.text}`, "aria-expanded": String(calUi.pick === c.id), title: "Změnit barvu", on: { click: () => { calUi.pick = calUi.pick === c.id ? "" : c.id; renderCalDialog(); } } }, h("span", { class: "cal-sw is-on", style: `--cc:${c.color}` })),
+        calUi.pick === c.id ? h("div", { class: "cal-pick", role: "radiogroup", "aria-label": "Barva kalendáře" }, ...swatches(c.color, (col) => { calUi.pick = ""; editMind(c.id, (x) => { x.color = col; x.updated_at = nowIso(); }); if (ROUTE.name === "plan") renderPlan(); renderCalDialog(); })) : null,
         h("button", { type: "button", class: "icon-btn", "aria-label": `Odebrat kalendář ${c.text}`, on: { click: () => { editMind(c.id, (x) => { x.deleted = true; x.updated_at = nowIso(); }, "Kalendář odebrán."); calCache.delete(c.id); renderCalDialog(); } } }, icon("trash")));
     }) : [h("li", { class: "cal-empty" }, "Zatím žádný kalendář. Vlož odkaz níže.")]));
   }
@@ -3597,7 +3606,8 @@
     }
     if (calList().some((c) => c.url === url)) { $("cal-err").textContent = "Tenhle kalendář už máš přidaný."; return; }
     $("cal-err").textContent = "";
-    const color = CAL_COLORS[calList().length % CAL_COLORS.length];
+    const color = calUi.newColor;
+    calUi.newColor = CAL_COLORS[(CAL_COLORS.indexOf(color) + 1) % CAL_COLORS.length];
     commit((st) => { st.mind = st.mind || []; st.mind.push({ id: uuid(), kind: "calendar", text: name.slice(0, 200), url, color, pos: Date.now(), updated_at: nowIso() }); }, "Kalendář přidán.");
     $("cal-url").value = ""; $("cal-name").value = "";
     if (!calShown()) { planSet.cal = true; savePlanSet(); }

@@ -450,3 +450,13 @@ body.side-min .side-collapse .i { transform: none; }
   body.side-min .side-foot .sync { justify-content: center; padding: 0; }
 }
 @media (max-width: 860px) { .side-collapse { display: none; } }
+
+.cal-colors, .cal-pick { display: flex; flex-wrap: wrap; gap: 8px; }
+.cal-sw { width: 26px; height: 26px; padding: 0; border-radius: 50%; border: 3px solid transparent; background: var(--cc); cursor: pointer; box-shadow: inset 0 0 0 2px #fffdf9; flex: none; }
+.cal-sw.is-on { border-color: var(--text); }
+.cal-sw:focus-visible { outline: 2px solid #1f4f3d; outline-offset: 2px; }
+.cal-colorbtn { display: inline-grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 10px; background: none; cursor: pointer; }
+.cal-colorbtn:hover { background: rgba(61,49,34,.08); }
+.cal-colorbtn .cal-sw { pointer-events: none; }
+.cal-row { flex-wrap: wrap; }
+.cal-pick { flex-basis: 100%; padding: 4px 4px 4px 44px; }
