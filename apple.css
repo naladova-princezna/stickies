@@ -145,3 +145,8 @@ html[data-still="1"] *, html[data-still="1"] *::before, html[data-still="1"] *::
 
 /* Ikony: aktivní záložka má plnou variantu (HIG: Tab bars, filled icons) */
 .tabbar .tab.is-on .i, .tabbar .tab[aria-current="page"] .i, .tabbar .tab.on .i { fill: currentColor; fill-opacity: .2; }
+
+/* Logo v postranním panelu a na přihlášení = ikona aplikace (stejný motiv, stejné zaoblení) */
+.logo { background: url("icons/favicon.svg?v=2") center / 100% 100% no-repeat; border-radius: 22.5%; box-shadow: 0 1px 2px rgba(0,0,0,.18); }
+.logo > .i { display: none; }
+.logo-lg { border-radius: 22.5%; }
