@@ -135,7 +135,7 @@
     editing = c || null; stopScan();
     $("sheetTitle").textContent = c ? "Upravit kartu" : "Nová karta";
     $("fName").value = c ? c.name : ""; $("fCode").value = c ? c.code : "";
-    $("fFormat").value = c ? c.format : "AUTO"; $("fNote").value = c && c.note ? c.note : "";
+    $("fFormat").value = c ? (c.format === "QR" || c.format === "NONE" ? c.format : "AUTO") : "AUTO"; $("fNote").value = c && c.note ? c.note : "";
     color = c ? c.color : COLORS[cards.length % COLORS.length]; swatches();
     $("formErr").textContent = ""; $("btnDel").hidden = !c;
     $("sheet").hidden = false; $("fName").focus();
@@ -176,7 +176,7 @@
           if (!r.length) return;
           $("fCode").value = r[0].rawValue;
           const m = { ean_13: "EAN13", ean_8: "EAN8", upc_a: "UPCA", code_128: "CODE128", code_39: "CODE39", itf: "ITF", qr_code: "QR" }[r[0].format];
-          if (m) $("fFormat").value = m;
+          if (m) $("fFormat").value = m === "QR" ? "QR" : "AUTO";
           stopScan();
         } catch { /* další pokus */ }
       }, 350);

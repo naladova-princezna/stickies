@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="karty.css?v=6">
+<link rel="stylesheet" href="karty.css?v=7">
 </head>
 <body>
 <header class="top">
@@ -60,19 +60,12 @@
       <button class="btn sec fit" type="button" id="btnScan">Skenovat</button>
     </div>
     <div id="scanBox" hidden><video id="vid" playsinline muted></video><button type="button" class="btn sec" id="scanStop">Zavřít kameru</button></div>
-    <label for="fFormat">Jak se má kód zobrazit</label>
+    <label for="fFormat">Jak se má zobrazit</label>
     <select id="fFormat">
-      <option value="AUTO">Automaticky (doporučeno)</option>
-      <option value="EAN13">Čárový kód, 13 číslic (nejčastější v obchodech)</option>
-      <option value="EAN8">Čárový kód, 8 číslic (krátký)</option>
-      <option value="UPCA">Čárový kód, 12 číslic</option>
-      <option value="CODE128">Čárový kód s písmeny a číslicemi</option>
-      <option value="CODE39">Starší čárový kód s písmeny</option>
-      <option value="ITF">Čárový kód jen z číslic (sklad, balíky)</option>
-      <option value="QR">QR kód (čtverec)</option>
-      <option value="NONE">Bez kódu, jen číslo</option>
+      <option value="AUTO">Čárový kód</option>
+      <option value="QR">QR kód</option>
+      <option value="NONE">Číslo</option>
     </select>
-    <p class="fine" style="margin:6px 2px 0;font-size:13px;color:var(--muted)">Nevíš? Nech Automaticky. Po naskenování karty se nastaví samo.</p>
     <label>Barva</label>
     <div class="sw" id="sw" role="group" aria-label="Barva karty"></div>
     <label for="fNote">Poznámka</label>
