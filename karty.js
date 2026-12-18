@@ -7,8 +7,9 @@
   const API = "/rest/v1/loyalty_cards";
   const COLORS = ["#2563eb", "#0e7490", "#dc2626", "#b45309", "#7e22ce", "#be185d", "#3d6b59", "#475569"];
   const CK = "stickies:karty";
-  let cards = [], editing = null, color = COLORS[0], wake = null, stream = null, scanTimer = null, lastFocus = null;
+  let logo = null, cards = [], editing = null, color = COLORS[0], wake = null, stream = null, scanTimer = null, lastFocus = null;
 
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const looksQr = (c) => /^https?:\/\//i.test(c) || c.length > 48 || /[^\x20-\x7e]/.test(c);
   const guessFormat = (c) => /^\d{13}$/.test(c) ? "EAN13" : /^\d{8}$/.test(c) ? "EAN8" : /^\d{12}$/.test(c) ? "UPCA" : "CODE128";
   const fmtCode = (c) => /^\d{9,}$/.test(c) ? c.replace(/(\d{4})(?=\d)/g, "$1 ") : c;
@@ -22,6 +23,58 @@
     for (const [k, v] of Object.entries(attrs || {})) { if (k === "class") e.className = v; else e.setAttribute(k, v); }
     for (const k of kids) e.append(k);
     return e;
+  }
+  function setLogo(node, c) {
+    node.replaceChildren();
+    if (c && c.logo) { const im = document.createElement("img"); im.src = c.logo; im.alt = ""; node.append(im); node.classList.add("has-img"); }
+    else { node.classList.remove("has-img"); node.textContent = ((c && c.name || "").trim()[0] || "?").toUpperCase(); }
+  }
+  /* logo: zmenšit, uložit jako PNG a z dominantní barvy odvodit barvu karty */
+  function readLogo(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file), img = new Image();
+      img.onload = () => {
+        try {
+          let out = "";
+          for (const max of [192, 128, 96]) {
+            const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+            const cv = document.createElement("canvas");
+            cv.width = Math.max(1, Math.round(img.naturalWidth * k)); cv.height = Math.max(1, Math.round(img.naturalHeight * k));
+            cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+            out = cv.toDataURL("image/png");
+            if (out.length <= 150000) break;
+          }
+          const col = dominant(img);
+          URL.revokeObjectURL(url); resolve({ data: out, color: col });
+        } catch (e) { URL.revokeObjectURL(url); reject(e); }
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("bad")); };
+      img.src = url;
+    });
+  }
+  function dominant(img) {
+    const s = 48, cv = document.createElement("canvas"); cv.width = cv.height = s;
+    const g = cv.getContext("2d", { willReadFrequently: true }); g.drawImage(img, 0, 0, s, s);
+    const d = g.getImageData(0, 0, s, s).data, bins = new Map();
+    let n = 0, mr = 0, mg = 0, mb = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i + 3] < 128) continue;
+      const r = d[i], gg = d[i + 1], b = d[i + 2], mx = Math.max(r, gg, b), mn = Math.min(r, gg, b);
+      if (mn > 228) continue;                                  // skoro bílá = pozadí loga
+      n++; mr += r; mg += gg; mb += b;
+      const sat = mx ? (mx - mn) / mx : 0;
+      if (sat < 0.28 || mx < 40) continue;                     // šedé a černé nezajímá
+      const key = (r >> 5) << 6 | (gg >> 5) << 3 | (b >> 5), w = 1 + sat * 3;
+      const e = bins.get(key) || { w: 0, r: 0, g: 0, b: 0 };
+      e.w += w; e.r += r * w; e.g += gg * w; e.b += b * w; bins.set(key, e);
+    }
+    let r, g2, b2;
+    if (bins.size) { const e = [...bins.values()].sort((a, c) => c.w - a.w)[0]; r = e.r / e.w; g2 = e.g / e.w; b2 = e.b / e.w; }
+    else if (n) { r = mr / n; g2 = mg / n; b2 = mb / n; }
+    else return null;
+    for (let k = 0; k < 8 && (0.2126 * r + 0.7152 * g2 + 0.0722 * b2) / 255 > 0.5; k++) { r *= 0.88; g2 *= 0.88; b2 *= 0.88; }   // bílý text musí být čitelný
+    const hx = (v) => Math.round(v).toString(16).padStart(2, "0");
+    return "#" + hx(r) + hx(g2) + hx(b2);
   }
   const uid = () => { const s = StickiesCloud.session(); return s && s.user && s.user.id; };
   function cacheSave() { try { localStorage.setItem(CK, JSON.stringify({ u: uid(), cards })); } catch { /* plné úložiště */ } }
@@ -37,8 +90,8 @@
   function render() {
     const grid = $("grid"); grid.replaceChildren();
     for (const c of sorted()) {
-      const logo = el("span", { class: "logo", "aria-hidden": "true" }, (c.name.trim()[0] || "?").toUpperCase());
-      const strip = el("span", { class: "strip" }, logo, el("b", {}, c.name), el("em", {}, (c.favorite ? "★ " : "") + (/^\d{5,}$/.test(c.code) ? "•••• " + c.code.slice(-4) : "")));
+      const logo = el("span", { class: "logo", "aria-hidden": "true" }); setLogo(logo, c);
+      const strip = el("span", { class: "strip" }, logo, el("b", {}, c.name), el("em", {}, c.favorite ? "★" : ""));
       const b = el("button", { class: "card", type: "button", "data-id": c.id, style: "--c:" + c.color, "aria-label": c.name },
         strip, el("small", {}, fmtCode(c.code)));
       grid.append(b);
@@ -74,7 +127,7 @@
         const qr = qrcode(0, "M"); qr.addData(c.code); qr.make();
         bc.innerHTML = qr.createSvgTag({ scalable: true, margin: 2 });
         const s = bc.querySelector("svg"); s.setAttribute("role", "img"); s.setAttribute("aria-label", "QR kód karty " + c.name);
-        s.style.width = "min(80vw, 50dvh)";
+        s.style.width = "100%"; s.style.height = "100%";
       } else if (fmt !== "NONE") {
         const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
         svg.setAttribute("role", "img"); svg.setAttribute("aria-label", "Čárový kód karty " + c.name);
@@ -103,11 +156,13 @@
     const c = cards.find((x) => x.id === id); if (!c) return;
     editing = c; lastFocus = from || null;
     $("passCard").style.setProperty("--c", c.color);
-    $("showName").textContent = c.name; $("showLogo").textContent = (c.name.trim()[0] || "?").toUpperCase();
-    $("showNum").textContent = fmtCode(c.code);
+    $("showName").textContent = c.name; setLogo($("showLogo"), c);
+    $("showNum").textContent = fmtCode(c.code); $("showNumF").textContent = fmtCode(c.code);
+    $("showPlate").hidden = !c.logo; if (c.logo) $("showBig").src = c.logo;
+    $("passCard").classList.remove("is-back");
     $("showNote").textContent = c.note || "";
     paintCode(c);
-    const reveal = () => { if (from) from.style.viewTransitionName = ""; $("passCard").style.viewTransitionName = "pass"; $("show").hidden = false; $("show").scrollTop = 0; };
+    const reveal = () => { if (from) from.style.viewTransitionName = ""; $("passCard").style.viewTransitionName = "pass"; $("show").hidden = false; $("show").scrollTop = 0; setTimeout(() => $("passCard").classList.add("is-back"), reduceMotion ? 0 : 380); };
     if (from && document.startViewTransition) { from.style.viewTransitionName = "pass"; document.startViewTransition(reveal); } else reveal();
     $("showClose").focus();
     try { wake = await navigator.wakeLock?.request("screen"); } catch { /* bez zámku displeje */ }
@@ -129,6 +184,8 @@
     sh.addEventListener("touchstart", (e) => { y0 = sh.scrollTop === 0 ? e.touches[0].clientY : null; }, { passive: true });
     sh.addEventListener("touchend", (e) => { if (y0 !== null && e.changedTouches[0].clientY - y0 > 110) closeShow(); y0 = null; }, { passive: true });
   })();
+  $("passCard").addEventListener("click", () => $("passCard").classList.toggle("is-back"));
+  $("passCard").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("passCard").classList.toggle("is-back"); } });
   $("showClose").addEventListener("click", closeShow);
   $("showEdit").addEventListener("click", () => { const c = editing; closeShow(); openForm(c); });
   document.addEventListener("visibilitychange", async () => {
@@ -149,18 +206,30 @@
     editing = c || null; stopScan();
     $("sheetTitle").textContent = c ? "Upravit kartu" : "Nová karta";
     $("fName").value = c ? c.name : ""; $("fCode").value = c ? c.code : "";
-    $("fFormat").value = c ? c.format : "AUTO"; $("fNote").value = c && c.note ? c.note : "";
+    logo = c && c.logo ? c.logo : null; paintLogoPrev(); $("fFormat").value = c ? c.format : "AUTO"; $("fNote").value = c && c.note ? c.note : "";
     color = c ? c.color : COLORS[cards.length % COLORS.length]; swatches();
     $("formErr").textContent = ""; $("btnDel").hidden = !c;
     $("sheet").hidden = false; $("fName").focus();
   }
+  function paintLogoPrev() {
+    const p = $("logoPrev"); p.replaceChildren();
+    if (logo) { const im = document.createElement("img"); im.src = logo; im.alt = ""; p.append(im); p.classList.add("has-img"); } else p.classList.remove("has-img");
+    $("btnLogoX").hidden = !logo; $("btnLogo").textContent = logo ? "Změnit logo" : "Nahrát logo";
+  }
+  $("btnLogo").addEventListener("click", () => $("fLogo").click());
+  $("btnLogoX").addEventListener("click", () => { logo = null; paintLogoPrev(); });
+  $("fLogo").addEventListener("change", async () => {
+    const f = $("fLogo").files[0]; $("fLogo").value = ""; if (!f) return;
+    try { const r = await readLogo(f); logo = r.data; if (r.color) { color = r.color; swatches(); } paintLogoPrev(); $("formErr").textContent = ""; }
+    catch { $("formErr").textContent = "Obrázek se nepodařilo načíst."; }
+  });
   function closeForm() { stopScan(); $("sheet").hidden = true; editing = null; $("fab").focus(); }
   $("fab").addEventListener("click", () => openForm());
   $("btnCancel").addEventListener("click", closeForm);
   $("sheet").addEventListener("click", (e) => { if (e.target === $("sheet")) closeForm(); });
   $("form").addEventListener("submit", async (e) => {
     e.preventDefault(); $("formErr").textContent = "";
-    const row = { name: $("fName").value.trim(), code: $("fCode").value.trim(), format: $("fFormat").value, color, note: $("fNote").value.trim() || null };
+    const row = { name: $("fName").value.trim(), code: $("fCode").value.trim(), format: $("fFormat").value, logo, color, note: $("fNote").value.trim() || null };
     if (!row.name || !row.code) { $("formErr").textContent = "Vyplň název i číslo karty."; return; }
     if (row.format === "AUTO") row.format = looksQr(row.code) ? "QR" : guessFormat(row.code);
     $("btnSave").disabled = true;

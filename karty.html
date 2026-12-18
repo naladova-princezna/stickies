@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="karty.css?v=8">
+<link rel="stylesheet" href="karty.css?v=10">
 </head>
 <body>
 <header class="top">
@@ -41,17 +41,29 @@
 <div id="show" hidden>
   <div class="bar"><button id="showEdit" type="button">Upravit</button><button id="showClose" type="button" aria-label="Zavřít">✕</button></div>
   <div class="wrap">
-    <div class="pass" id="passCard">
-      <span class="strip"><span class="logo" id="showLogo" aria-hidden="true"></span><b id="showName"></b></span>
-      <span class="grab" aria-hidden="true"></span>
+    <div class="flip" id="passCard" role="button" tabindex="0" aria-label="Otočit kartu">
+      <div class="flip-in">
+        <div class="face front">
+          <span class="strip"><span class="logo" id="showLogo" aria-hidden="true"></span><b id="showName"></b></span>
+          <span class="plate" id="showPlate" hidden><img id="showBig" alt=""></span>
+          <small class="fnum" id="showNumF"></small>
+        </div>
+        <div class="face back">
+          <div id="bc"></div>
+          <div class="num" id="showNum"></div>
+        </div>
+      </div>
     </div>
-    <div class="panel"><div id="bc"></div><div id="fmtSeg" class="fmtseg" role="group" aria-label="Zobrazení karty"><button type="button" data-k="BAR">Čárový kód</button><button type="button" data-k="QR">QR kód</button><button type="button" data-k="NONE">Číslo</button></div><div class="num" id="showNum"></div><div class="note" id="showNote"></div></div>
+    <div class="note" id="showNote"></div>
+    <div id="fmtSeg" class="fmtseg" role="group" aria-label="Zobrazení karty"><button type="button" data-k="BAR">Čárový kód</button><button type="button" data-k="QR">QR kód</button><button type="button" data-k="NONE">Číslo</button></div>
   </div>
 </div>
 
 <div id="sheet" class="sheet" hidden>
   <form id="form" novalidate>
     <h2 id="sheetTitle">Nová karta</h2>
+    <label>Logo</label>
+    <div class="logorow"><span class="logo-prev" id="logoPrev" aria-hidden="true"></span><button type="button" class="btn sec fit" id="btnLogo">Nahrát logo</button><button type="button" class="btn sec fit" id="btnLogoX" hidden>Odebrat</button><input type="file" id="fLogo" accept="image/*" hidden></div>
     <label for="fName">Obchod / název</label>
     <input id="fName" maxlength="80" placeholder="např. Albert, dm, Tesco" autocomplete="off">
     <label for="fCode">Číslo karty</label>
