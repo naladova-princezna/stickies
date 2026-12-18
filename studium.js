@@ -833,7 +833,7 @@ function planCard(p){
 function chapterRow(c){
   var pct=Diplomka.chapterPct(c),ns=c.sections.length,nd=c.sections.filter(function(x){return x.done;}).length,open=!!ui.fold['ch:'+c.id];
   var h='<div class="chx"><div class="chrow"><div class="t">'+esc(c.title)+'</div>'+
-   '<button type="button" class="chip st-'+c.status+'" data-act="cyc-ch" data-id="'+c.id+'" aria-label="Stav kapitoly '+esc(c.title)+': '+CH_ST[c.status]+'. Klikni pro změnu.">'+CH_ST[c.status]+'</button>'+
+   '<button type="button" class="chip st-'+c.status+'" data-act="cyc-ch" data-id="'+c.id+'" aria-label="Stav kapitoly '+esc(c.title)+': '+CH_ST[c.status]+'. Klepni pro změnu.">'+CH_ST[c.status]+'</button>'+
    '<label class="muted" for="pg-'+c.id+'" style="font-size:13px">stran</label><input class="pg" type="number" min="0" step="0.5" id="pg-'+c.id+'" data-change="chpages" data-id="'+c.id+'" value="'+(Number(c.pages)||0)+'">'+
    '<span class="muted" style="font-size:13px">'+(c.target?'z '+pg(c.target):'bez cíle')+'</span>'+
    '<div class="tools"><button class="link" data-act="log" data-id="'+c.id+'" type="button">Zapsat</button><button class="link" data-act="tfold" data-id="ch:'+c.id+'" type="button" aria-expanded="'+open+'">'+(open?'Skrýt':'Detail')+'</button></div></div>'+
