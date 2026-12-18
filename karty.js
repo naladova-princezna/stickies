@@ -25,9 +25,10 @@
     return e;
   }
   function setLogo(node, c) {
-    node.replaceChildren();
+    node.replaceChildren(); node.hidden = false;
     if (c && c.logo) { const im = document.createElement("img"); im.src = c.logo; im.alt = ""; node.append(im); node.classList.add("has-img"); }
-    else { node.classList.remove("has-img"); node.textContent = ((c && c.name || "").trim()[0] || "?").toUpperCase(); }
+    else { node.classList.remove("has-img"); node.hidden = true; return; }
+    node.hidden = false;
   }
   /* logo: zmenšit, uložit jako PNG a z dominantní barvy odvodit barvu karty */
   function readLogo(file) {
