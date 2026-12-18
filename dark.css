@@ -6,7 +6,7 @@ html[data-theme="dark"] {
   --line: rgba(84,84,88,.55); --line-2: rgba(84,84,88,.75);
   --text: #ffffff; --muted: #a1a1a6; --faint: #a1a1a6;
   --danger: #ff453a; --success: #30d158; --warning: #ff9f0a;
-  --ov: 255,255,255; --sf: 28,28,30; --sb: 28,28,30; --bgrgb: 0,0,0;
+  --ov: 255,255,255; --sf: 28,28,30; --sb: 28,28,30; --bgrgb: 0,0,0; --accent-text: #54dfcb;
   --accent-soft: rgba(0,133,117,.28); --fill: rgba(120,120,128,.24); --fill-2: rgba(120,120,128,.36);
   /* studium */
   --ink: #ffffff; --panel: #1c1c1e; --field: #2c2c2e;
@@ -55,3 +55,4 @@ html[data-theme="dark"] body { background: transparent; }
 html[data-theme="dark"] html, html[data-theme="dark"] { background-color: #000; }
 html[data-theme="dark"] .scrim { background: rgba(0,0,0,.6); }
 html[data-theme="dark"] .toast { border-color: rgba(0,133,117,.6); }
+html[data-theme="dark"] .col-add, html[data-theme="dark"] .col-more, html[data-theme="dark"] .eyebrow { color: var(--accent-text); }

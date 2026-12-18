@@ -3552,7 +3552,7 @@
   /* =====================================================================
      Pohodlí a vzhled (nastavení tohoto zařízení)
      ===================================================================== */
-  const FS_OPTIONS = [[1, "Normální"], [1.15, "Větší"], [1.3, "Největší"]];
+  const FS_OPTIONS = [[1, "Normální"], [1.15, "Větší"], [1.3, "Velký"], [1.6, "Největší"], [2, "200 %"]];
   const prefs = Object.assign({ fs: 1, calm: false, still: false, sound: true, theme: "system" }, store.get(K.pref, {}));
   const reduceMotion = () => prefs.still || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
