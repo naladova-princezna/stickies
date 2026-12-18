@@ -3,7 +3,7 @@
    Písma: z cache, na pozadí se obnovují.
    Požadavky na Supabase (jiný původ) se nezasahují. */
 
-const VERSION = "stickies-v44";
+const VERSION = "stickies-v45";
 const SHELL = [
   "./", "index.html", "style.css", "board.css", "plan.js", "stats.js", "cloud.js", "app.js", "studium.html", "studium.css", "studium.js", "diplomka.js", "karty.html", "karty.css", "karty.js", "vendor/jsbarcode.min.js", "vendor/qrcode.js", "manifest.webmanifest",
   "icons/favicon.svg", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png",
@@ -28,7 +28,7 @@ function networkFirst(req) {
     const timer = setTimeout(() => {
       fromCache().then((hit) => { if (hit && !settled) { settled = true; resolve(hit); } });
     }, 3500);
-    fetch(req).then((res) => {
+    fetch(req, { cache: "no-cache" }).then((res) => { // vždy ověřit na serveru, ať se nemíchá nové HTML se starým skriptem z mezipaměti prohlížeče
       clearTimeout(timer);
       if (res && res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); }
       if (!settled) { settled = true; resolve(res); }
