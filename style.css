@@ -68,7 +68,7 @@ code { background: var(--surface-2); padding: 1px 6px; border-radius: 6px; font-
 
 .i {
   width: 20px; height: 20px; flex: none;
-  fill: none; stroke: currentColor; stroke-width: 2;
+  fill: none; stroke: currentColor; stroke-width: 1.75;
   stroke-linecap: round; stroke-linejoin: round;
 }
 

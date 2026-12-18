@@ -142,3 +142,6 @@ html[data-still="1"] *, html[data-still="1"] *::before, html[data-still="1"] *::
 }
 .tabbar .is-on, .tabbar [aria-current="page"], .tabbar .on { color: var(--accent-text); }
 .tabbar .is-on span, .tabbar [aria-current="page"] span, .tabbar .on span { color: var(--accent-text); }
+
+/* Ikony: aktivní záložka má plnou variantu (HIG: Tab bars, filled icons) */
+.tabbar .tab.is-on .i, .tabbar .tab[aria-current="page"] .i, .tabbar .tab.on .i { fill: currentColor; fill-opacity: .2; }
