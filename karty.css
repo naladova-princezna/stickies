@@ -84,3 +84,9 @@ video{width:100%;max-height:45dvh;background:#000;border-radius:12px;margin-top:
 #show .num{font:600 24px ui-monospace,Menlo,monospace;letter-spacing:.07em;word-break:break-all;margin-top:12px}
 #show .note{color:#555;font-size:15px;margin-top:6px}
 #show .note:empty{display:none}
+
+/* přepínač zobrazení na kartě u pokladny */
+.fmtseg{display:flex;gap:2px;padding:3px;margin:14px auto 4px;max-width:340px;border-radius:99px;background:rgba(var(--ov),.08)}
+.fmtseg button{flex:1;min-height:40px;border:0;border-radius:99px;background:none;color:var(--text);font-size:15px}
+.fmtseg button[aria-pressed="true"]{background:var(--surface);box-shadow:0 1px 3px #0003;font-weight:600}
+html[data-theme="dark"] .fmtseg button[aria-pressed="true"]{background:#3a3a3c}

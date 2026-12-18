@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="karty.css?v=7">
+<link rel="stylesheet" href="karty.css?v=8">
 </head>
 <body>
 <header class="top">
@@ -45,7 +45,7 @@
       <span class="strip"><span class="logo" id="showLogo" aria-hidden="true"></span><b id="showName"></b></span>
       <span class="grab" aria-hidden="true"></span>
     </div>
-    <div class="panel"><div id="bc"></div><div class="num" id="showNum"></div><div class="note" id="showNote"></div></div>
+    <div class="panel"><div id="bc"></div><div id="fmtSeg" class="fmtseg" role="group" aria-label="Zobrazení karty"><button type="button" data-k="BAR">Čárový kód</button><button type="button" data-k="QR">QR kód</button><button type="button" data-k="NONE">Číslo</button></div><div class="num" id="showNum"></div><div class="note" id="showNote"></div></div>
   </div>
 </div>
 
@@ -60,12 +60,7 @@
       <button class="btn sec fit" type="button" id="btnScan">Skenovat</button>
     </div>
     <div id="scanBox" hidden><video id="vid" playsinline muted></video><button type="button" class="btn sec" id="scanStop">Zavřít kameru</button></div>
-    <label for="fFormat">Jak se má zobrazit</label>
-    <select id="fFormat">
-      <option value="AUTO">Čárový kód</option>
-      <option value="QR">QR kód</option>
-      <option value="NONE">Číslo</option>
-    </select>
+    <input id="fFormat" type="hidden" value="AUTO">
     <label>Barva</label>
     <div class="sw" id="sw" role="group" aria-label="Barva karty"></div>
     <label for="fNote">Poznámka</label>
