@@ -9,6 +9,7 @@
   const CK = "stickies:karty";
   let cards = [], editing = null, color = COLORS[0], wake = null, stream = null, scanTimer = null, lastFocus = null;
 
+  const looksQr = (c) => /^https?:\/\//i.test(c) || c.length > 48 || /[^\x20-\x7e]/.test(c);
   const guessFormat = (c) => /^\d{13}$/.test(c) ? "EAN13" : /^\d{8}$/.test(c) ? "EAN8" : /^\d{12}$/.test(c) ? "UPCA" : "CODE128";
   const fmtCode = (c) => /^\d{9,}$/.test(c) ? c.replace(/(\d{4})(?=\d)/g, "$1 ") : c;
   function eanOk(code) {
@@ -62,14 +63,10 @@
   });
   $("grid").addEventListener("click", (e) => { const b = e.target.closest(".card"); if (b) openShow(b.dataset.id, b); });
 
-  /* ---------- karta u pokladny ---------- */
-  async function openShow(id, from) {
-    const c = cards.find((x) => x.id === id); if (!c) return;
-    editing = c; lastFocus = from || null;
-    $("passCard").style.setProperty("--c", c.color);
-    $("showName").textContent = c.name; $("showLogo").textContent = (c.name.trim()[0] || "?").toUpperCase();
-    $("showNum").textContent = fmtCode(c.code);
-    $("showNote").textContent = c.note || "";
+  /* typ zobrazení: AUTO = čárový kód (počet číslic se pozná sám), QR, NONE = jen číslo */
+  const kind = (c) => c.format === "QR" ? "QR" : c.format === "NONE" ? "NONE" : "BAR";
+  function paintCode(c) {
+    for (const b of document.querySelectorAll("#fmtSeg button")) b.setAttribute("aria-pressed", String(b.dataset.k === kind(c)));
     const bc = $("bc"); bc.replaceChildren();
     const fmt = c.format === "AUTO" ? guessFormat(c.code) : c.format;
     try {
@@ -93,6 +90,23 @@
         svg.style.width = "100%";
       }
     } catch { bc.textContent = ""; }
+  }
+  $("fmtSeg").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b || !editing) return;
+    const c = editing; c.format = b.dataset.k === "QR" ? "QR" : b.dataset.k === "NONE" ? "NONE" : guessFormat(c.code);
+    paintCode(c); cacheSave(); render();
+    StickiesCloud.rest(API + "?id=eq." + encodeURIComponent(c.id), { method: "PATCH", body: { format: c.format } }).catch(() => {});
+  });
+
+  /* ---------- karta u pokladny ---------- */
+  async function openShow(id, from) {
+    const c = cards.find((x) => x.id === id); if (!c) return;
+    editing = c; lastFocus = from || null;
+    $("passCard").style.setProperty("--c", c.color);
+    $("showName").textContent = c.name; $("showLogo").textContent = (c.name.trim()[0] || "?").toUpperCase();
+    $("showNum").textContent = fmtCode(c.code);
+    $("showNote").textContent = c.note || "";
+    paintCode(c);
     const reveal = () => { if (from) from.style.viewTransitionName = ""; $("passCard").style.viewTransitionName = "pass"; $("show").hidden = false; $("show").scrollTop = 0; };
     if (from && document.startViewTransition) { from.style.viewTransitionName = "pass"; document.startViewTransition(reveal); } else reveal();
     $("showClose").focus();
@@ -135,7 +149,7 @@
     editing = c || null; stopScan();
     $("sheetTitle").textContent = c ? "Upravit kartu" : "Nová karta";
     $("fName").value = c ? c.name : ""; $("fCode").value = c ? c.code : "";
-    $("fFormat").value = c ? (c.format === "QR" || c.format === "NONE" ? c.format : "AUTO") : "AUTO"; $("fNote").value = c && c.note ? c.note : "";
+    $("fFormat").value = c ? c.format : "AUTO"; $("fNote").value = c && c.note ? c.note : "";
     color = c ? c.color : COLORS[cards.length % COLORS.length]; swatches();
     $("formErr").textContent = ""; $("btnDel").hidden = !c;
     $("sheet").hidden = false; $("fName").focus();
@@ -148,7 +162,7 @@
     e.preventDefault(); $("formErr").textContent = "";
     const row = { name: $("fName").value.trim(), code: $("fCode").value.trim(), format: $("fFormat").value, color, note: $("fNote").value.trim() || null };
     if (!row.name || !row.code) { $("formErr").textContent = "Vyplň název i číslo karty."; return; }
-    if (row.format === "AUTO") row.format = guessFormat(row.code);
+    if (row.format === "AUTO") row.format = looksQr(row.code) ? "QR" : guessFormat(row.code);
     $("btnSave").disabled = true;
     try {
       if (editing) await StickiesCloud.rest(API + "?id=eq." + encodeURIComponent(editing.id), { method: "PATCH", body: row });
