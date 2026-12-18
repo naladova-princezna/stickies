@@ -37,9 +37,9 @@
     const grid = $("grid"); grid.replaceChildren();
     for (const c of sorted()) {
       const chip = el("span", { class: "chip", "aria-hidden": "true" }, el("i"), el("i"));
-      const b = el("button", { class: "card", type: "button", "data-id": c.id, style: "--c:" + c.color },
-        chip, el("span", {}, el("b", {}, c.name), el("br"), el("small", {}, fmtCode(c.code))));
-      if (c.favorite) b.append(el("span", { class: "star", "aria-label": "Oblíbená" }, "★"));
+      const name = el("b", {}, c.favorite ? "★ " + c.name : c.name);
+      const b = el("button", { class: "card", type: "button", "data-id": c.id, style: "--c:" + c.color, "aria-label": c.name },
+        el("span", { class: "top2" }, name, chip), el("small", {}, fmtCode(c.code)));
       grid.append(b);
     }
     $("empty").hidden = cards.length > 0;
@@ -90,16 +90,28 @@
         svg.style.width = "100%";
       }
     } catch { bc.textContent = ""; }
-    $("show").hidden = false; $("showClose").focus();
+    const reveal = () => { if (from) from.style.viewTransitionName = ""; $("passCard").style.viewTransitionName = "pass"; $("show").hidden = false; $("show").scrollTop = 0; };
+    if (from && document.startViewTransition) { from.style.viewTransitionName = "pass"; document.startViewTransition(reveal); } else reveal();
+    $("showClose").focus();
     try { wake = await navigator.wakeLock?.request("screen"); } catch { /* bez zámku displeje */ }
     const now = new Date().toISOString(); c.last_used_at = now; cacheSave(); render();
     StickiesCloud.rest(API + "?id=eq." + encodeURIComponent(id), { method: "PATCH", body: { last_used_at: now } }).catch(() => {});
   }
   function closeShow() {
-    $("show").hidden = true;
+    const b = lastFocus && document.querySelector(`[data-id="${lastFocus.dataset.id}"]`);
     try { wake && wake.release(); } catch { /* nic */ } wake = null;
-    const b = lastFocus && document.querySelector(`[data-id="${lastFocus.dataset.id}"]`); if (b) b.focus();
+    const hide = () => { $("passCard").style.viewTransitionName = ""; $("show").hidden = true; if (b) b.style.viewTransitionName = "pass"; };
+    if (b && document.startViewTransition) {
+      document.startViewTransition(hide).finished.finally(() => { b.style.viewTransitionName = ""; b.focus(); });
+    } else { hide(); if (b) { b.style.viewTransitionName = ""; b.focus(); } }
   }
+  /* tažení dolů zavře kartu, jako ve Walletu */
+  (function () {
+    let y0 = null;
+    const sh = $("show");
+    sh.addEventListener("touchstart", (e) => { y0 = sh.scrollTop === 0 ? e.touches[0].clientY : null; }, { passive: true });
+    sh.addEventListener("touchend", (e) => { if (y0 !== null && e.changedTouches[0].clientY - y0 > 110) closeShow(); y0 = null; }, { passive: true });
+  })();
   $("showClose").addEventListener("click", closeShow);
   $("showEdit").addEventListener("click", () => { const c = editing; closeShow(); openForm(c); });
   document.addEventListener("visibilitychange", async () => {

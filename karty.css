@@ -25,21 +25,23 @@ main{max-width:760px;margin:0 auto;padding:12px 20px}
 .search{width:100%;min-height:48px;border-radius:16px;border:1px solid var(--line);background:var(--glass);padding:0 16px;margin-bottom:18px}
 .search::placeholder{color:var(--muted)}
 
-/* karty jako platební karty */
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
-.card{--c:#2563eb;position:relative;display:flex;flex-direction:column;justify-content:space-between;text-align:left;border:0;cursor:pointer;color:#fff;
-  aspect-ratio:1.7;padding:16px 18px;border-radius:22px;overflow:hidden;
-  background:linear-gradient(135deg,color-mix(in srgb,var(--c),#fff 16%) 0,var(--c) 45%,color-mix(in srgb,var(--c),#000 55%) 100%);
-  box-shadow:0 14px 30px #0009,inset 0 1px 0 #ffffff40;transition:transform .15s ease}
-.card::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,#ffffff1c 50%,transparent 60%);pointer-events:none}
-.card:active{transform:scale(.98)}
-@media(hover:hover){.card:hover{transform:translateY(-3px) rotate(-.4deg)}}
-.chip{display:inline-flex;height:26px}
+/* balíček karet jako ve Walletu: karty se překrývají, vidět je jen horní proužek */
+.grid{display:flex;flex-direction:column;max-width:440px;margin:0 auto;padding:4px 0 24px}
+.card,.pass{--c:#2563eb;background:linear-gradient(135deg,color-mix(in srgb,var(--c),#fff 16%) 0,var(--c) 45%,color-mix(in srgb,var(--c),#000 55%) 100%);color:#fff}
+.card{position:relative;display:flex;flex-direction:column;justify-content:space-between;text-align:left;border:0;cursor:pointer;width:100%;
+  aspect-ratio:1.586;padding:16px 18px;border-radius:22px;overflow:hidden;flex:0 0 auto;
+  box-shadow:0 -8px 20px #0009,inset 0 1px 0 #ffffff48;transition:transform .2s ease}
+.card+.card{margin-top:calc(-63.05% + 68px)}
+.card::after,.pass::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,#ffffff1c 50%,transparent 60%);pointer-events:none}
+.card:active{transform:scale(.985)}
+@media(hover:hover){.card:hover{transform:translateY(-6px)}}
+.top2{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.chip{display:inline-flex;height:26px;flex:0 0 auto}
 .chip i{width:26px;height:26px;border-radius:50%;background:#ffffffb0;display:block}
 .chip i+i{margin-left:-10px;background:#ffffff70}
-.card b{font-size:19px;font-weight:600;word-break:break-word;text-shadow:0 1px 3px #0006}
-.card small{font-size:13px;opacity:.92;font-variant-numeric:tabular-nums;letter-spacing:.04em}
-.card .star{position:absolute;top:14px;right:18px;font-size:18px;z-index:1}
+.card b,.pass b{font-size:19px;font-weight:600;word-break:break-word;text-shadow:0 1px 3px #0006}
+.card small{font-size:14px;opacity:.92;font-variant-numeric:tabular-nums;letter-spacing:.05em}
+.card .star{margin-right:6px}
 .empty{text-align:center;color:var(--muted);padding:56px 16px}
 .empty .btn{margin-top:16px}
 
@@ -69,15 +71,20 @@ select option{background:#12141d}
 video{width:100%;max-height:45dvh;background:#000;border-radius:14px;margin-top:8px}
 #scanStop{width:100%;margin-top:6px}
 
-/* zobrazení u pokladny: bílý panel pro čtečku na tmavém pozadí */
-#show{position:fixed;inset:0;z-index:30;color:var(--text);display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom);
-  background:radial-gradient(700px 400px at 50% -5%,color-mix(in srgb,var(--c,#2563eb),#000 35%),transparent 70%),var(--bg)}
-#show .bar{padding:calc(14px + env(safe-area-inset-top)) 18px 6px;display:flex;align-items:center;gap:10px;font-weight:600;font-size:22px}
-#show .bar span{flex:1;word-break:break-word}
+/* detail karty: karta nahoře, pod ní bílý panel s kódem pro čtečku */
+::view-transition-group(pass){animation-duration:.38s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+#show{position:fixed;inset:0;z-index:30;color:var(--text);display:flex;flex-direction:column;overflow:auto;padding-bottom:env(safe-area-inset-bottom);
+  background:radial-gradient(700px 420px at 50% -5%,color-mix(in srgb,var(--c,#2563eb),#000 40%),transparent 70%),var(--bg)}
+#show .bar{display:flex;justify-content:flex-end;gap:8px;padding:calc(12px + env(safe-area-inset-top)) 18px 10px}
 #show .bar button{background:#ffffff1f;border:0;color:#fff;border-radius:14px;min-height:46px;min-width:46px;padding:0 16px;cursor:pointer}
-#show .code{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px 20px;gap:18px;text-align:center}
-#bc{width:100%;max-width:520px;display:flex;justify-content:center;background:#fff;border-radius:24px;padding:18px 12px;box-shadow:0 20px 50px #000a}
+#show .wrap{width:100%;max-width:440px;margin:0 auto;padding:0 20px 28px}
+.pass{position:relative;z-index:2;border-radius:22px;padding:16px 18px;aspect-ratio:1.586;max-height:210px;width:100%;overflow:hidden;
+  box-shadow:0 14px 30px #0009,inset 0 1px 0 #ffffff48;display:flex;flex-direction:column;justify-content:space-between}
+.pass .grab{align-self:center;width:44px;height:5px;border-radius:3px;background:#ffffff66}
+.panel{background:#fff;color:#111;border-radius:26px;margin-top:-34px;padding:54px 14px 22px;text-align:center;box-shadow:0 20px 50px #000a;position:relative;z-index:1}
+#bc{width:100%;display:flex;justify-content:center}
 #bc:empty{display:none}
 #bc svg{max-width:100%;height:auto}
-#show .num{font:600 26px ui-monospace,Menlo,monospace;letter-spacing:.07em;word-break:break-all}
-#show .note{color:var(--muted);font-size:15px}
+#show .num{font:600 24px ui-monospace,Menlo,monospace;letter-spacing:.07em;word-break:break-all;margin-top:12px}
+#show .note{color:#555;font-size:15px;margin-top:6px}
+#show .note:empty{display:none}

@@ -34,8 +34,14 @@
 </nav>
 
 <div id="show" hidden>
-  <div class="bar" id="showBar"><span id="showName"></span><button id="showEdit" type="button" aria-label="Upravit">Upravit</button><button id="showClose" type="button" aria-label="Zavřít">✕</button></div>
-  <div class="code"><div id="bc"></div><div class="num" id="showNum"></div><div class="note" id="showNote"></div></div>
+  <div class="bar"><button id="showEdit" type="button">Upravit</button><button id="showClose" type="button" aria-label="Zavřít">✕</button></div>
+  <div class="wrap">
+    <div class="pass" id="passCard">
+      <span class="top2"><b id="showName"></b><span class="chip" aria-hidden="true"><i></i><i></i></span></span>
+      <span class="grab" aria-hidden="true"></span>
+    </div>
+    <div class="panel"><div id="bc"></div><div class="num" id="showNum"></div><div class="note" id="showNote"></div></div>
+  </div>
 </div>
 
 <div id="sheet" class="sheet" hidden>
