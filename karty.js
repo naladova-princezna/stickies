@@ -5,7 +5,7 @@
   "use strict";
   const $ = (id) => document.getElementById(id);
   const API = "/rest/v1/loyalty_cards";
-  const COLORS = ["#3d6b59", "#2563eb", "#b91c1c", "#c2410c", "#7e22ce", "#0e7490", "#be185d", "#475569", "#854d0e", "#1f2937"];
+  const COLORS = ["#2563eb", "#0e7490", "#dc2626", "#b45309", "#7e22ce", "#be185d", "#3d6b59", "#475569"];
   const CK = "stickies:karty";
   let cards = [], editing = null, color = COLORS[0], wake = null, stream = null, scanTimer = null, lastFocus = null;
 
@@ -36,9 +36,10 @@
   function render() {
     const grid = $("grid"); grid.replaceChildren();
     for (const c of sorted()) {
-      const b = el("button", { class: "card", type: "button", "data-id": c.id, style: "background:" + c.color },
-        el("b", {}, c.name), el("small", {}, fmtCode(c.code)));
-      if (c.favorite) b.append(el("span", { class: "star", "aria-label": "Oblíbená" }, "★"));
+      const logo = el("span", { class: "logo", "aria-hidden": "true" }, (c.name.trim()[0] || "?").toUpperCase());
+      const strip = el("span", { class: "strip" }, logo, el("b", {}, c.name), el("em", {}, (c.favorite ? "★ " : "") + (/^\d{5,}$/.test(c.code) ? "•••• " + c.code.slice(-4) : "")));
+      const b = el("button", { class: "card", type: "button", "data-id": c.id, style: "--c:" + c.color, "aria-label": c.name },
+        strip, el("small", {}, fmtCode(c.code)));
       grid.append(b);
     }
     $("empty").hidden = cards.length > 0;
@@ -53,16 +54,20 @@
     }
     render();
   }
-  function showLogin() { $("login").hidden = false; $("list").hidden = true; $("fab").hidden = true; }
+  function showLogin() { $("login").hidden = false; $("list").hidden = true; $("dock").hidden = true; }
   $("q").addEventListener("input", render);
+  $("goSearch").addEventListener("click", () => {
+    const q = $("q"); q.hidden = !q.hidden;
+    if (q.hidden) { q.value = ""; render(); } else q.focus();
+  });
   $("grid").addEventListener("click", (e) => { const b = e.target.closest(".card"); if (b) openShow(b.dataset.id, b); });
 
   /* ---------- karta u pokladny ---------- */
   async function openShow(id, from) {
     const c = cards.find((x) => x.id === id); if (!c) return;
     editing = c; lastFocus = from || null;
-    $("showBar").style.background = c.color;
-    $("showName").textContent = c.name;
+    $("passCard").style.setProperty("--c", c.color);
+    $("showName").textContent = c.name; $("showLogo").textContent = (c.name.trim()[0] || "?").toUpperCase();
     $("showNum").textContent = fmtCode(c.code);
     $("showNote").textContent = c.note || "";
     const bc = $("bc"); bc.replaceChildren();
@@ -88,16 +93,28 @@
         svg.style.width = "100%";
       }
     } catch { bc.textContent = ""; }
-    $("show").hidden = false; $("showClose").focus();
+    const reveal = () => { if (from) from.style.viewTransitionName = ""; $("passCard").style.viewTransitionName = "pass"; $("show").hidden = false; $("show").scrollTop = 0; };
+    if (from && document.startViewTransition) { from.style.viewTransitionName = "pass"; document.startViewTransition(reveal); } else reveal();
+    $("showClose").focus();
     try { wake = await navigator.wakeLock?.request("screen"); } catch { /* bez zámku displeje */ }
     const now = new Date().toISOString(); c.last_used_at = now; cacheSave(); render();
     StickiesCloud.rest(API + "?id=eq." + encodeURIComponent(id), { method: "PATCH", body: { last_used_at: now } }).catch(() => {});
   }
   function closeShow() {
-    $("show").hidden = true;
+    const b = lastFocus && document.querySelector(`[data-id="${lastFocus.dataset.id}"]`);
     try { wake && wake.release(); } catch { /* nic */ } wake = null;
-    const b = lastFocus && document.querySelector(`[data-id="${lastFocus.dataset.id}"]`); if (b) b.focus();
+    const hide = () => { $("passCard").style.viewTransitionName = ""; $("show").hidden = true; if (b) b.style.viewTransitionName = "pass"; };
+    if (b && document.startViewTransition) {
+      document.startViewTransition(hide).finished.finally(() => { b.style.viewTransitionName = ""; b.focus(); });
+    } else { hide(); if (b) { b.style.viewTransitionName = ""; b.focus(); } }
   }
+  /* tažení dolů zavře kartu, jako ve Walletu */
+  (function () {
+    let y0 = null;
+    const sh = $("show");
+    sh.addEventListener("touchstart", (e) => { y0 = sh.scrollTop === 0 ? e.touches[0].clientY : null; }, { passive: true });
+    sh.addEventListener("touchend", (e) => { if (y0 !== null && e.changedTouches[0].clientY - y0 > 110) closeShow(); y0 = null; }, { passive: true });
+  })();
   $("showClose").addEventListener("click", closeShow);
   $("showEdit").addEventListener("click", () => { const c = editing; closeShow(); openForm(c); });
   document.addEventListener("visibilitychange", async () => {
@@ -177,7 +194,7 @@
   addEventListener("online", () => { if (uid()) load(); });
   addEventListener("offline", () => setStatus("offline"));
   if (!StickiesCloud.session()) { showLogin(); return; }
-  $("list").hidden = false; $("fab").hidden = false;
+  $("list").hidden = false; $("dock").hidden = false;
   const c = cacheLoad(); if (c) { cards = c; render(); }
   load();
 })();

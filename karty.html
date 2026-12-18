@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#3d6b59">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#efeee9" media="(prefers-color-scheme: light)">
 <title>Věrnostní karty · Stickies</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
@@ -15,23 +16,35 @@
 </head>
 <body>
 <header class="top">
-  <a class="back" href="index.html#/smer">← Stickies</a>
-  <h1>Věrnostní karty <span id="status" role="status"></span></h1>
+  <a class="back" href="index.html#/smer">‹ Stickies</a>
+  <div class="headrow">
+    <h1>Karty <span id="status" role="status"></span></h1>
+    <div class="acts" id="dock" hidden>
+      <button id="goSearch" class="round" type="button" aria-label="Hledat kartu"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
+      <button id="fab" class="round" type="button" aria-label="Přidat kartu"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    </div>
+  </div>
 </header>
 
 <main id="main">
   <p id="login" class="empty" hidden>Karty jsou součástí tvého účtu ve Stickies.<br><a class="btn" href="index.html">Přihlásit se</a></p>
   <div id="list" hidden>
-    <input id="q" class="search" type="search" placeholder="Hledat kartu…" autocomplete="off" aria-label="Hledat kartu">
+    <input id="q" class="search" type="search" hidden placeholder="Hledat kartu…" autocomplete="off" aria-label="Hledat kartu">
     <div id="grid" class="grid"></div>
     <p id="empty" class="empty" hidden>Zatím žádná karta.<br>Klepni na + a přidej první.</p>
   </div>
 </main>
-<button id="fab" class="fab" type="button" aria-label="Přidat kartu" hidden>+</button>
+
 
 <div id="show" hidden>
-  <div class="bar" id="showBar"><span id="showName"></span><button id="showEdit" type="button" aria-label="Upravit">Upravit</button><button id="showClose" type="button" aria-label="Zavřít">✕</button></div>
-  <div class="code"><div id="bc"></div><div class="num" id="showNum"></div><div class="note" id="showNote"></div></div>
+  <div class="bar"><button id="showEdit" type="button">Upravit</button><button id="showClose" type="button" aria-label="Zavřít">✕</button></div>
+  <div class="wrap">
+    <div class="pass" id="passCard">
+      <span class="strip"><span class="logo" id="showLogo" aria-hidden="true"></span><b id="showName"></b></span>
+      <span class="grab" aria-hidden="true"></span>
+    </div>
+    <div class="panel"><div id="bc"></div><div class="num" id="showNum"></div><div class="note" id="showNote"></div></div>
+  </div>
 </div>
 
 <div id="sheet" class="sheet" hidden>
