@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#3d6b59">
+<meta name="theme-color" content="#0b0d16">
 <title>Věrnostní karty · Stickies</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
@@ -15,8 +15,8 @@
 </head>
 <body>
 <header class="top">
-  <a class="back" href="index.html#/smer">← Stickies</a>
-  <h1>Věrnostní karty <span id="status" role="status"></span></h1>
+  <h1>Moje karty <span id="status" role="status"></span></h1>
+  <p>Ukaž kód u pokladny, bez plastu v peněžence.</p>
 </header>
 
 <main id="main">
@@ -27,7 +27,11 @@
     <p id="empty" class="empty" hidden>Zatím žádná karta.<br>Klepni na + a přidej první.</p>
   </div>
 </main>
-<button id="fab" class="fab" type="button" aria-label="Přidat kartu" hidden>+</button>
+<nav id="dock" class="dock" aria-label="Navigace" hidden>
+  <a href="index.html#/smer" aria-label="Zpět do Stickies"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z"/></svg></a>
+  <button id="fab" class="add" type="button" aria-label="Přidat kartu"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button id="goSearch" type="button" aria-label="Hledat kartu"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
+</nav>
 
 <div id="show" hidden>
   <div class="bar" id="showBar"><span id="showName"></span><button id="showEdit" type="button" aria-label="Upravit">Upravit</button><button id="showClose" type="button" aria-label="Zavřít">✕</button></div>
