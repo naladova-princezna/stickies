@@ -168,7 +168,7 @@
   const callFn = (name, body) => authed("/functions/v1/" + name, { method: "POST", body });
 
   window.StickiesCloud = {
-    callFn, CloudError, signIn, signUp, resetPassword, setPassword, signOut, consumeHash, getDoc, putDoc,
+    callFn, rest: authed, CloudError, signIn, signUp, resetPassword, setPassword, signOut, consumeHash, getDoc, putDoc,
     session: () => sess,
   };
 })();

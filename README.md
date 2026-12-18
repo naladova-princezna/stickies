@@ -158,3 +158,6 @@ Co aplikace **neumí**: připomínky a upozornění, když máš zavřené okno.
 
 ### Našeptávač z hotových úkolů
 Když píšeš nový úkol (na nástěnce i v přidání úkolu), nabídne se pod polem až pět podobných **hotových** úkolů. Po výběru se převezme stejná priorita (sloupec), stejný odhad času a náročnost i kategorie. Každý název se nabízí jednou, podle nejnovějšího splnění. Enter vybere zvýrazněnou položku, Esc nabídku zavře.
+
+## Věrnostní karty
+Stránka `karty.html` (+ `karty.js`, `karty.css`): barevné karty s čárovým nebo QR kódem na celou obrazovku, skenování kamerou, offline. Používá přihlášení Stickies (`cloud.js`) a tabulku `public.loyalty_cards` (RLS podle `auth.uid()`). Kódy kreslí `vendor/jsbarcode.min.js` a `vendor/qrcode.js` (zkopírované z npm, MIT).
