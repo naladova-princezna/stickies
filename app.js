@@ -828,6 +828,7 @@
     r.style.setProperty("--fs", String(prefs.fs));
     r.dataset.calm = prefs.calm ? "1" : "0";
     r.dataset.still = prefs.still ? "1" : "0";
+    r.dataset.theme = resolvedTheme();
   }
 
   /* =====================================================================
@@ -3552,7 +3553,7 @@
      Pohodlí a vzhled (nastavení tohoto zařízení)
      ===================================================================== */
   const FS_OPTIONS = [[1, "Normální"], [1.15, "Větší"], [1.3, "Největší"]];
-  const prefs = Object.assign({ fs: 1, calm: false, still: false, sound: true }, store.get(K.pref, {}));
+  const prefs = Object.assign({ fs: 1, calm: false, still: false, sound: true, theme: "system" }, store.get(K.pref, {}));
   const reduceMotion = () => prefs.still || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function applyPrefs() {
@@ -3560,13 +3561,30 @@
     r.style.setProperty("--fs", String(prefs.fs));
     r.dataset.calm = prefs.calm ? "1" : "0";
     r.dataset.still = prefs.still ? "1" : "0";
+    applyTheme();
   }
+  const darkMq = window.matchMedia("(prefers-color-scheme: dark)");
+  function resolvedTheme() { return prefs.theme === "dark" || (prefs.theme !== "light" && darkMq.matches) ? "dark" : "light"; }
+  function applyTheme() {
+    const t = resolvedTheme();
+    document.documentElement.dataset.theme = t;
+    try { localStorage.setItem("stickies:theme", prefs.theme); } catch { /* bez uložení */ }
+    const m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute("content", t === "dark" ? "#000000" : "#f2f2f7");
+    const d = studyFrame && studyFrame.contentDocument;
+    if (d) d.documentElement.dataset.theme = t;
+  }
+  darkMq.addEventListener("change", () => { if (prefs.theme === "system") applyTheme(); });
   function savePrefs() { store.set(K.pref, prefs); applyPrefs(); syncStudyFrame(); }
   function buildPrefs() {
     $("pref-fs").replaceChildren(...FS_OPTIONS.map(([v, label]) => h("label", { class: "seg" },
       h("input", Object.assign({ type: "radio", name: "pref-fs", value: String(v) }, prefs.fs === v ? { checked: true } : {})),
       h("span", null, label))));
     $("pref-fs").addEventListener("change", (e) => { prefs.fs = +e.target.value; savePrefs(); });
+    $("pref-theme").replaceChildren(...[["system", "Podle systému"], ["light", "Světlý"], ["dark", "Tmavý"]].map(([v, label]) => h("label", { class: "seg" },
+      h("input", Object.assign({ type: "radio", name: "pref-theme", value: v }, prefs.theme === v ? { checked: true } : {})),
+      h("span", null, label))));
+    $("pref-theme").addEventListener("change", (e) => { prefs.theme = e.target.value; savePrefs(); });
     for (const [id, key] of [["pref-calm", "calm"], ["pref-still", "still"], ["pref-sound", "sound"]]) {
       $(id).checked = Boolean(prefs[key]);
       $(id).addEventListener("change", () => { prefs[key] = $(id).checked; savePrefs(); });
