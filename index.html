@@ -20,7 +20,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=61">
   <link rel="stylesheet" href="board.css?v=60">
-  <link rel="stylesheet" href="apple.css?v=68">
+  <link rel="stylesheet" href="apple.css?v=69">
 <link rel="stylesheet" href="dark.css?v=60">
 </head>
 <body>
@@ -109,7 +109,6 @@
       <nav class="side-nav" aria-label="Hlavní stránky">
         <a class="nav-item" href="#/nastenka" data-route="nastenka"><svg class="i"><use href="#i-board"/></svg><span>Nástěnka</span></a>
         <a class="nav-item" href="#/plan" data-route="plan"><svg class="i"><use href="#i-plan"/></svg><span>Plán a energie</span></a>
-        <a class="nav-item" href="#/vize" data-route="vize"><svg class="i"><use href="#i-sparkle"/></svg><span>Vision board</span></a>
         <a class="nav-item" href="#/smer" data-route="smer"><svg class="i"><use href="#i-compass"/></svg><span>Směr</span></a>
         <a class="nav-item" href="#/rutiny" data-route="rutiny"><svg class="i"><use href="#i-repeat"/></svg><span>Rutiny</span><b id="nav-routines-n" class="nav-n" hidden></b></a>
         <a class="nav-item" href="#/prehled" data-route="prehled"><svg class="i"><use href="#i-chart"/></svg><span>Přehled</span></a>
@@ -166,23 +165,29 @@
 
         <!-- ===== Vision board ===== -->
         <section id="view-vision" class="view view-vision" aria-labelledby="h-vision" hidden>
-          <div class="page-head vision-head">
-            <div><p class="eyebrow">Kam mířím</p><h1 id="h-vision">Vision board</h1></div>
-            <div class="vision-ctl">
-              <div id="vision-layout" class="board-filter" role="group" aria-label="Rozložení">
-                <button type="button" class="board-chip" data-v="collage" aria-pressed="true">Koláž</button>
-                <button type="button" class="board-chip" data-v="grid" aria-pressed="false">Mřížka</button>
+          <header class="app-top">
+            <a class="app-back" href="#/aplikace">‹ Aplikace</a>
+            <div class="app-headrow">
+              <h1 id="h-vision">Vision board</h1>
+              <div class="app-acts">
+                <div id="vision-layout" class="app-seg" role="group" aria-label="Rozložení">
+                  <button type="button" class="board-chip" data-v="collage" aria-pressed="true">Koláž</button>
+                  <button type="button" class="board-chip" data-v="grid" aria-pressed="false">Mřížka</button>
+                </div>
+                <div class="round-sel">
+                  <svg class="i" aria-hidden="true"><use href="#i-download"/></svg>
+                  <label class="sr-only" for="vision-export">Stáhnout jako obrázek</label>
+                  <select id="vision-export" class="vision-export" aria-label="Stáhnout jako obrázek">
+                    <option value="">Stáhnout jako…</option>
+                    <option value="phone">Tapeta do mobilu (1080 × 1920)</option>
+                    <option value="desktop">Tapeta na plochu (1920 × 1080)</option>
+                    <option value="square">Čtverec (1080 × 1080)</option>
+                  </select>
+                </div>
+                <button id="vision-add" class="round-btn" type="button" aria-label="Přidat sen"><svg class="i"><use href="#i-plus"/></svg></button>
               </div>
-              <label class="sr-only" for="vision-export">Stáhnout jako obrázek</label>
-              <select id="vision-export" class="vision-export" aria-label="Stáhnout jako obrázek">
-                <option value="">Stáhnout jako…</option>
-                <option value="phone">Tapeta do mobilu (1080 × 1920)</option>
-                <option value="desktop">Tapeta na plochu (1920 × 1080)</option>
-                <option value="square">Čtverec (1080 × 1080)</option>
-              </select>
-              <button id="vision-add" class="btn btn-primary" type="button"><svg class="i"><use href="#i-plus"/></svg>Přidat sen</button>
             </div>
-          </div>
+          </header>
           <div id="vision-board" class="vision-board"></div>
         </section>
 
@@ -385,7 +390,7 @@
       <a class="tab" href="#/nastenka" data-route="nastenka"><svg class="i"><use href="#i-board"/></svg><span>Nástěnka</span></a>
       <a class="tab" href="#/plan" data-route="plan"><svg class="i"><use href="#i-plan"/></svg><span>Plán</span></a>
       <button id="fab" class="fab" type="button" aria-label="Přidat úkol"><svg class="i"><use href="#i-plus"/></svg></button>
-      <a class="tab" href="#/vize" data-route="vize"><svg class="i"><use href="#i-sparkle"/></svg><span>Vize</span></a>
+      <a class="tab" href="#/aplikace" data-route="aplikace"><svg class="i"><use href="#i-grid"/></svg><span>Aplikace</span></a>
     </nav>
   </div>
 

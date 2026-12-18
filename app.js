@@ -909,6 +909,7 @@
      id = klíč, href = stránka aplikace, glyph = ikona ze sprite (#i-…), hue = barva dlaždice
      ===================================================================== */
   const APPS = [
+    { id: "vize", name: "Vision board", cat: "Tvořivost", href: "#/vize", glyph: "sparkle", hue: ["#af52de", "#ff2d55"] },
     { id: "karty", name: "Karty", cat: "Utility", href: "karty.html", glyph: "card", hue: ["#ff8d28", "#e9152d"] },
   ];
   const appsUi = { cat: "" };
