@@ -28,7 +28,7 @@ function networkFirst(req) {
     const timer = setTimeout(() => {
       fromCache().then((hit) => { if (hit && !settled) { settled = true; resolve(hit); } });
     }, 3500);
-    fetch(req).then((res) => {
+    fetch(req, { cache: "no-cache" }).then((res) => { // vždy ověřit na serveru, ať se nemíchá nové HTML se starým skriptem z mezipaměti prohlížeče
       clearTimeout(timer);
       if (res && res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); }
       if (!settled) { settled = true; resolve(res); }
