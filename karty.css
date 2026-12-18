@@ -1,87 +1,83 @@
-/* Věrnostní karty: tmavý, „skleněný“ vzhled s žlutozeleným přechodem */
+/* Věrnostní karty: vzhled aplikace Wallet (těsný balíček plochých karet, kulatá tlačítka v záhlaví).
+   Tmavý nebo světlý podle nastavení telefonu. */
 :root{
-  --bg:#0b0d16;--glass:#1b1e2b;--glass-2:#232738;--line:#343a4f;--text:#f3f5fa;--muted:#a3abc0;
+  color-scheme:dark light;
+  --bg:#000;--glass:#1c1c1e;--field:#151517;--line:#38383a;--text:#fff;--muted:#9a9aa1;--btn:#2c2c2e;
   --g1:#e6d93a;--g2:#5fb58c;--grad:linear-gradient(100deg,var(--g1),var(--g2));--on-grad:#10151c;
   --danger:#ff8a9a;--font:"Lexend",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif
+}
+@media (prefers-color-scheme:light){
+  :root{--bg:#efeee9;--glass:#fff;--field:#f7f6f2;--line:#d6d4cb;--text:#1c1c1e;--muted:#6c6b66;--btn:#e2e0d8;--danger:#c0273f}
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{background:var(--bg)}
-body{margin:0;min-height:100dvh;color:var(--text);font:16px/1.45 var(--font);
-  background:radial-gradient(900px 500px at 85% -10%,#2a2111 0,transparent 60%),radial-gradient(700px 500px at -10% 30%,#10263a 0,transparent 60%),var(--bg);
-  padding-bottom:120px}
+body{margin:0;min-height:100dvh;color:var(--text);font:16px/1.45 var(--font);background:var(--bg);padding-bottom:48px}
 button,input,select,textarea{font:inherit;color:inherit}
-.top{padding:calc(18px + env(safe-area-inset-top)) 20px 6px;max-width:760px;margin:0 auto}
-.top h1{margin:6px 0 0;font-size:28px;font-weight:600;letter-spacing:-.01em}
-.top h1 span{font-size:12px;font-weight:400;color:var(--muted);margin-left:8px}
-.top p{margin:2px 0 0;color:var(--muted);font-size:14px}
-main{max-width:760px;margin:0 auto;padding:12px 20px}
-.btn{background:var(--grad);color:var(--on-grad);border:0;border-radius:16px;min-height:50px;padding:0 24px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 6px 18px #5fb58c33}
-.btn.sec{background:var(--glass-2);color:var(--text);border:1px solid var(--line);box-shadow:none}
-.btn.danger{background:transparent;color:var(--danger);border:1px solid #ff8a9a66;width:100%;margin-top:12px;box-shadow:none}
+:focus-visible{outline:3px solid #4aa3ff;outline-offset:2px}
+
+/* záhlaví jako ve Walletu */
+.top{max-width:460px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 20px 6px}
+.back{display:inline-flex;align-items:center;min-height:44px;color:var(--muted);text-decoration:none;font-size:15px}
+.headrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.top h1{margin:0;font-size:34px;font-weight:700;letter-spacing:-.02em}
+.top h1 span{font-size:12px;font-weight:400;color:var(--muted);margin-left:8px;letter-spacing:0}
+.acts{display:flex;gap:10px}
+.round{width:46px;height:46px;border-radius:50%;border:0;background:var(--btn);color:var(--text);display:grid;place-items:center;cursor:pointer}
+.round svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+main{max-width:460px;margin:0 auto;padding:12px 20px}
+.search{width:100%;min-height:46px;border-radius:14px;border:0;background:var(--btn);padding:0 16px;margin-bottom:16px}
+.search::placeholder{color:var(--muted)}
+.btn{background:var(--grad);color:var(--on-grad);border:0;border-radius:14px;min-height:50px;padding:0 24px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.btn.sec{background:var(--btn);color:var(--text)}
+.btn.danger{background:transparent;color:var(--danger);border:1px solid color-mix(in srgb,var(--danger),transparent 55%);width:100%;margin-top:12px}
 .btn.fit{flex:0 0 auto}
 .btn:disabled{opacity:.55}
-:focus-visible{outline:3px solid #8fd1ff;outline-offset:2px}
-.search{width:100%;min-height:48px;border-radius:16px;border:1px solid var(--line);background:var(--glass);padding:0 16px;margin-bottom:18px}
-.search::placeholder{color:var(--muted)}
-
-/* balíček karet jako ve Walletu: karty se překrývají, vidět je jen horní proužek */
-.grid{display:flex;flex-direction:column;max-width:440px;margin:0 auto;padding:4px 0 24px}
-.card,.pass{--c:#2563eb;background:linear-gradient(135deg,color-mix(in srgb,var(--c),#fff 16%) 0,var(--c) 45%,color-mix(in srgb,var(--c),#000 55%) 100%);color:#fff}
-.card{position:relative;display:flex;flex-direction:column;justify-content:space-between;text-align:left;border:0;cursor:pointer;width:100%;
-  aspect-ratio:1.586;padding:16px 18px;border-radius:22px;overflow:hidden;flex:0 0 auto;
-  box-shadow:0 -8px 20px #0009,inset 0 1px 0 #ffffff48;transition:transform .2s ease}
-.card+.card{margin-top:calc(-63.05% + 68px)}
-.card::after,.pass::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,#ffffff1c 50%,transparent 60%);pointer-events:none}
-.card:active{transform:scale(.985)}
-@media(hover:hover){.card:hover{transform:translateY(-6px)}}
-.top2{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-.chip{display:inline-flex;height:26px;flex:0 0 auto}
-.chip i{width:26px;height:26px;border-radius:50%;background:#ffffffb0;display:block}
-.chip i+i{margin-left:-10px;background:#ffffff70}
-.card b,.pass b{font-size:19px;font-weight:600;word-break:break-word;text-shadow:0 1px 3px #0006}
-.card small{font-size:14px;opacity:.92;font-variant-numeric:tabular-nums;letter-spacing:.05em}
-.card .star{margin-right:6px}
 .empty{text-align:center;color:var(--muted);padding:56px 16px}
 .empty .btn{margin-top:16px}
 
-/* spodní lišta */
-.dock{position:fixed;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));width:min(92vw,420px);
-  display:flex;align-items:center;justify-content:space-around;padding:10px 14px;border-radius:999px;
-  background:#1b1e2bd9;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);box-shadow:0 10px 30px #000a;z-index:10}
-.dock a,.dock button{width:50px;height:50px;border-radius:50%;border:0;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer;text-decoration:none}
-.dock svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.dock .on{background:#ffffff1a;color:#fff}
-.dock .add{width:58px;height:58px;background:var(--grad);color:var(--on-grad);box-shadow:0 6px 18px #5fb58c55}
-.dock .add svg{stroke-width:2.6}
+/* balíček: ploché karty, jen úzký proužek každé je vidět */
+.grid{display:flex;flex-direction:column;padding:6px 0 24px}
+.card,.pass{--c:#2563eb;color:#fff;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--c),#fff 14%) 0,var(--c) 55%,color-mix(in srgb,var(--c),#000 22%) 100%)}
+.card{position:relative;display:flex;flex-direction:column;justify-content:space-between;text-align:left;border:0;cursor:pointer;width:100%;
+  aspect-ratio:1.586;padding:12px 14px;border-radius:16px;flex:0 0 auto;
+  box-shadow:inset 0 1px 0 #ffffff3d,0 -3px 10px #0000004d;transition:transform .2s ease}
+.card+.card{margin-top:calc(-63.05% + 52px)}
+.card:active{transform:scale(.985)}
+@media(hover:hover){.card:hover{transform:translateY(-4px)}}
+.strip{display:flex;align-items:center;gap:10px;min-height:28px}
+.logo{width:28px;height:28px;border-radius:50%;background:#fff;color:var(--c);display:grid;place-items:center;font-weight:700;font-size:15px;flex:0 0 auto}
+.strip b{font-size:17px;font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.strip em{font-style:normal;font-size:14px;opacity:.9;font-variant-numeric:tabular-nums;flex:0 0 auto}
+.card small{font-size:13px;opacity:.9;font-variant-numeric:tabular-nums;letter-spacing:.06em}
 
 /* formulář */
-.sheet{position:fixed;inset:0;z-index:20;background:#000b;display:flex;align-items:flex-end;justify-content:center}
-.sheet form{background:linear-gradient(180deg,#232738,#14161f);width:100%;max-width:560px;max-height:92dvh;overflow:auto;border-radius:28px 28px 0 0;padding:22px 22px calc(22px + env(safe-area-inset-bottom));border:1px solid var(--line);border-bottom:0}
+.sheet{position:fixed;inset:0;z-index:20;background:#0009;display:flex;align-items:flex-end;justify-content:center}
+.sheet form{background:var(--glass);width:100%;max-width:560px;max-height:92dvh;overflow:auto;border-radius:24px 24px 0 0;padding:22px 22px calc(22px + env(safe-area-inset-bottom))}
 .sheet h2{margin:0 0 4px;font-size:22px;font-weight:600}
 label{display:block;font-size:13px;color:var(--muted);margin:16px 0 5px}
-input,select,textarea{width:100%;background:#12141d;border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-height:48px}
-select option{background:#12141d}
+input,select,textarea{width:100%;background:var(--field);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:48px}
 .row{display:flex;gap:8px;align-items:stretch;margin-top:4px}
 .row>input,.row>.btn:not(.fit){flex:1}
 .sw{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
-.sw button{width:42px;height:42px;border-radius:50%;border:3px solid transparent;cursor:pointer;box-shadow:inset 0 1px 0 #fff4,0 0 0 1px #0008}
-.sw button[aria-pressed="true"]{border-color:#fff}
+.sw button{width:42px;height:42px;border-radius:50%;border:3px solid transparent;cursor:pointer;box-shadow:0 0 0 1px #0006}
+.sw button[aria-pressed="true"]{border-color:var(--text)}
 .err{color:var(--danger);min-height:22px;font-size:14px;margin:8px 0 0}
-video{width:100%;max-height:45dvh;background:#000;border-radius:14px;margin-top:8px}
+video{width:100%;max-height:45dvh;background:#000;border-radius:12px;margin-top:8px}
 #scanStop{width:100%;margin-top:6px}
 
-/* detail karty: karta nahoře, pod ní bílý panel s kódem pro čtečku */
+/* detail: karta nahoře, pod ní bílý panel s kódem pro čtečku */
 ::view-transition-group(pass){animation-duration:.38s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
-#show{position:fixed;inset:0;z-index:30;color:var(--text);display:flex;flex-direction:column;overflow:auto;padding-bottom:env(safe-area-inset-bottom);
-  background:radial-gradient(700px 420px at 50% -5%,color-mix(in srgb,var(--c,#2563eb),#000 40%),transparent 70%),var(--bg)}
+#show{position:fixed;inset:0;z-index:30;color:var(--text);display:flex;flex-direction:column;overflow:auto;padding-bottom:env(safe-area-inset-bottom);background:var(--bg)}
 #show .bar{display:flex;justify-content:flex-end;gap:8px;padding:calc(12px + env(safe-area-inset-top)) 18px 10px}
-#show .bar button{background:#ffffff1f;border:0;color:#fff;border-radius:14px;min-height:46px;min-width:46px;padding:0 16px;cursor:pointer}
+#show .bar button{background:var(--btn);border:0;color:var(--text);border-radius:14px;min-height:46px;min-width:46px;padding:0 16px;cursor:pointer}
 #show .wrap{width:100%;max-width:440px;margin:0 auto;padding:0 20px 28px}
-.pass{position:relative;z-index:2;border-radius:22px;padding:16px 18px;aspect-ratio:1.586;max-height:210px;width:100%;overflow:hidden;
-  box-shadow:0 14px 30px #0009,inset 0 1px 0 #ffffff48;display:flex;flex-direction:column;justify-content:space-between}
+.pass{position:relative;z-index:2;border-radius:16px;padding:12px 14px;aspect-ratio:1.586;max-height:210px;width:100%;
+  box-shadow:inset 0 1px 0 #ffffff3d,0 10px 24px #0006;display:flex;flex-direction:column;justify-content:space-between}
+.pass .strip b{font-size:19px}
 .pass .grab{align-self:center;width:44px;height:5px;border-radius:3px;background:#ffffff66}
-.panel{background:#fff;color:#111;border-radius:26px;margin-top:-34px;padding:54px 14px 22px;text-align:center;box-shadow:0 20px 50px #000a;position:relative;z-index:1}
+.panel{background:#fff;color:#111;border-radius:22px;margin-top:-30px;padding:50px 14px 22px;text-align:center;box-shadow:0 14px 40px #0005;position:relative;z-index:1}
 #bc{width:100%;display:flex;justify-content:center}
 #bc:empty{display:none}
 #bc svg{max-width:100%;height:auto}

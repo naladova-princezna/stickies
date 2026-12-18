@@ -36,10 +36,10 @@
   function render() {
     const grid = $("grid"); grid.replaceChildren();
     for (const c of sorted()) {
-      const chip = el("span", { class: "chip", "aria-hidden": "true" }, el("i"), el("i"));
-      const name = el("b", {}, c.favorite ? "★ " + c.name : c.name);
+      const logo = el("span", { class: "logo", "aria-hidden": "true" }, (c.name.trim()[0] || "?").toUpperCase());
+      const strip = el("span", { class: "strip" }, logo, el("b", {}, c.name), el("em", {}, (c.favorite ? "★ " : "") + (/^\d{5,}$/.test(c.code) ? "•••• " + c.code.slice(-4) : "")));
       const b = el("button", { class: "card", type: "button", "data-id": c.id, style: "--c:" + c.color, "aria-label": c.name },
-        el("span", { class: "top2" }, name, chip), el("small", {}, fmtCode(c.code)));
+        strip, el("small", {}, fmtCode(c.code)));
       grid.append(b);
     }
     $("empty").hidden = cards.length > 0;
@@ -56,15 +56,18 @@
   }
   function showLogin() { $("login").hidden = false; $("list").hidden = true; $("dock").hidden = true; }
   $("q").addEventListener("input", render);
-  $("goSearch").addEventListener("click", () => { $("q").scrollIntoView({ block: "center" }); $("q").focus(); });
+  $("goSearch").addEventListener("click", () => {
+    const q = $("q"); q.hidden = !q.hidden;
+    if (q.hidden) { q.value = ""; render(); } else q.focus();
+  });
   $("grid").addEventListener("click", (e) => { const b = e.target.closest(".card"); if (b) openShow(b.dataset.id, b); });
 
   /* ---------- karta u pokladny ---------- */
   async function openShow(id, from) {
     const c = cards.find((x) => x.id === id); if (!c) return;
     editing = c; lastFocus = from || null;
-    $("show").style.setProperty("--c", c.color);
-    $("showName").textContent = c.name;
+    $("passCard").style.setProperty("--c", c.color);
+    $("showName").textContent = c.name; $("showLogo").textContent = (c.name.trim()[0] || "?").toUpperCase();
     $("showNum").textContent = fmtCode(c.code);
     $("showNote").textContent = c.note || "";
     const bc = $("bc"); bc.replaceChildren();
