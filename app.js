@@ -3069,7 +3069,7 @@
       "aria-label": `Sen: ${v.text}${v.done ? ", splněno" : ""}. Upravit.`, style: `--rot:${VISION_ROT[i % VISION_ROT.length]}deg;--t1:${c1};--t2:${c2}`,
     },
       v.img ? h("img", { src: v.img, alt: "", draggable: "false" }) : null,
-      h("div", { class: "vcap" }, h("strong", null, v.text), v.next ? h("small", null, "První krok: " + v.next) : null),
+      h("div", { class: "vcap" }, h("strong", null, v.text)),
       v.done ? h("span", { class: "vstamp" }, icon("tick"), "Splněno") : null);
     el.addEventListener("click", () => openVision(v.id));
     el.addEventListener("keydown", (e) => { if (e.target === el && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openVision(v.id); } });
@@ -3132,11 +3132,9 @@
     visionUi.img = v && v.img ? v.img : "";
     $("vision-title").textContent = v ? "Upravit sen" : "Nový sen";
     $("vision-text").value = v ? v.text : "";
-    $("vision-step").value = v ? (v.next || "") : "";
     $("vision-done").checked = Boolean(v && v.done);
     $("vision-done-row").hidden = !v;
     $("vision-delete").hidden = !v;
-    $("vision-task").hidden = !v;
     paintVisionPreview();
     const dlg = $("vision-dialog");
     if (!dlg.open) dlg.showModal();
@@ -3168,13 +3166,13 @@
     e.preventDefault();
     const text = $("vision-text").value.trim().slice(0, 200);
     if (!text) { $("vision-text").focus(); return; }
-    const next = $("vision-step").value.trim().slice(0, 200), img = visionUi.img, id = visionUi.editId;
+    const img = visionUi.img, id = visionUi.editId;
     if (id) {
       const wasDone = Boolean((visions().find((x) => x.id === id) || {}).done), done = $("vision-done").checked;
-      editMind(id, (x) => { x.text = text; x.next = next; x.done = done; if (img) x.img = img; else delete x.img; if (!done) delete x.done; },
+      editMind(id, (x) => { x.text = text; x.done = done; if (img) x.img = img; else delete x.img; if (!done) delete x.done; },
         done && !wasDone ? "Splněno. Gratuluju." : "Sen uložen.");
     } else {
-      commit((s) => { s.mind = s.mind || []; const x = { id: uuid(), kind: "vision", text, next, pos: Date.now(), updated_at: nowIso() }; if (img) x.img = img; s.mind.push(x); }, "Sen přidán na board.");
+      commit((s) => { s.mind = s.mind || []; const x = { id: uuid(), kind: "vision", text, pos: Date.now(), updated_at: nowIso() }; if (img) x.img = img; s.mind.push(x); }, "Sen přidán na board.");
     }
     $("vision-dialog").close();
   });
@@ -3183,9 +3181,6 @@
     if (!id) return;
     editMind(id, (x) => { x.deleted = true; }, "Sen smazán.");
     $("vision-dialog").close();
-  });
-  $("vision-task").addEventListener("click", () => {
-    if (visionUi.editId && goalToTask(visionUi.editId, $("vision-step").value)) $("vision-step").value = "";
   });
 
   /* Stažení boardu jako obrázku (tapeta do mobilu, na plochu, čtverec). Všechny obrázky jsou vlastní data, takže plátno nezůstane zablokované. */
