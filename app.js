@@ -837,7 +837,7 @@
   let ROUTE = { name: "nastenka" };
 
   function parseRoute() {
-    const m = (location.hash || "").match(/^#\/(nastenka|plan|zasobnik|rutiny|prehled|kat|studium|kariera|smer|vize|hlava)(?:\/([\w-]+))?$/);
+    const m = (location.hash || "").match(/^#\/(nastenka|plan|zasobnik|rutiny|prehled|kat|studium|kariera|smer|vize|hlava|aplikace)(?:\/([\w-]+))?$/);
     if (!m) return { name: "nastenka" };
     if (m[1] === "zasobnik") return { name: "nastenka" };
     if (m[1] === "hlava") return { name: "vize" };
@@ -883,12 +883,14 @@
     $("view-career").hidden = ROUTE.name !== "kariera";
     $("view-compass").hidden = ROUTE.name !== "smer";
     $("view-vision").hidden = ROUTE.name !== "vize";
+    $("view-apps").hidden = ROUTE.name !== "aplikace";
     if (ROUTE.name === "rutiny") renderRoutines();
     else if (ROUTE.name === "prehled") renderStats();
     else if (ROUTE.name === "studium") renderStudy();
     else if (ROUTE.name === "kariera") renderCareer();
     else if (ROUTE.name === "smer") renderCompass();
     else if (ROUTE.name === "vize") renderVision();
+    else if (ROUTE.name === "aplikace") renderApps();
     else if (ROUTE.name === "plan") renderPlan();
     else renderBoard();
     renderComposerOptions();
@@ -900,6 +902,21 @@
       if (el && typed && el.tagName === "INPUT" && !el.value) el.value = typed;
     }
     renderFocus();
+  }
+
+  /* =====================================================================
+     Aplikace: rozcestník. Novou aplikaci přidáš jedním řádkem do APPS.
+     id = klíč, href = stránka aplikace, glyph = ikona ze sprite (#i-…), hue = barva dlaždice
+     ===================================================================== */
+  const APPS = [
+    { id: "karty", name: "Karty", desc: "Věrnostní karty k ukázání u pokladny", href: "karty.html", glyph: "card", hue: ["#ff8d28", "#e9152d"] },
+  ];
+
+  function renderApps() {
+    $("apps-grid").replaceChildren(...APPS.map((x) => h("a", { class: "app-tile", href: x.href },
+      h("span", { class: "app-ico", style: `background:linear-gradient(180deg,${x.hue[0]},${x.hue[1]})` }, icon(x.glyph)),
+      h("span", { class: "app-name" }, x.name),
+      h("span", { class: "app-desc" }, x.desc))));
   }
 
   function setBadge(id, n) { const el = $(id); el.textContent = n; el.hidden = !n; }
@@ -3663,7 +3680,7 @@
   }
 
   function pageTitle() {
-    return ROUTE.name === "kat" && catById(ROUTE.id) ? `${catById(ROUTE.id).name} · Stickies` : ROUTE.name === "nastenka" ? "Nástěnka · Stickies" : ROUTE.name === "rutiny" ? "Rutiny · Stickies" : ROUTE.name === "prehled" ? "Přehled · Stickies" : ROUTE.name === "kariera" ? "Kariéra · Stickies" : ROUTE.name === "smer" ? "Směr · Stickies" : ROUTE.name === "vize" ? "Vision board · Stickies" : ROUTE.name === "studium" ? "Studium · Stickies" : ROUTE.name === "plan" ? "Plán a energie · Stickies" : ROUTE.name === "dnes" ? "Dnes · Stickies" : "Nástěnka · Stickies";
+    return ROUTE.name === "kat" && catById(ROUTE.id) ? `${catById(ROUTE.id).name} · Stickies` : ROUTE.name === "nastenka" ? "Nástěnka · Stickies" : ROUTE.name === "rutiny" ? "Rutiny · Stickies" : ROUTE.name === "prehled" ? "Přehled · Stickies" : ROUTE.name === "kariera" ? "Kariéra · Stickies" : ROUTE.name === "smer" ? "Směr · Stickies" : ROUTE.name === "aplikace" ? "Aplikace · Stickies" : ROUTE.name === "vize" ? "Vision board · Stickies" : ROUTE.name === "studium" ? "Studium · Stickies" : ROUTE.name === "plan" ? "Plán a energie · Stickies" : ROUTE.name === "dnes" ? "Dnes · Stickies" : "Nástěnka · Stickies";
   }
   function setTitle() { document.title = focus.running ? `⏱ ${fmtClock(focus.left)} · Stickies` : pageTitle(); }
 
