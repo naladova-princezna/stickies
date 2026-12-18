@@ -13,7 +13,7 @@ h2 { font-weight: 600; letter-spacing: -.02em; }
 .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .04em; color: var(--accent); }
 
 /* Postranní panel: průsvitný jako v macOS */
-.sidebar { background: rgba(246, 246, 248, .78); border-right: .5px solid var(--line-2); backdrop-filter: saturate(180%) blur(24px); -webkit-backdrop-filter: saturate(180%) blur(24px); }
+.sidebar { background: rgba(var(--sb), .78); border-right: .5px solid var(--line-2); backdrop-filter: saturate(180%) blur(24px); -webkit-backdrop-filter: saturate(180%) blur(24px); }
 .logo { border-radius: 10px; background: var(--accent); color: #fff; }
 .brand-name { font-weight: 600; letter-spacing: -.02em; }
 .nav-item { min-height: 40px; border-radius: 10px; font-weight: 500; color: var(--text); }
@@ -47,7 +47,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 .filter-chip, .board-btn { background: var(--fill); color: var(--text); border-radius: 980px; font-weight: 500; }
 .filter-chip:hover, .board-btn:hover { background: var(--fill-2); }
 .filter-chip[aria-pressed="true"] { background: var(--text); color: #fff; }
-.filter-chip[aria-pressed="true"] .dot { background: #fff; }
+.filter-chip[aria-pressed="true"] .dot { background: var(--surface); }
 .filter-chip .dot { background: var(--b); }
 .view-board :focus-visible { outline-color: rgba(0,133,117, .55); }
 .board { scrollbar-color: var(--fill-2) transparent; }
@@ -69,14 +69,14 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 .card-label { font-weight: 600; background: rgba(0, 0, 0, .06); }
 .card-text { font-weight: 500; }
 .badge { font-weight: 600; border-radius: 6px; }
-.badge-week { background: rgba(29, 29, 31, .78); }
-.card.is-done { border-left: 0; background: rgba(255, 255, 255, .6); box-shadow: none; }
+.badge-week { background: rgba(var(--ov), .78); }
+.card.is-done { border-left: 0; background: rgba(var(--sf),.6); box-shadow: none; }
 .card.is-done .card-check { color: #248a3d; }
 .card-ghost { box-shadow: 0 18px 40px -8px rgba(0, 0, 0, .28); }
 
 /* Spodní lišta na mobilu */
 @media (max-width: 860px) {
-  .tabbar { border: 0; background: rgba(255, 255, 255, .78); backdrop-filter: saturate(180%) blur(24px); -webkit-backdrop-filter: saturate(180%) blur(24px); box-shadow: 0 0 0 .5px rgba(0, 0, 0, .1), 0 10px 30px -12px rgba(0, 0, 0, .2); }
+  .tabbar { border: 0; background: rgba(var(--sf),.78); backdrop-filter: saturate(180%) blur(24px); -webkit-backdrop-filter: saturate(180%) blur(24px); box-shadow: 0 0 0 .5px rgba(0, 0, 0, .1), 0 10px 30px -12px rgba(0, 0, 0, .2); }
   .tab { font-weight: 500; }
   .tab[aria-current="page"] { color: var(--accent); }
   .fab { background: var(--accent); box-shadow: 0 8px 20px -6px rgba(0,133,117, .6); }

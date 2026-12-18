@@ -2,6 +2,7 @@
 <html lang="cs">
 <head>
   <meta charset="UTF-8">
+<script>try{var p=localStorage.getItem("stickies:theme")||"system";var d=p==="dark"||(p==="system"&&matchMedia("(prefers-color-scheme:dark)").matches);document.documentElement.dataset.theme=d?"dark":"light"}catch(e){}</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Stickies – úkoly</title>
   <meta name="description" content="Úkoly ve stylu sticky notes s ohledem na tvoji energii. Data v cloudu za přihlášením.">
@@ -16,9 +17,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=48">
-  <link rel="stylesheet" href="board.css?v=48">
-  <link rel="stylesheet" href="apple.css?v=48">
+  <link rel="stylesheet" href="style.css?v=50">
+  <link rel="stylesheet" href="board.css?v=50">
+  <link rel="stylesheet" href="apple.css?v=50">
+<link rel="stylesheet" href="dark.css?v=2">
 </head>
 <body>
 
@@ -732,6 +734,8 @@
       <div class="dlg-head"><h2 id="prefs-title">Pohodlí a vzhled</h2>
         <button type="button" class="icon-btn" data-close aria-label="Zavřít"><svg class="i"><use href="#i-x"/></svg></button></div>
       <p class="muted">Nastavení platí jen v tomto zařízení.</p>
+      <fieldset class="field"><legend>Vzhled</legend>
+        <div id="pref-theme" class="seg-wrap" role="radiogroup"></div></fieldset>
       <fieldset class="field"><legend>Velikost textu</legend>
         <div id="pref-fs" class="seg-wrap" role="radiogroup"></div></fieldset>
       <label class="switch"><input type="checkbox" id="pref-calm"><span class="sw"></span><span class="sw-t"><strong>Klidnější barvy</strong><small>Tlumí sytost lístků, když je jich moc na oči.</small></span></label>
@@ -750,6 +754,6 @@
   <script src="cloud.js?v=47"></script>
   <script src="plan.js?v=44"></script>
   <script src="stats.js?v=44"></script>
-  <script src="app.js?v=48"></script>
+  <script src="app.js?v=50"></script>
 </body>
 </html>
