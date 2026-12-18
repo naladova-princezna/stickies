@@ -3,10 +3,10 @@
    Písma: z cache, na pozadí se obnovují.
    Požadavky na Supabase (jiný původ) se nezasahují. */
 
-const VERSION = "stickies-v62";
+const VERSION = "stickies-v63";
 const SHELL = [
   "./", "index.html", "style.css", "board.css", "plan.js", "stats.js", "cloud.js", "app.js", "studium.html", "studium.css", "apple.css", "dark.css", "apple-studium.css", "studium.js", "diplomka.js", "karty.html", "karty.css", "karty.js", "vendor/jsbarcode.min.js", "vendor/qrcode.js", "manifest.webmanifest",
-  "icons/favicon.svg", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png",
+  "icons/favicon.svg?v=2", "icons/icon-180.png?v=2", "icons/icon-192.png", "icons/icon-192.png?v=2", "icons/icon-512.png",
 ];
 
 self.addEventListener("install", (e) => {
