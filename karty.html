@@ -86,7 +86,8 @@
 <noscript><p style="padding:16px">Aplikace potřebuje zapnutý JavaScript.</p></noscript>
 <script src="vendor/jsbarcode.min.js"></script>
 <script src="vendor/qrcode.js"></script>
-<script src="cloud.js?v=3"></script>
-<script src="karty.js?v=3"></script>
+<script src="cloud.js?v=4"></script>
+<script src="karty.js?v=11"></script>
+<script>if("serviceWorker" in navigator&&location.protocol.startsWith("http")){navigator.serviceWorker.register("sw.js").then(function(r){r.update()}).catch(function(){})}</script>
 </body>
 </html>
