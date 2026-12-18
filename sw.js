@@ -5,7 +5,7 @@
 
 const VERSION = "stickies-v44";
 const SHELL = [
-  "./", "index.html", "style.css", "board.css", "plan.js", "stats.js", "cloud.js", "app.js", "studium.html", "studium.css", "studium.js", "diplomka.js", "karty.html", "karty.css", "karty.js", "vendor/jsbarcode.min.js", "vendor/qrcode.js", "manifest.webmanifest",
+  "./", "index.html", "style.css", "board.css", "plan.js", "stats.js", "cloud.js", "app.js", "studium.html", "studium.css", "apple.css", "apple-studium.css", "studium.js", "diplomka.js", "karty.html", "karty.css", "karty.js", "vendor/jsbarcode.min.js", "vendor/qrcode.js", "manifest.webmanifest",
   "icons/favicon.svg", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png",
 ];
 

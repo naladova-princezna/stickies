@@ -161,3 +161,6 @@ Když píšeš nový úkol (na nástěnce i v přidání úkolu), nabídne se po
 
 ## Věrnostní karty
 Stránka `karty.html` (+ `karty.js`, `karty.css`): barevné karty s čárovým nebo QR kódem na celou obrazovku, skenování kamerou, offline. Používá přihlášení Stickies (`cloud.js`) a tabulku `public.loyalty_cards` (RLS podle `auth.uid()`). Kódy kreslí `vendor/jsbarcode.min.js` a `vendor/qrcode.js` (zkopírované z npm, MIT).
+
+## Vzhled
+Minimalistický styl v duchu Apple: systémové písmo (SF Pro na zařízeních Apple, jinde Inter), jedna akcentní modrá `#0071e3`, jemné oddělovače, pastelové lístky bez barevného pruhu. Barvy a písma jsou v proměnných na začátku `style.css`, strukturální úpravy v `apple.css` (načítá se jako poslední), stránka Studium má `apple-studium.css`. Světlý režim, tmavý zatím není.

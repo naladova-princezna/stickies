@@ -3187,7 +3187,7 @@
     const imgs = await Promise.all(list.map((v) => (v.img ? loadImg(v.img) : null)));
     const c = document.createElement("canvas"); c.width = W; c.height = H;
     const g = c.getContext("2d");
-    const bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, "#3d6b59"); bg.addColorStop(1, "#244637");
+    const bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, "#0071e3"); bg.addColorStop(1, "#004a9f");
     g.fillStyle = bg; g.fillRect(0, 0, W, H);
     const M = Math.round(Math.min(W, H) * 0.05), titleH = Math.round(Math.min(W, H) * 0.1), gap = Math.round(Math.min(W, H) * 0.014);
     g.fillStyle = "#fff"; g.textBaseline = "middle"; g.font = `800 ${Math.round(titleH * 0.5)}px system-ui, sans-serif`;
@@ -3219,7 +3219,7 @@
       g.fillStyle = "#fff"; g.textBaseline = "top";
       lines.forEach((ln, li) => g.fillText(ln, x + fs * 0.6, y + ch - bh + fs * 0.4 + li * fs * 1.25));
       if (v.done) {
-        const rr = fs * 0.9; g.fillStyle = "#3d6b59"; g.beginPath(); g.arc(x + cw - rr * 1.3, y + rr * 1.3, rr, 0, Math.PI * 2); g.fill();
+        const rr = fs * 0.9; g.fillStyle = "#0071e3"; g.beginPath(); g.arc(x + cw - rr * 1.3, y + rr * 1.3, rr, 0, Math.PI * 2); g.fill();
         g.strokeStyle = "#fff"; g.lineWidth = Math.max(3, rr * 0.18); g.lineCap = "round"; g.lineJoin = "round";
         g.beginPath(); g.moveTo(x + cw - rr * 1.3 - rr * 0.45, y + rr * 1.3); g.lineTo(x + cw - rr * 1.3 - rr * 0.1, y + rr * 1.3 + rr * 0.35); g.lineTo(x + cw - rr * 1.3 + rr * 0.5, y + rr * 1.3 - rr * 0.35); g.stroke();
       }
@@ -3279,7 +3279,7 @@
     return e;
   };
   const fmtDM = (s) => { const d = parseDay(s); return `${d.getDate()}. ${d.getMonth() + 1}.`; };
-  const C_ENERGY = "#3d6b59", C_LOAD = "#6d5fb0";
+  const C_ENERGY = "#0071e3", C_LOAD = "#6d5fb0";
   const CONF = { none: "Zatím málo dat", low: "Orientačně, zatím málo dní", mid: "Předběžný odhad", high: "Odhad s nalezeným cyklem" };
 
   function lineChart(st) {
