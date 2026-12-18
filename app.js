@@ -909,14 +909,21 @@
      id = klíč, href = stránka aplikace, glyph = ikona ze sprite (#i-…), hue = barva dlaždice
      ===================================================================== */
   const APPS = [
-    { id: "karty", name: "Karty", desc: "Věrnostní karty k ukázání u pokladny", href: "karty.html", glyph: "card", hue: ["#ff8d28", "#e9152d"] },
+    { id: "karty", name: "Karty", cat: "Utility", href: "karty.html", glyph: "card", hue: ["#ff8d28", "#e9152d"] },
   ];
+  const appsUi = { cat: "" };
 
   function renderApps() {
-    $("apps-grid").replaceChildren(...APPS.map((x) => h("a", { class: "app-tile", href: x.href },
-      h("span", { class: "app-ico", style: `background:linear-gradient(180deg,${x.hue[0]},${x.hue[1]})` }, icon(x.glyph)),
-      h("span", { class: "app-name" }, x.name),
-      h("span", { class: "app-desc" }, x.desc))));
+    const cats = [...new Set(APPS.map((x) => x.cat))];
+    if (appsUi.cat && !cats.includes(appsUi.cat)) appsUi.cat = "";
+    const pill = (label, val) => h("button", {
+      class: "apps-cat", type: "button", role: "tab", "aria-selected": String(appsUi.cat === val),
+      on: { click: () => { appsUi.cat = val; renderApps(); } },
+    }, label);
+    $("apps-cats").replaceChildren(pill("Vše", ""), ...cats.map((c) => pill(c, c)));
+    $("apps-grid").replaceChildren(...APPS.filter((x) => !appsUi.cat || x.cat === appsUi.cat).map((x) => h("a", { class: "app-tile", href: x.href },
+      h("span", { class: "app-ico", style: `--h1:${x.hue[0]};--h2:${x.hue[1]}` }, icon(x.glyph)),
+      h("span", { class: "app-name" }, x.name))));
   }
 
   function setBadge(id, n) { const el = $(id); el.textContent = n; el.hidden = !n; }
