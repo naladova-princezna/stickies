@@ -164,12 +164,12 @@ Stránka `karty.html` (+ `karty.js`, `karty.css`): barevné karty s čárovým n
 
 ## Šatník
 Stránka `satnik.html` (+ `satnik.js`, `satnik.css`, `satnik-logic.js`), v menu **Aplikace**.
-- **Dnes**: jeden návrh podle počasí a příležitosti, **Obléct**, **Jiný**, **Uložit**. Klepnutím na kus ho necháš a vyměníš zbytek.
-- **Týden**: outfit na každý den, ručně nebo návrhem.
-- **Oblečení**: fotka, typ, barva, sezona, příležitost, stav (ve skříni / v prádle / uklizeno), počet nošení.
-- **Outfity**: uložené kombinace.
-- **Sbalit na cestu** (záložka Týden): seznam kusů z naplánovaných dnů.
-- **Statistiky** (záložka Oblečení): podíl nošených kusů, nejčastější, nenošené, cena za obléknutí.
+- Ovládání má spodní lištu (Dnes, Týden, +, Oblečení, Outfity) a hlavní akci pod palcem.
+- **Dnes**: jeden návrh podle počasí a příležitosti, **Beru si to**, **Jiný**, srdíčko uloží. Klepnutím kus zamkneš.
+- **Týden**: řádek na den, klepnutím upravíš. **Doplnit prázdné dny** a **Sbalit**.
+- **Přidání**: dá se vybrat víc fotek najednou, název se doplní sám.
+- **Oblečení** a **Outfity**: mřížka, statistiky nošení, uložené kombinace.
+- Změny jdou vrátit tlačítkem **Zpět**.
 - Data: tabulky `wardrobe_items`, `wardrobe_outfits`, `wardrobe_plan` a soukromý bucket `wardrobe` (RLS podle `auth.uid()`). Fotky se před nahráním zmenší na 720 px.
 - Návrhy jsou pravidla v `satnik-logic.js`, bez AI a placeného API. Počasí dává open-meteo.com.
 - Odstranění pozadí zvládne jen jednobarevné pozadí. Lepší výřez dá telefon (podržet prst na věci ve Fotkách a uložit).

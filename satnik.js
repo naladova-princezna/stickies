@@ -53,19 +53,62 @@
     })().catch((e) => { urls.delete(path); throw e; }));
     return urls.get(path);
   }
+  /* Bez fotky ukáže siluetu typu v barvě kusu. */
+  const SHAPES = {
+    top: "M8 3 3 6l2 5 2-1v11h10V10l2 1 2-5-5-3c-1 3-7 3-8 0Z", bottom: "M7 3h10l2 18h-5l-2-11-2 11H5Z",
+    dress: "M9 3c0 3 6 3 6 0l1 6-1 2 4 10H5l4-10-1-2Z", layer: "M8 3 4 6 3 20h4V10v11h4V8l1-1 1 1v13h4V10v10h4L20 6l-4-3-4 4Z",
+    outer: "M8 2 4 5 3 21h4V11v11h10V11v10h4L20 5l-4-3-4 4Z", shoes: "M3 10h6l4 4 7 2c1 .5 1 3 0 3H3Z", accessory: "M5 9h14l1 12H4ZM9 9V7a3 3 0 0 1 6 0v2h-1.5V7a1.5 1.5 0 0 0-3 0v2Z",
+  };
+  function silhouette(item) {
+    const NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg"), p = document.createElementNS(NS, "path");
+    svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("aria-hidden", "true");
+    p.setAttribute("d", SHAPES[item.category] || SHAPES.top); p.setAttribute("fill", item.color);
+    p.setAttribute("stroke", "#0003"); p.setAttribute("stroke-width", ".3"); svg.append(p);
+    return svg;
+  }
   function picture(item) {
-    const box = el("span", { class: "pic" });
-    const dot = el("i", { style: "background:" + item.color });
-    box.append(dot);
+    const box = el("span", { class: "pic" }, silhouette(item));
     if (item.photo_path) photoUrl(item.photo_path).then((u) => box.replaceChildren(el("img", { src: u, alt: "" }))).catch(() => {});
     return box;
   }
-  function piece(item, { on, pressed, note } = {}) {
+  function tile(item, { on, pressed, note } = {}) {
     return el("button", {
-      type: "button", class: "piece" + (item.status === "ok" ? "" : " off"), "aria-label": item.name,
+      type: "button", class: "tile" + (item.status === "ok" ? "" : " off"), "aria-label": item.name + (note ? ", " + note : ""),
       "aria-pressed": pressed == null ? null : String(pressed), on: on || (() => openItem(item)),
-    }, picture(item), el("b", {}, item.name), el("small", {}, note || ""));
+    }, picture(item), note ? el("small", {}, note) : null);
   }
+  function icon(id) {
+    const NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg"), u = document.createElementNS(NS, "use");
+    u.setAttribute("href", "#" + id); svg.setAttribute("aria-hidden", "true"); svg.append(u); return svg;
+  }
+  /* Outfit jako rozložený na posteli: hlavní kusy velké, zbytek menší vedle. */
+  function flatlay(list, { onPiece, isLocked } = {}) {
+    const main = ["top", "dress", "bottom"], side = ["outer", "layer", "shoes", "accessory"];
+    const make = (i) => {
+      const lock = isLocked && isLocked(i.id);
+      return el("button", { type: "button", class: "lay c-" + i.category, "aria-label": i.name + (lock ? ", zůstává" : ""), "aria-pressed": onPiece && isLocked ? String(lock) : null, on: () => (onPiece || openItem)(i) },
+        picture(i), lock ? el("span", { class: "lock" }, icon("i-lock")) : null);
+    };
+    const col = (order) => order.flatMap((c) => list.filter((i) => i.category === c)).map(make);
+    const a = col(main), b = col(side);
+    return el("div", { class: "flatlay" + (b.length ? "" : " solo") }, el("div", { class: "main" }, ...a), b.length ? el("div", { class: "side" }, ...b) : null);
+  }
+
+  /* ---------- hlášky a spodní panel ---------- */
+  let toastTimer = 0, undoFn = null;
+  function toast(text, undo) {
+    clearTimeout(toastTimer); undoFn = undo || null;
+    $("toast").firstElementChild.textContent = text; $("toast").lastElementChild.hidden = !undo; $("toast").hidden = false;
+    toastTimer = setTimeout(() => { $("toast").hidden = true; }, 6000);
+  }
+  $("toast").lastElementChild.addEventListener("click", () => { $("toast").hidden = true; if (undoFn) run(async () => { await undoFn(); render(); }); });
+  let sheetDone = null;
+  function openSheet(title, content, done, okText = "Hotovo") {
+    $("sheetTitle").textContent = title; $("sheetBody").replaceChildren(...content);
+    $("sheetFoot").hidden = !done; $("sheetOk").textContent = okText; sheetDone = done;
+    if (!$("sheet").open) $("sheet").showModal();
+  }
+  $("sheetForm").addEventListener("submit", (e) => { e.preventDefault(); $("sheet").close(); const f = sheetDone; if (f) run(async () => { await f(); render(); }); });
 
   /* ---------- počasí ---------- */
   async function loadWeather() {
@@ -77,16 +120,17 @@
       weather = Object.fromEntries(d.time.map((t, i) => [t, { temp: Math.round(d.temperature_2m_max[i]), rain: d.precipitation_probability_max[i] >= 50 }]));
     } catch { weather = {}; }
   }
-  async function changePlace() {
-    const q = prompt("Pro které město ukazovat počasí?", place.name);
-    if (!q || !q.trim()) return;
-    try {
-      const r = await fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&language=cs&name=" + encodeURIComponent(q.trim()));
+  function changePlace() {
+    const input = el("input", { "aria-label": "Město", value: place.name, autocomplete: "off" });
+    openSheet("Počasí pro město", [input], async () => {
+      const q = input.value.trim(); if (!q) return;
+      const r = await fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&language=cs&name=" + encodeURIComponent(q));
       const g = (await r.json()).results?.[0];
-      if (!g) { alert("Takové město jsem nenašla."); return; }
+      if (!g) { toast("Takové město jsem nenašla."); return; }
       localStorage.setItem("stickies:satnik:misto", JSON.stringify({ name: g.name, lat: g.latitude, lon: g.longitude }));
-      ideas = null; await loadWeather(); render();
-    } catch { alert("Počasí se teď nepodařilo načíst."); }
+      ideas = null; await loadWeather();
+    }, "Uložit");
+    input.select();
   }
   const forecast = (day) => weather[day] ? `${weather[day].temp} °C${weather[day].rain ? ", déšť" : ""}` : "";
 
@@ -99,100 +143,149 @@
     await rest("wardrobe_plan?day=eq." + day, { method: "DELETE" });
     plan = plan.filter((p) => p.day !== day);
   }
-  async function saveOutfit(ids) {
-    const name = prompt("Jak se má outfit jmenovat?", byId(ids).slice(0, 2).map((i) => i.name).join(" + "));
-    if (!name || !name.trim()) return;
-    const [row] = await rest("wardrobe_outfits", { method: "POST", body: { name: name.trim().slice(0, 80), item_ids: ids }, headers: { Prefer: "return=representation" } });
-    outfits.unshift(row); render();
+  const sameSet = (a, b) => a.length === b.length && a.every((x) => b.includes(x));
+  const savedOutfit = (ids) => outfits.find((o) => sameSet(o.item_ids, ids));
+  async function removeOutfit(o) {
+    await rest("wardrobe_outfits?id=eq." + o.id, { method: "DELETE" });
+    outfits = outfits.filter((x) => x.id !== o.id);
+  }
+  async function addOutfit(name, ids) {
+    const [row] = await rest("wardrobe_outfits", { method: "POST", body: { name, item_ids: ids }, headers: { Prefer: "return=representation" } });
+    outfits.unshift(row); return row;
+  }
+  async function toggleSaved(ids) {
+    const had = savedOutfit(ids);
+    if (had) { await removeOutfit(had); toast("Odebráno z outfitů.", () => addOutfit(had.name, had.item_ids)); }
+    else {
+      const row = await addOutfit(byId(ids).slice(0, 2).map((i) => i.name).join(" + ").slice(0, 80), ids);
+      toast("Uloženo mezi outfity.", () => removeOutfit(row));
+    }
+    render();
+  }
+  /* Změna dne s možností vrátit ji zpátky. */
+  async function change(day, ids, worn, message) {
+    const before = plan.find((p) => p.day === day);
+    if (ids.length) await setPlan(day, ids, worn); else await dropPlan(day);
+    if (message) toast(message, () => before ? setPlan(day, before.item_ids, before.worn) : dropPlan(day));
+    render();
   }
 
-  /* ---------- Dnes: jeden návrh najednou ---------- */
+  /* ---------- Dnes: jeden návrh, hlavní akce pod palcem ---------- */
   function think(day) {
     const w = weather[day] || {};
     return L.suggest(items, { temp: w.temp ?? null, rain: !!w.rain, occasion, day, plan, locked, count: 5 });
   }
+  function heart(ids) {
+    const on = !!savedOutfit(ids);
+    return el("button", { type: "button", class: "sq" + (on ? " on" : ""), "aria-pressed": String(on), "aria-label": "Uložit mezi outfity", on: () => run(() => toggleSaved(ids)) }, icon("i-heart"));
+  }
+  function weatherLine(day) {
+    return el("p", { class: "meta" }, el("b", {}, forecast(day) || "počasí nedostupné"), " · ", el("button", { type: "button", class: "link", on: changePlace }, place.name));
+  }
+  function onboarding() {
+    const need = [["top", "Svršek"], ["bottom", "Spodek"], ["shoes", "Boty"]];
+    const have = need.filter(([k]) => items.some((i) => i.category === k)).length;
+    return [el("div", { class: "card onboard" },
+      el("h2", {}, "Tři kusy a máš první outfit"),
+      el("p", { class: "meta" }, `${have} ze 3 hotovo`),
+      ...need.map(([k, t]) => {
+        const done = items.some((i) => i.category === k);
+        return el("button", { type: "button", class: "slot" + (done ? " done" : ""), on: () => openItem(null, k) },
+          el("span", {}, done ? "✓" : "+"), t);
+      }))];
+  }
   function viewToday() {
-    const day = addDays(0), planned = plan.find((p) => p.day === day);
-    const head = el("p", { class: "meta" }, (forecast(day) || "počasí nedostupné") + " · ", el("button", { type: "button", on: changePlace }, place.name));
-    if (planned && byId(planned.item_ids).length) {
-      return [head, el("div", { class: "look" },
-        el("h2", {}, planned.worn ? "Dnes máš na sobě" : "Na dnes máš připraveno"),
-        el("div", { class: "pieces" }, ...byId(planned.item_ids).map((i) => piece(i))),
-        el("div", { class: "row" },
-          !planned.worn && btn("Obléct", () => run(async () => { await setPlan(day, planned.item_ids, true); render(); })),
-          btn("Změnit", () => run(async () => { await dropPlan(day); ideas = null; render(); }), "btn sec")))];
+    const day = addDays(0), planned = plan.find((p) => p.day === day), list = planned ? byId(planned.item_ids) : [];
+    if (list.length) {
+      return {
+        body: [weatherLine(day), el("h2", {}, planned.worn ? "Dnes máš vybráno ✓" : "Na dnes máš připraveno"), flatlay(list)],
+        actions: [btn("Změnit", () => run(async () => { ideas = null; await change(day, [], false, "Outfit na dnes zrušený."); }), "btn sec"),
+          !planned.worn && btn("Beru si to", () => run(() => change(day, planned.item_ids, true, "Zapsáno na dnes.")), "btn grow"), heart(planned.item_ids)],
+      };
     }
-    const occ = chips(el("div", { class: "chips", role: "group", "aria-label": "Příležitost" }), OCC, (k) => occasion === k,
+    if (!["top", "bottom", "dress"].some((c) => items.some((i) => i.category === c)) || items.length < 3) return { body: onboarding() };
+    const occ = chips(el("div", { class: "chips scroll", role: "group", "aria-label": "Kam jdeš" }), OCC, (k) => occasion === k,
       (k) => { occasion = occasion === k ? "" : k; ideas = null; render(); });
     if (!ideas) { ideas = think(day); idea = 0; }
     const o = ideas.outfits[idea % (ideas.outfits.length || 1)];
-    if (!o) return [head, occ, el("div", { class: "empty" }, el("p", {}, items.length ? ideas.missing : "Šatník je prázdný. Začni třemi kusy: svršek, spodek a boty."), btn("Přidat kus", () => openItem()))];
+    if (!o) return { body: [weatherLine(day), occ, el("div", { class: "empty" }, el("p", {}, ideas.missing))] };
     const ids = o.items.map((i) => i.id);
-    return [head, occ, el("div", { class: "look", style: "margin-top:12px" },
-      el("h2", {}, "Zkus tohle"),
-      el("div", { class: "pieces" }, ...o.items.map((i) => piece(i, {
-        pressed: locked.includes(i.id), note: locked.includes(i.id) ? "zůstává" : "",
-        on: () => { locked = locked.includes(i.id) ? locked.filter((x) => x !== i.id) : [...locked, i.id]; render(); },
-      }))),
-      el("p", { class: "meta" }, "Klepni na kus, který chceš nechat, a dej Jiný." + (ideas.missing ? " " + ideas.missing : "")),
-      el("div", { class: "row" },
-        btn("Obléct", () => run(async () => { await setPlan(day, ids, true); locked = []; render(); })),
-        btn("Jiný", () => { idea++; if (idea >= ideas.outfits.length || locked.length) { ideas = think(day); idea = 0; } render(); }, "btn sec"),
-        btn("Uložit", () => run(() => saveOutfit(ids)), "btn sec")))];
+    return {
+      body: [weatherLine(day), occ,
+        flatlay(o.items, {
+          isLocked: (id) => locked.includes(id),
+          onPiece: (i) => { locked = locked.includes(i.id) ? locked.filter((x) => x !== i.id) : [...locked, i.id]; render(); },
+        }),
+        el("p", { class: "hint" }, locked.length ? "Zamčené kusy zůstanou. Zbytek vyměníš tlačítkem Jiný." : "Líbí se ti jeden kus? Klepni na něj a zůstane."),
+        ideas.missing ? el("p", { class: "hint" }, ideas.missing) : null],
+      actions: [
+        el("button", { type: "button", class: "btn sec", on: () => { idea++; if (idea >= ideas.outfits.length || locked.length) { ideas = think(day); idea = 0; } render(); } }, icon("i-next"), "Jiný"),
+        btn("Beru si to", () => run(async () => { locked = []; await change(day, ids, true, "Zapsáno na dnes."); }), "btn grow"),
+        heart(ids)],
+    };
   }
 
-  /* ---------- Týden ---------- */
+  /* ---------- Týden: řádek na den, klepnutím upravíš ---------- */
+  function suggestDay(day, soon) {
+    const w = weather[day] || {};
+    const r = L.suggest(items, { temp: w.temp ?? null, rain: !!w.rain, occasion, day, plan: soon, count: 1 });
+    return r.outfits.length ? r.outfits[0].items.map((i) => i.id) : null;
+  }
+  async function fillWeek() {
+    const added = [];
+    for (let n = 0; n < 7; n++) {
+      const day = addDays(n); if (plan.some((p) => p.day === day)) continue;
+      const ids = suggestDay(day, plan.filter((x) => x.day < day).map((x) => ({ ...x, worn: true }))); // naplánované dny se počítají do střídání
+      if (ids) { await setPlan(day, ids); added.push(day); }
+    }
+    toast(added.length ? `Doplněno dní: ${added.length}.` : "Nebylo co doplnit.", added.length ? async () => { for (const d of added) await dropPlan(d); } : null);
+    render();
+  }
   function viewWeek() {
-    const days = [...Array(7).keys()].map((n) => {
+    const rows = [...Array(7).keys()].map((n) => {
       const day = addDays(n), p = plan.find((x) => x.day === day), list = p ? byId(p.item_ids) : [];
-      const name = n === 0 ? "Dnes" : n === 1 ? "Zítra" : new Date(day + "T12:00").toLocaleDateString("cs-CZ", { weekday: "long", day: "numeric", month: "numeric" });
-      return el("div", { class: "day" },
-        el("header", {}, el("b", {}, name), el("span", {}, forecast(day))),
-        list.length ? el("div", { class: "pieces" }, ...list.map((i) => piece(i))) : null,
-        el("div", { class: "row" },
-          btn(list.length ? "Upravit" : "Vybrat", () => pickItems(name, list.map((i) => i.id), (ids) => ids.length ? setPlan(day, ids, p?.worn) : dropPlan(day)), "btn sec"),
-          !list.length && btn("Navrhnout", () => run(async () => {
-            const w = weather[day] || {};
-            const soon = plan.filter((x) => x.day < day).map((x) => ({ ...x, worn: true })); // už naplánované dny se taky počítají do střídání
-            const r = L.suggest(items, { temp: w.temp ?? null, rain: !!w.rain, occasion, day, plan: soon, count: 1 });
-            if (!r.outfits.length) { alert(r.missing); return; }
-            await setPlan(day, r.outfits[0].items.map((i) => i.id)); render();
-          }), "btn sec")));
+      const date = new Date(day + "T12:00");
+      const name = n === 0 ? "Dnes" : n === 1 ? "Zítra" : date.toLocaleDateString("cs-CZ", { weekday: "long" });
+      return el("button", { type: "button", class: "day", on: () => pickItems(name, list.map((i) => i.id), (ids) => change(day, ids, p?.worn, "Upraveno.")) },
+        el("span", { class: "when" }, el("b", {}, name), el("small", {}, `${date.getDate()}. ${date.getMonth() + 1}.`), el("small", {}, weather[day] ? `${weather[day].temp} °C${weather[day].rain ? " ☂" : ""}` : "")),
+        list.length ? el("span", { class: "strip" }, ...list.slice(0, 4).map(picture), list.length > 4 ? el("small", {}, "+" + (list.length - 4)) : null)
+          : el("span", { class: "strip blank" }, "Vybrat"));
     });
-    return [...days, el("div", { class: "row" }, btn("Sbalit na cestu", packing, "btn sec"))];
+    return { body: rows, actions: [btn("Sbalit", packing, "btn sec"), btn("Doplnit prázdné dny", () => run(fillWeek), "btn grow")] };
   }
 
-  /* Seznam na sbalení: všechny kusy z naplánovaných dnů ve zvoleném počtu dní od dneška. Zaškrtnutí drží tohle zařízení. */
+  /* Seznam na sbalení z naplánovaných dnů. Zaškrtnutí drží tohle zařízení. */
   function packing() {
-    const n = Math.floor(Number(prompt("Na kolik dní od dneška balíš? (1 až 14)", "3")));
-    if (!(n >= 1)) return;
-    const from = addDays(0), to = addDays(Math.min(n, 14) - 1);
-    const list = byId([...new Set(plan.filter((p) => p.day >= from && p.day <= to).flatMap((p) => p.item_ids))]);
+    let n = 3;
+    const out = el("div", {}), pickDays = el("div", { class: "chips", role: "group", "aria-label": "Počet dní" });
     let done = [];
     try { done = JSON.parse(localStorage.getItem("stickies:satnik:baleni")) || []; } catch { /* nic */ }
-    $("pickTitle").textContent = "Na sbalení";
-    $("pickBody").replaceChildren(...(list.length ? list.map((i) => {
-      const box = el("input", { type: "checkbox" }); box.checked = done.includes(i.id);
-      box.addEventListener("change", () => {
-        done = box.checked ? [...done, i.id] : done.filter((x) => x !== i.id);
-        try { localStorage.setItem("stickies:satnik:baleni", JSON.stringify(done)); } catch { /* plné úložiště */ }
-      });
-      return el("label", { class: "check" }, box, i.name);
-    }) : [el("p", { class: "meta" }, "Na tyhle dny nemáš nic naplánovaného.")]));
-    pickDone = () => {};
-    $("pickDlg").showModal();
+    const paint = () => {
+      chips(pickDays, [[2, "2 dny"], [3, "3 dny"], [5, "5 dní"], [7, "Týden"]], (k) => n === k, (k) => { n = k; paint(); });
+      const from = addDays(0), to = addDays(n - 1);
+      const list = byId([...new Set(plan.filter((p) => p.day >= from && p.day <= to).flatMap((p) => p.item_ids))]);
+      out.replaceChildren(...(list.length ? list.map((i) => {
+        const box = el("input", { type: "checkbox" }); box.checked = done.includes(i.id);
+        box.addEventListener("change", () => {
+          done = box.checked ? [...done, i.id] : done.filter((x) => x !== i.id);
+          try { localStorage.setItem("stickies:satnik:baleni", JSON.stringify(done)); } catch { /* plné úložiště */ }
+        });
+        return el("label", { class: "pack" }, box, picture(i), el("span", {}, i.name));
+      }) : [el("p", { class: "meta" }, "Na tyhle dny nemáš nic naplánovaného.")]));
+    };
+    paint();
+    openSheet("Na sbalení", [pickDays, out], null);
   }
 
   /* ---------- Oblečení ---------- */
   function viewItems() {
     const counts = L.wearCounts(plan);
+    const used = CATS.filter(([k]) => items.some((i) => i.category === k));
     const list = items.filter((i) => !filter || i.category === filter);
-    const f = chips(el("div", { class: "chips", role: "group", "aria-label": "Typ" }), CATS, (k) => filter === k, (k) => { filter = filter === k ? "" : k; render(); });
-    if (!list.length) return [f, el("div", { class: "empty" }, el("p", {}, "Tady zatím nic není."), btn("Přidat kus", () => openItem()))];
-    return [f, filter ? null : stats(counts), el("p", { class: "meta" }, `Kusů: ${list.length}`),
-      el("div", { class: "pieces" }, ...list.map((i) => piece(i, { note: i.status !== "ok" ? label(STATUS, i.status) : counts.get(i.id) ? `nošeno ${counts.get(i.id)}×` : "" })))];
+    if (!items.length) return { body: onboarding() };
+    const f = chips(el("div", { class: "chips scroll", role: "group", "aria-label": "Typ" }), [["", `Vše ${items.length}`], ...used], (k) => filter === k, (k) => { filter = k; render(); });
+    return { body: [f, el("div", { class: "grid" }, ...list.map((i) => tile(i, { note: i.status !== "ok" ? label(STATUS, i.status) : "" }))), filter ? null : stats(counts)] };
   }
-
   function stats(counts) {
     if (!counts.size) return null; // bez nošení není co počítat
     const worn = items.filter((i) => counts.get(i.id));
@@ -200,7 +293,7 @@
     const idle = items.filter((i) => !counts.get(i.id) && i.status === "ok");
     const perWear = worn.filter((i) => i.price > 0).map((i) => [i, Math.round(i.price / counts.get(i.id))]).sort((a, b) => b[1] - a[1]).slice(0, 3);
     const line = (t, v) => el("p", { class: "meta" }, el("b", {}, t + ": "), v);
-    return el("details", { class: "look" }, el("summary", {}, `Nošení: ${Math.round((worn.length / items.length) * 100)} % šatníku`),
+    return el("details", { class: "card" }, el("summary", {}, `Nosíš ${Math.round((worn.length / items.length) * 100)} % šatníku`),
       line("Nejčastěji", top.map((i) => `${i.name} (${counts.get(i.id)}×)`).join(", ")),
       idle.length ? line("Ještě nenošené", idle.slice(0, 8).map((i) => i.name).join(", ") + (idle.length > 8 ? ` a další (${idle.length - 8})` : "")) : null,
       perWear.length ? line("Nejdražší obléknutí", perWear.map(([i, c]) => `${i.name} ${c} Kč`).join(", ")) : null);
@@ -208,43 +301,51 @@
 
   /* ---------- Outfity ---------- */
   function viewOutfits() {
-    const add = btn("Složit vlastní", () => pickItems("Nový outfit", [], (ids) => ids.length ? saveOutfit(ids) : null), "btn sec");
-    if (!outfits.length) return [el("div", { class: "empty" }, el("p", {}, "Uložené outfity se ukážou tady."), add)];
-    return [el("div", { class: "row", style: "margin:0 0 12px" }, add), ...outfits.map((o) => el("div", { class: "look" },
-      el("h2", {}, o.name),
-      el("div", { class: "pieces" }, ...byId(o.item_ids).map((i) => piece(i))),
-      el("div", { class: "row" },
-        btn("Obléct dnes", () => run(async () => { await setPlan(addDays(0), o.item_ids, true); tab = "today"; render(); })),
-        btn("Smazat", () => run(async () => {
-          if (!confirm(`Smazat outfit „${o.name}“?`)) return;
-          await rest("wardrobe_outfits?id=eq." + o.id, { method: "DELETE" });
-          outfits = outfits.filter((x) => x.id !== o.id); render();
-        }), "btn sec"))))];
+    const add = () => pickItems("Nový outfit", [], async (ids) => { if (ids.length) await addOutfit(byId(ids).slice(0, 2).map((i) => i.name).join(" + ").slice(0, 80), ids); });
+    if (!outfits.length) return { body: [el("div", { class: "empty" }, el("p", {}, "Outfit, který se ti povede, si ulož srdíčkem. Najdeš ho tady.")), items.length ? btn("Složit vlastní", add, "btn wide sec") : null] };
+    return {
+      body: [el("div", { class: "looks" }, ...outfits.map((o) => el("button", { type: "button", class: "lookcard", on: () => openOutfit(o) },
+        el("span", { class: "mosaic" }, ...byId(o.item_ids).slice(0, 4).map(picture)), el("span", {}, o.name))))],
+      actions: [btn("Složit vlastní", add, "btn grow sec")],
+    };
+  }
+  function openOutfit(o) {
+    const name = el("input", { "aria-label": "Název outfitu", value: o.name, maxlength: "80" });
+    openSheet("Outfit", [flatlay(byId(o.item_ids), { onPiece: () => {} }), name,
+      btn("Smazat outfit", () => run(async () => { $("sheet").close(); await removeOutfit(o); toast("Outfit smazaný.", () => addOutfit(o.name, o.item_ids)); render(); }), "btn danger")],
+    async () => {
+      const t = name.value.trim();
+      if (t && t !== o.name) { await rest("wardrobe_outfits?id=eq." + o.id, { method: "PATCH", body: { name: t } }); o.name = t; }
+      await change(addDays(0), o.item_ids, true, "Zapsáno na dnes."); tab = "today";
+    }, "Vzít si dnes");
   }
 
   function render() {
-    for (const b of $("tabs").children) b.setAttribute("aria-selected", String(b.dataset.tab === tab));
+    for (const b of $("tabs").querySelectorAll("[data-tab]")) b.setAttribute("aria-current", b.dataset.tab === tab ? "page" : "false");
     const views = { today: viewToday, week: viewWeek, items: viewItems, outfits: viewOutfits };
-    $("view").replaceChildren(...views[tab]());
+    const v = views[tab]();
+    $("title").textContent = { today: "Dnes", week: "Týden", items: "Oblečení", outfits: "Outfity" }[tab];
+    $("view").replaceChildren(...v.body.filter(Boolean));
+    const acts = (v.actions || []).filter(Boolean);
+    $("actions").replaceChildren(...acts); $("actions").hidden = !acts.length;
+    document.body.classList.toggle("has-dock", !!acts.length);
   }
 
   /* ---------- výběr kusů ---------- */
-  let pickDone = null;
   function pickItems(title, start, done) {
     let sel = [...start];
-    const paint = () => $("pickBody").replaceChildren(...CATS.map(([k, t]) => {
+    const host = el("div", {});
+    const paint = () => host.replaceChildren(...CATS.map(([k, t]) => {
       const list = items.filter((i) => i.category === k);
       if (!list.length) return "";
-      return el("div", {}, el("label", {}, t), el("div", { class: "pieces" }, ...list.map((i) => piece(i, {
-        pressed: sel.includes(i.id),
+      return el("div", {}, el("label", {}, t), el("div", { class: "grid" }, ...list.map((i) => tile(i, {
+        pressed: sel.includes(i.id), note: i.status !== "ok" ? label(STATUS, i.status) : "",
         on: () => { sel = sel.includes(i.id) ? sel.filter((x) => x !== i.id) : [...sel, i.id]; paint(); },
       }))));
     }));
-    $("pickTitle").textContent = title; paint();
-    pickDone = () => done(sel);
-    $("pickDlg").showModal();
+    paint();
+    openSheet(title, items.length ? [host] : [el("p", { class: "meta" }, "Nejdřív přidej oblečení.")], () => done(sel));
   }
-  $("pickOk").addEventListener("click", () => run(async () => { $("pickDlg").close(); await pickDone(); render(); }));
 
   /* ---------- formulář kusu ---------- */
   let form = null, source = null;
@@ -254,20 +355,43 @@
     chips($("fOcc"), OCC, (k) => form.occasions.includes(k), (k) => { form.occasions = form.occasions.includes(k) ? form.occasions.filter((x) => x !== k) : [...form.occasions, k]; paintForm(); });
     chips($("fStatus"), STATUS, (k) => form.status === k, (k) => { form.status = k; paintForm(); });
   }
+  let queue = [], total = 0;
   function showPhoto(url) {
     $("photoBtn").classList.toggle("has", !!url);
-    $("photoBtn").replaceChildren(url ? el("img", { src: url, alt: "Fotka kusu" }) : el("span", {}, "Vyfotit nebo vybrat fotku"));
+    $("photoBtn").replaceChildren(url ? el("img", { src: url, alt: "Fotka kusu" }) : el("span", {}, el("b", {}, "Vyfotit nebo vybrat"), el("small", {}, "Můžeš označit víc fotek najednou")));
   }
-  function openItem(item) {
-    form = item ? { ...item, occasions: [...item.occasions] } : { name: "", category: filter || "top", warmth: "all", occasions: [], status: "ok", color: "#888888", photo_path: null };
-    source = null;
-    $("itemTitle").textContent = item ? "Upravit kus" : "Nový kus";
-    $("fName").value = form.name; $("fPrice").value = form.price ?? ""; $("fColor").value = form.color; $("cut").checked = false; $("err").textContent = ""; $("save").disabled = false;
-    $("del").hidden = !item; $("statusLabel").hidden = !item; $("fStatus").hidden = !item;
+  function fill(item, preset) {
+    form = item ? { ...item, occasions: [...item.occasions] } : { name: "", category: preset || "top", warmth: "all", occasions: [], status: "ok", color: "#888888", photo_path: null };
+    source = null; photoBlob = null;
+    $("itemTitle").textContent = item ? "Upravit kus" : total > 1 ? `Kus ${total - queue.length} z ${total}` : "Nový kus";
+    $("fName").value = form.name; $("fColor").value = form.color; $("fPrice").value = form.price ?? ""; $("err").textContent = ""; $("save").disabled = false;
+    $("save").textContent = queue.length ? "Uložit a další" : "Uložit";
+    $("del").hidden = !item; $("statusLabel").hidden = !item; $("fStatus").hidden = !item; $("skip").hidden = !queue.length; $("cutRow").hidden = true;
     showPhoto(null); paintForm();
+  }
+  function openItem(item, preset) {
+    queue = []; total = 0; $("cut").checked = false; $("more").open = false;
+    fill(item, preset || (filter || "top"));
     if (item?.photo_path) photoUrl(item.photo_path).then((u) => { if (form.id === item.id && !source) showPhoto(u); }).catch(() => {});
     $("itemDlg").showModal();
   }
+  /* Další fotka z dávky: typ a sezona zůstávají z předchozí, kusy se obvykle fotí po hromádkách. */
+  function nextInQueue() {
+    const keep = { category: form.category, warmth: form.warmth };
+    const file = queue.shift();
+    fill(null, keep.category); form.warmth = keep.warmth; paintForm();
+    source = file; onPhoto();
+    $("itemForm").querySelector(".sbody").scrollTop = 0;
+  }
+  $("skip").addEventListener("click", nextInQueue);
+  const colorName = (hex) => {
+    const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+    if (mx - mn < 28) return mx < 70 ? "černá" : mn > 200 ? "bílá" : "šedá";
+    const d = mx - mn, h = 60 * (mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4);
+    if (h < 15 || h >= 345) return "červená";
+    if (h < 45) return mx < 160 ? "hnědá" : d < 90 ? "béžová" : "oranžová";
+    return h < 70 ? "žlutá" : h < 170 ? "zelená" : h < 255 ? (mx < 120 ? "tmavě modrá" : "modrá") : h < 295 ? "fialová" : "růžová";
+  };
 
   /* Pozadí: od okrajů vybarví průhledností vše, co se podobá barvě rohů. Stačí na zeď nebo prostěradlo. */
   function cutBackground(ctx, w, h) {
@@ -317,17 +441,27 @@
       if (color) $("fColor").value = color;
       // Safari neumí zapsat WebP a vrátí PNG, to úložiště taky bere
       photoBlob = await new Promise((r) => cv.toBlob(r, "image/webp", 0.82));
+      $("cutRow").hidden = false;
       showPhoto(cv.toDataURL("image/png"));
     } finally { URL.revokeObjectURL(url); }
   }
   $("photoBtn").addEventListener("click", () => $("file").click());
   const onPhoto = () => source && processPhoto().catch(() => { source = null; $("err").textContent = "Fotku se nepodařilo načíst."; });
-  $("file").addEventListener("change", () => { source = $("file").files[0] || null; $("file").value = ""; onPhoto(); });
+  $("file").addEventListener("change", () => {
+    const files = [...$("file").files]; $("file").value = "";
+    if (!files.length) return;
+    source = files[0];
+    if (!form.id && files.length > 1) {
+      queue = files.slice(1); total = files.length;
+      $("itemTitle").textContent = `Kus 1 z ${total}`; $("save").textContent = "Uložit a další"; $("skip").hidden = false;
+    }
+    onPhoto();
+  });
   $("cut").addEventListener("change", onPhoto);
 
   $("itemForm").addEventListener("submit", async (e) => {
     e.preventDefault(); $("err").textContent = "";
-    const name = $("fName").value.trim() || label(CATS, form.category);
+    const name = $("fName").value.trim() || `${label(CATS, form.category)} (${colorName($("fColor").value)})`;
     $("save").disabled = true;
     try {
       const row = { name, category: form.category, warmth: form.warmth, occasions: form.occasions, status: form.status, color: $("fColor").value, photo_path: form.photo_path, price: $("fPrice").value === "" ? null : Math.max(0, Number($("fPrice").value)) };
@@ -340,7 +474,9 @@
       const [saved] = await rest("wardrobe_items" + (form.id ? "?id=eq." + form.id : ""), { method: form.id ? "PATCH" : "POST", body: row, headers: { Prefer: "return=representation" } });
       if (old && old !== saved.photo_path) StickiesCloud.storage("wardrobe/" + old, { method: "DELETE" }).catch(() => {});
       items = form.id ? items.map((i) => (i.id === saved.id ? saved : i)) : [saved, ...items];
-      ideas = null; $("itemDlg").close(); render();
+      ideas = null; render();
+      if (queue.length) nextInQueue(); else { $("itemDlg").close(); toast(total > 1 ? "Všechny kusy uložené." : "Uloženo."); }
+      return;
     } catch (err) { $("err").textContent = "Nepovedlo se uložit: " + err.message; }
     $("save").disabled = false;
   });
@@ -357,7 +493,7 @@
   for (const b of document.querySelectorAll("[data-close]")) b.addEventListener("click", () => b.closest("dialog").close());
 
   /* ---------- start ---------- */
-  $("tabs").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { tab = b.dataset.tab; render(); } });
+  $("tabs").addEventListener("click", (e) => { const b = e.target.closest("[data-tab]"); if (b) { tab = b.dataset.tab; filter = ""; $("toast").hidden = true; render(); scrollTo(0, 0); } });
   $("add").addEventListener("click", () => openItem());
   if (!StickiesCloud.session()) { $("login").hidden = false; return; }
   (async () => {
@@ -373,7 +509,7 @@
       if (e.status === 401) { $("status").textContent = ""; $("login").hidden = false; } else fail(e);
       return;
     }
-    $("status").textContent = ""; $("tabs").hidden = false; $("add").hidden = false;
+    $("status").textContent = ""; $("tabs").hidden = false;
     render();
   })();
 })();

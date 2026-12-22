@@ -10,59 +10,64 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/favicon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=2">
-<link rel="stylesheet" href="satnik.css?v=1">
+<link rel="stylesheet" href="satnik.css?v=2">
 </head>
 <body>
+<svg hidden xmlns="http://www.w3.org/2000/svg"><symbol id="i-today" viewBox="0 0 24 24"><path d="M12 3.5v2M12 18.500v2M3.500 12h2M18.500 12h2M6 6l1.4 1.4M16.600 16.600 18 18M6 18l1.4-1.4M16.600 7.400 18 6"/><circle cx="12" cy="12" r="3.6"/></symbol><symbol id="i-week" viewBox="0 0 24 24"><rect x="4" y="5.500" width="16" height="14.500" rx="3"/><path d="M4 10h16M8.500 3.500v4M15.500 3.500v4"/></symbol><symbol id="i-items" viewBox="0 0 24 24"><path d="M10 7.500a2 2 0 1 1 2 2v2l8 5.500c.9.700.5 2-.7 2H4.700c-1.200 0-1.600-1.3-.7-2l8-5.500"/></symbol><symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 19.500s-7.500-4.6-7.500-10A4 4 0 0 1 12 7.300a4 4 0 0 1 7.500 2.2c0 5.400-7.500 10-7.500 10Z"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="6" y="11" width="12" height="9" rx="2"/><path d="M8.500 11V8a3.500 3.500 0 0 1 7 0v3"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/></symbol></svg>
 <header class="top">
   <a class="back" href="index.html#/aplikace">‹ Aplikace</a>
-  <div class="headrow">
-    <h1>Šatník <span id="status" role="status"></span></h1>
-    <button id="add" class="round" type="button" aria-label="Přidat kus oblečení" hidden>+</button>
-  </div>
-  <nav class="seg" id="tabs" aria-label="Části šatníku" hidden>
-    <button type="button" data-tab="today">Dnes</button>
-    <button type="button" data-tab="week">Týden</button>
-    <button type="button" data-tab="items">Oblečení</button>
-    <button type="button" data-tab="outfits">Outfity</button>
-  </nav>
+  <div class="headrow"><h1 id="title">Šatník</h1><span id="status" role="status"></span></div>
 </header>
 
 <main>
   <div class="empty" id="login" hidden><p>Nejdřív se přihlas ve Stickies.</p><a class="btn" href="index.html">Přihlásit</a></div>
-  <section id="view" aria-live="polite"></section>
+  <section id="view"></section>
 </main>
+
+<div class="dock" id="actions" hidden></div>
+<nav class="tabbar" id="tabs" aria-label="Části šatníku" hidden>
+  <button type="button" data-tab="today"><svg><use href="#i-today"/></svg>Dnes</button>
+  <button type="button" data-tab="week"><svg><use href="#i-week"/></svg>Týden</button>
+  <button type="button" id="add" class="fab" aria-label="Přidat oblečení"><svg><use href="#i-plus"/></svg></button>
+  <button type="button" data-tab="items"><svg><use href="#i-items"/></svg>Oblečení</button>
+  <button type="button" data-tab="outfits"><svg><use href="#i-heart"/></svg>Outfity</button>
+</nav>
+<div class="toast" id="toast" role="status" hidden><span></span><button type="button">Zpět</button></div>
 
 <dialog id="itemDlg" aria-labelledby="itemTitle">
   <form id="itemForm" novalidate>
-    <h2 id="itemTitle">Nový kus</h2>
-    <button type="button" class="photo" id="photoBtn"><span>Vyfotit nebo vybrat fotku</span></button>
-    <input type="file" id="file" accept="image/*" hidden>
-    <label class="check"><input type="checkbox" id="cut"> Odstranit jednobarevné pozadí</label>
-    <label for="fName">Název</label><input id="fName" maxlength="80" autocomplete="off" placeholder="např. bílá košile">
-    <label>Typ</label><div class="chips" id="fCat"></div>
-    <label>Kdy ho nosíš</label><div class="chips" id="fWarm"></div>
-    <label>Na co (nic nevybráno = na všechno)</label><div class="chips" id="fOcc"></div>
-    <label for="fColor">Barva (pozná se z fotky)</label><input type="color" id="fColor" value="#888888">
-    <label for="fPrice">Cena v Kč (volitelné, pro cenu za obléknutí)</label><input id="fPrice" type="number" inputmode="numeric" min="0" step="1">
-    <label id="statusLabel">Stav</label><div class="chips" id="fStatus"></div>
-    <p class="err" id="err" role="alert"></p>
-    <div class="row"><button class="btn" type="submit" id="save">Uložit</button><button class="btn sec" type="button" data-close>Zavřít</button></div>
-    <button class="btn danger" type="button" id="del">Smazat kus</button>
+    <div class="shead"><button type="button" class="link" data-close>Zavřít</button><h2 id="itemTitle">Nový kus</h2><button type="button" class="link" id="skip">Přeskočit</button></div>
+    <div class="sbody">
+      <button type="button" class="photo" id="photoBtn"></button>
+      <input type="file" id="file" accept="image/*" multiple hidden>
+      <label class="check" id="cutRow" hidden><input type="checkbox" id="cut"> Odstranit jednobarevné pozadí</label>
+      <label>Co to je</label><div class="chips" id="fCat"></div>
+      <label>Kdy ho nosíš</label><div class="chips" id="fWarm"></div>
+      <label id="statusLabel">Kde je</label><div class="chips" id="fStatus"></div>
+      <details id="more"><summary>Víc údajů (nepovinné)</summary>
+        <label for="fName">Název</label><input id="fName" maxlength="80" autocomplete="off" placeholder="doplní se sám">
+        <label>Na co (nic = na všechno)</label><div class="chips" id="fOcc"></div>
+        <label for="fColor">Barva</label><input type="color" id="fColor" value="#888888">
+        <label for="fPrice">Cena v Kč</label><input id="fPrice" type="number" inputmode="numeric" min="0" step="1">
+        <button class="btn danger" type="button" id="del">Smazat kus</button>
+      </details>
+    </div>
+    <div class="sfoot"><p class="err" id="err" role="alert"></p><button class="btn wide" type="submit" id="save">Uložit</button></div>
   </form>
 </dialog>
 
-<dialog id="pickDlg" aria-labelledby="pickTitle">
-  <div class="sheetbody">
-    <h2 id="pickTitle"></h2>
-    <div id="pickBody"></div>
-    <div class="row"><button class="btn" type="button" id="pickOk">Hotovo</button><button class="btn sec" type="button" data-close>Zavřít</button></div>
-  </div>
+<dialog id="sheet" aria-labelledby="sheetTitle">
+  <form id="sheetForm" method="dialog">
+    <div class="shead"><button type="button" class="link" data-close>Zavřít</button><h2 id="sheetTitle"></h2><span></span></div>
+    <div class="sbody" id="sheetBody"></div>
+    <div class="sfoot" id="sheetFoot"><button class="btn wide" type="submit" id="sheetOk">Hotovo</button></div>
+  </form>
 </dialog>
 
 <noscript><p style="padding:16px">Aplikace potřebuje zapnutý JavaScript.</p></noscript>
 <script src="cloud.js?v=5"></script>
 <script src="satnik-logic.js?v=1"></script>
-<script src="satnik.js?v=1"></script>
+<script src="satnik.js?v=2"></script>
 <script>if("serviceWorker" in navigator&&location.protocol.startsWith("http")){navigator.serviceWorker.register("sw.js").then(function(r){r.update()}).catch(function(){})}</script>
 </body>
 </html>
