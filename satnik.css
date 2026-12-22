@@ -1,0 +1,126 @@
+/* Šatník: stejný klidný Apple styl jako Karty, akcent teal jako ve Stickies. */
+:root{color-scheme:dark;--bg:#000;--surface:#1c1c1e;--btn:#2c2c2e;--line:#38383a;--text:#fff;--muted:#a1a1a6;--accent:#008575;--danger:#ff8a9a;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,system-ui,sans-serif}
+html[data-theme="light"]{color-scheme:light;--bg:#efeee9;--surface:#fff;--btn:#e2e0d8;--line:#d6d4cb;--text:#1c1c1e;--muted:#62615c;--danger:#c0273f}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100dvh;background:var(--bg);color:var(--text);font:16px/1.45 var(--font);padding-bottom:calc(48px + env(safe-area-inset-bottom))}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:disabled{opacity:.55}
+button:active{opacity:.75}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+body{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+body.has-dock{padding-bottom:calc(172px + env(safe-area-inset-bottom))}
+.top,main{max-width:560px;margin:0 auto;padding:0 16px}
+.top{padding-top:calc(8px + env(safe-area-inset-top))}
+.back{display:inline-flex;align-items:center;min-height:44px;color:var(--muted);text-decoration:none;font-size:15px}
+.headrow{display:flex;justify-content:space-between;align-items:baseline}
+h1{margin:0 0 4px;font-size:32px;letter-spacing:-.025em}
+h2{font-size:19px;margin:8px 0;letter-spacing:-.01em}
+#status{font-size:13px;color:var(--muted)}
+.meta{color:var(--muted);font-size:14px;margin:6px 0 10px}
+.meta b{color:var(--text);font-weight:600}
+.hint{color:var(--muted);font-size:13px;text-align:center;margin:8px 0}
+.link{background:none;border:0;padding:0;min-height:32px;color:var(--muted);font-size:inherit}
+.meta .link{text-decoration:underline}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips.scroll{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px 12px;padding:2px 16px}
+.chips button{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:99px;background:var(--btn);font-size:14px}
+.chips [aria-pressed="true"]{background:var(--text);color:var(--bg);font-weight:600}
+.card,.day,.lookcard{background:var(--surface);border-radius:20px}
+.card{padding:16px;margin-top:12px}
+.empty{text-align:center;color:var(--muted);padding:40px 16px}
+
+/* obrázek kusu: vždy na bílé, ať ladí i výřezy */
+.pic{display:grid;place-items:center;width:100%;height:100%;min-width:0;min-height:0;overflow:hidden}
+.pic img{width:100%;height:100%;object-fit:contain}
+.pic svg{width:78%;height:78%}
+
+/* outfit */
+.flatlay{display:grid;grid-template-columns:1.7fr 1fr;gap:4px;background:#fff;border-radius:24px;padding:10px;height:min(44dvh,420px);min-height:260px}
+.flatlay.solo{grid-template-columns:1fr}
+.flatlay .main,.flatlay .side{display:flex;flex-direction:column;justify-content:center;gap:4px;min-height:0}
+.lay{position:relative;flex:1 1 0;min-height:0;border:2px solid transparent;border-radius:16px;background:none;padding:4px}
+.side .lay{max-height:33%}
+.lay[aria-pressed="true"]{border-color:var(--accent);background:#0085750f}
+.lock{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;background:var(--accent);display:grid;place-items:center}
+.lock svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round}
+
+/* spodní akce a lišta */
+.dock{position:fixed;left:0;right:0;bottom:calc(76px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;padding:10px 16px;display:flex;gap:8px;z-index:5;background:linear-gradient(transparent,var(--bg) 30%)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:52px;padding:0 20px;border:0;border-radius:99px;background:var(--accent);color:#fff;font-weight:600;text-decoration:none}
+.btn.grow{flex:1}
+.btn.wide{width:100%}
+.btn.sec{background:var(--btn);color:var(--text);font-weight:500}
+.btn.danger{background:none;color:var(--danger);width:100%;margin-top:12px}
+.btn svg,.sq svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sq{width:52px;height:52px;flex:none;border-radius:50%;border:0;background:var(--btn);display:grid;place-items:center}
+.sq.on{color:var(--accent)}
+.sq.on svg{fill:currentColor}
+.tabbar{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:536px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;height:64px;border-radius:24px;background:var(--surface);box-shadow:0 8px 28px #0000002e;z-index:6}
+.tabbar button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px;justify-content:center;font-size:11px;color:var(--muted)}
+.tabbar svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabbar [aria-current="page"]{color:var(--accent);font-weight:600}
+.tabbar .fab{width:54px;height:54px;justify-self:center;border-radius:50%;background:var(--accent);color:#fff}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(152px + env(safe-area-inset-bottom));max-width:528px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:4px 8px 4px 18px;border-radius:16px;background:var(--text);color:var(--bg);z-index:7;font-size:14px}
+.toast button{border:0;background:none;color:inherit;font-weight:700;min-height:44px;padding:0 12px}
+
+/* mřížky */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{position:relative;aspect-ratio:1;border:3px solid transparent;border-radius:16px;background:#fff;padding:4px;min-width:0}
+.tile[aria-pressed="true"]{border-color:var(--accent)}
+.tile[aria-pressed="true"]::after{content:"✓";position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:14px;line-height:24px}
+.tile.off .pic{opacity:.35}
+.tile small{position:absolute;left:6px;bottom:6px;font-size:11px;padding:2px 8px;border-radius:99px;background:#1c1c1ecc;color:#fff}
+.looks{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.lookcard{border:0;padding:8px;display:flex;flex-direction:column;gap:6px;text-align:left;font-size:13px;min-width:0}
+.lookcard>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mosaic{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;aspect-ratio:1;background:#fff;border-radius:14px;padding:4px;gap:4px}
+
+/* týden */
+.day{display:flex;align-items:center;gap:10px;width:100%;border:0;padding:10px 12px;margin-bottom:8px;text-align:left}
+.when{display:flex;flex-direction:column;width:76px;flex:none}
+.when b{text-transform:capitalize;font-size:15px}
+.when small{color:var(--muted);font-size:12px}
+.strip{display:flex;align-items:center;gap:6px;flex:1;min-width:0;height:60px}
+.strip .pic{width:56px;height:56px;flex:none;background:#fff;border-radius:12px}
+.strip.blank{justify-content:center;border:1.5px dashed var(--line);border-radius:14px;color:var(--muted);font-size:14px}
+
+/* první kroky */
+.onboard h2{margin-top:0}
+.slot{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;margin-top:8px;padding:0 16px;border:1.5px dashed var(--line);border-radius:16px;background:none;text-align:left;font-weight:600}
+.slot span{width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:19px}
+.slot.done{border-style:solid;color:var(--muted)}
+
+/* panely zdola */
+dialog{width:100%;max-width:560px;max-height:92dvh;margin:auto auto 0;padding:0;border:0;border-radius:24px 24px 0 0;background:var(--surface);color:var(--text)}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:#0009}
+dialog form{display:flex;flex-direction:column;min-height:0;max-height:92dvh}
+.shead{display:grid;grid-template-columns:90px 1fr 90px;align-items:center;padding:8px 16px}
+.shead h2{margin:0;font-size:17px;text-align:center}
+.shead .link{justify-self:start;min-height:44px;font-size:15px}
+.shead .link:last-child{justify-self:end}
+.sbody{overflow:auto;padding:4px 16px 16px;min-height:0}
+.sfoot{padding:8px 16px calc(16px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.sbody>.flatlay{height:320px;min-height:320px;margin-bottom:12px;border:1px solid var(--line)}
+.sbody .tile,.sbody .flatlay{box-shadow:0 0 0 1px var(--line)}
+label{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px}
+label.check,label.pack{display:flex;gap:12px;align-items:center;min-height:48px;margin:6px 0;color:var(--text);font-size:15px}
+label.check input,label.pack input{width:22px;height:22px;flex:none;accent-color:var(--accent)}
+.pack .pic{width:44px;height:44px;flex:none;background:#fff;border-radius:10px}
+input:not([type=checkbox]):not([type=color]){width:100%;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
+input[type=color]{width:64px;height:44px;border:0;background:none;padding:0}
+.photo{width:100%;height:230px;flex:none;border:1.5px dashed var(--line);border-radius:18px;background:var(--bg);color:var(--muted);display:grid;place-items:center;overflow:hidden;padding:0}
+.photo span{display:flex;flex-direction:column;gap:4px}
+.photo b{color:var(--accent);font-size:17px}
+.photo small{font-size:13px}
+.photo.has{background:#fff;border-style:solid}
+.photo img{width:100%;height:100%;object-fit:contain}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600;font-size:15px}
+.err{color:var(--danger);font-size:14px;margin:0 0 8px;text-align:center}
+.err:empty{display:none}
+@media (prefers-reduced-motion:no-preference){dialog[open]{animation:up .25s cubic-bezier(.2,.8,.2,1)}@keyframes up{from{transform:translateY(40px);opacity:.4}}}
+/* pod akcemi nesmí prosvítat obsah */
+.dock::after{content:"";position:absolute;left:0;right:0;top:100%;height:calc(90px + env(safe-area-inset-bottom));background:var(--bg)}

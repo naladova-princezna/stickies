@@ -911,6 +911,7 @@
   const APPS = [
     { id: "vize", name: "Vision board", cat: "Tvořivost", href: "#/vize", glyph: "app-sparkle", hue: ["#af52de", "#ff2d55"] },
     { id: "karty", name: "Karty", cat: "Utility", href: "karty.html", glyph: "app-card", hue: ["#ff8d28", "#e9152d"] },
+    { id: "satnik", name: "Šatník", cat: "Utility", href: "satnik.html", glyph: "app-hanger", hue: ["#00c3b3", "#006e60"] },
   ];
   const appsUi = { cat: "" };
 
