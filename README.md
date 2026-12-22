@@ -167,7 +167,8 @@ Stránka `satnik.html` (+ `satnik.js`, `satnik.css`, `satnik-logic.js`), v menu 
 - Ovládání má spodní lištu (Dnes, Týden, +, Oblečení, Outfity) a hlavní akci pod palcem.
 - **Dnes**: jeden návrh podle počasí a příležitosti, **Beru si to**, **Jiný**, srdíčko uloží. Klepnutím kus zamkneš.
 - **Týden**: řádek na den, klepnutím upravíš. **Doplnit prázdné dny** a **Sbalit**.
-- **Přidání**: dá se vybrat víc fotek najednou, název se doplní sám.
+- **Přidání**: dá se vybrat víc fotek najednou, název se doplní sám. Typy (tričko, košile, sako, džíny…) jsou v poli `KINDS` v `satnik.js` a samy nastaví sezonu a příležitost. Značka se našeptává a dá se podle ní filtrovat.
+- **Business casual** je výchozí příležitost: přidává sako nebo svetr i v mírném počasí.
 - **Oblečení** a **Outfity**: mřížka, statistiky nošení, uložené kombinace.
 - Změny jdou vrátit tlačítkem **Zpět**.
 - Data: tabulky `wardrobe_items`, `wardrobe_outfits`, `wardrobe_plan` a soukromý bucket `wardrobe` (RLS podle `auth.uid()`). Fotky se před nahráním zmenší na 720 px.
