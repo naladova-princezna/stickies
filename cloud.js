@@ -164,11 +164,28 @@
     }
   }
 
+  /** Soubory v soukromém úložišti (fotky šatníku). Cesta začíná id uživatele, hlídá to databáze. */
+  async function storage(path, { method = "GET", blob } = {}) {
+    const send = async () => {
+      const t = await token();
+      try {
+        return await fetch(CFG.url + "/storage/v1/object/" + path, {
+          method, body: blob,
+          headers: { apikey: CFG.key, Authorization: "Bearer " + t, ...(blob ? { "Content-Type": blob.type } : {}) },
+        });
+      } catch { throw new CloudError(0, "Server je nedostupný. Zkontroluj připojení."); }
+    };
+    let res = await send();
+    if (res.status === 401) { await refresh(); res = await send(); }
+    if (!res.ok) throw new CloudError(res.status, "Úložiště vrátilo chybu " + res.status + ".");
+    return method === "GET" ? res.blob() : null;
+  }
+
   /** Zavolá Edge Function s tokenem přihlášeného uživatele. */
   const callFn = (name, body) => authed("/functions/v1/" + name, { method: "POST", body });
 
   window.StickiesCloud = {
-    callFn, rest: authed, CloudError, signIn, signUp, resetPassword, setPassword, signOut, consumeHash, getDoc, putDoc,
+    callFn, storage, rest: authed, CloudError, signIn, signUp, resetPassword, setPassword, signOut, consumeHash, getDoc, putDoc,
     session: () => sess,
   };
 })();

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<script>try{var p=localStorage.getItem("stickies:theme")||"system";var d=p==="dark"||(p==="system"&&matchMedia("(prefers-color-scheme:dark)").matches);document.documentElement.dataset.theme=d?"dark":"light"}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#efeee9" media="(prefers-color-scheme: light)">
+<title>Šatník · Stickies</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png?v=2">
+<link rel="stylesheet" href="satnik.css?v=1">
+</head>
+<body>
+<header class="top">
+  <a class="back" href="index.html#/aplikace">‹ Aplikace</a>
+  <div class="headrow">
+    <h1>Šatník <span id="status" role="status"></span></h1>
+    <button id="add" class="round" type="button" aria-label="Přidat kus oblečení" hidden>+</button>
+  </div>
+  <nav class="seg" id="tabs" aria-label="Části šatníku" hidden>
+    <button type="button" data-tab="today">Dnes</button>
+    <button type="button" data-tab="week">Týden</button>
+    <button type="button" data-tab="items">Oblečení</button>
+    <button type="button" data-tab="outfits">Outfity</button>
+  </nav>
+</header>
+
+<main>
+  <div class="empty" id="login" hidden><p>Nejdřív se přihlas ve Stickies.</p><a class="btn" href="index.html">Přihlásit</a></div>
+  <section id="view" aria-live="polite"></section>
+</main>
+
+<dialog id="itemDlg" aria-labelledby="itemTitle">
+  <form id="itemForm" novalidate>
+    <h2 id="itemTitle">Nový kus</h2>
+    <button type="button" class="photo" id="photoBtn"><span>Vyfotit nebo vybrat fotku</span></button>
+    <input type="file" id="file" accept="image/*" hidden>
+    <label class="check"><input type="checkbox" id="cut"> Odstranit jednobarevné pozadí</label>
+    <label for="fName">Název</label><input id="fName" maxlength="80" autocomplete="off" placeholder="např. bílá košile">
+    <label>Typ</label><div class="chips" id="fCat"></div>
+    <label>Kdy ho nosíš</label><div class="chips" id="fWarm"></div>
+    <label>Na co (nic nevybráno = na všechno)</label><div class="chips" id="fOcc"></div>
+    <label for="fColor">Barva (pozná se z fotky)</label><input type="color" id="fColor" value="#888888">
+    <label for="fPrice">Cena v Kč (volitelné, pro cenu za obléknutí)</label><input id="fPrice" type="number" inputmode="numeric" min="0" step="1">
+    <label id="statusLabel">Stav</label><div class="chips" id="fStatus"></div>
+    <p class="err" id="err" role="alert"></p>
+    <div class="row"><button class="btn" type="submit" id="save">Uložit</button><button class="btn sec" type="button" data-close>Zavřít</button></div>
+    <button class="btn danger" type="button" id="del">Smazat kus</button>
+  </form>
+</dialog>
+
+<dialog id="pickDlg" aria-labelledby="pickTitle">
+  <div class="sheetbody">
+    <h2 id="pickTitle"></h2>
+    <div id="pickBody"></div>
+    <div class="row"><button class="btn" type="button" id="pickOk">Hotovo</button><button class="btn sec" type="button" data-close>Zavřít</button></div>
+  </div>
+</dialog>
+
+<noscript><p style="padding:16px">Aplikace potřebuje zapnutý JavaScript.</p></noscript>
+<script src="cloud.js?v=5"></script>
+<script src="satnik-logic.js?v=1"></script>
+<script src="satnik.js?v=1"></script>
+<script>if("serviceWorker" in navigator&&location.protocol.startsWith("http")){navigator.serviceWorker.register("sw.js").then(function(r){r.update()}).catch(function(){})}</script>
+</body>
+</html>

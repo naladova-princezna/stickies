@@ -162,5 +162,17 @@ Když píšeš nový úkol (na nástěnce i v přidání úkolu), nabídne se po
 ## Věrnostní karty
 Stránka `karty.html` (+ `karty.js`, `karty.css`): barevné karty s čárovým nebo QR kódem na celou obrazovku, skenování kamerou, offline. Používá přihlášení Stickies (`cloud.js`) a tabulku `public.loyalty_cards` (RLS podle `auth.uid()`). Kódy kreslí `vendor/jsbarcode.min.js` a `vendor/qrcode.js` (zkopírované z npm, MIT).
 
+## Šatník
+Stránka `satnik.html` (+ `satnik.js`, `satnik.css`, `satnik-logic.js`), v menu **Aplikace**.
+- **Dnes**: jeden návrh podle počasí a příležitosti, **Obléct**, **Jiný**, **Uložit**. Klepnutím na kus ho necháš a vyměníš zbytek.
+- **Týden**: outfit na každý den, ručně nebo návrhem.
+- **Oblečení**: fotka, typ, barva, sezona, příležitost, stav (ve skříni / v prádle / uklizeno), počet nošení.
+- **Outfity**: uložené kombinace.
+- **Sbalit na cestu** (záložka Týden): seznam kusů z naplánovaných dnů.
+- **Statistiky** (záložka Oblečení): podíl nošených kusů, nejčastější, nenošené, cena za obléknutí.
+- Data: tabulky `wardrobe_items`, `wardrobe_outfits`, `wardrobe_plan` a soukromý bucket `wardrobe` (RLS podle `auth.uid()`). Fotky se před nahráním zmenší na 720 px.
+- Návrhy jsou pravidla v `satnik-logic.js`, bez AI a placeného API. Počasí dává open-meteo.com.
+- Odstranění pozadí zvládne jen jednobarevné pozadí. Lepší výřez dá telefon (podržet prst na věci ve Fotkách a uložit).
+
 ## Vzhled
 Minimalistický styl v duchu Apple: systémové písmo (SF Pro na zařízeních Apple, jinde Inter), jedna akcentní modrá `#0071e3`, jemné oddělovače, pastelové lístky bez barevného pruhu. Barvy a písma jsou v proměnných na začátku `style.css`, strukturální úpravy v `apple.css` (načítá se jako poslední), stránka Studium má `apple-studium.css`. Světlý režim, tmavý zatím není.
