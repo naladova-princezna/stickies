@@ -28,6 +28,9 @@ h2{font-size:19px;margin:8px 0;letter-spacing:-.01em}
 .chips.scroll{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px 12px;padding:2px 16px}
 .chips button{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:99px;background:var(--btn);font-size:14px}
 .chips [aria-pressed="true"]{background:var(--text);color:var(--bg);font-weight:600}
+.kinds{margin-top:10px;padding:10px;border-radius:16px;background:var(--bg)}
+.kinds button{background:var(--surface)}
+.tile small{max-width:calc(100% - 12px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card,.day,.lookcard{background:var(--surface);border-radius:20px}
 .card{padding:16px;margin-top:12px}
 .empty{text-align:center;color:var(--muted);padding:40px 16px}

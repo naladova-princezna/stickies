@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/favicon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=2">
-<link rel="stylesheet" href="satnik.css?v=2">
+<link rel="stylesheet" href="satnik.css?v=3">
 </head>
 <body>
 <svg hidden xmlns="http://www.w3.org/2000/svg"><symbol id="i-today" viewBox="0 0 24 24"><path d="M12 3.5v2M12 18.500v2M3.500 12h2M18.500 12h2M6 6l1.4 1.4M16.600 16.600 18 18M6 18l1.4-1.4M16.600 7.400 18 6"/><circle cx="12" cy="12" r="3.6"/></symbol><symbol id="i-week" viewBox="0 0 24 24"><rect x="4" y="5.500" width="16" height="14.500" rx="3"/><path d="M4 10h16M8.500 3.500v4M15.500 3.500v4"/></symbol><symbol id="i-items" viewBox="0 0 24 24"><path d="M10 7.500a2 2 0 1 1 2 2v2l8 5.500c.9.700.5 2-.7 2H4.700c-1.200 0-1.600-1.3-.7-2l8-5.500"/></symbol><symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 19.500s-7.500-4.6-7.500-10A4 4 0 0 1 12 7.300a4 4 0 0 1 7.500 2.2c0 5.400-7.500 10-7.500 10Z"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="6" y="11" width="12" height="9" rx="2"/><path d="M8.500 11V8a3.500 3.500 0 0 1 7 0v3"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/></symbol></svg>
@@ -41,7 +41,8 @@
       <button type="button" class="photo" id="photoBtn"></button>
       <input type="file" id="file" accept="image/*" multiple hidden>
       <label class="check" id="cutRow" hidden><input type="checkbox" id="cut"> Odstranit jednobarevné pozadí</label>
-      <label>Co to je</label><div class="chips" id="fCat"></div>
+      <label>Co to je</label><div class="chips scroll" id="fCat"></div><div class="chips kinds" id="fKind" role="group" aria-label="Typ"></div>
+      <label for="fBrand">Značka</label><input id="fBrand" maxlength="40" autocomplete="off" list="brands" placeholder="např. Zara, Levi's"><datalist id="brands"></datalist>
       <label>Kdy ho nosíš</label><div class="chips" id="fWarm"></div>
       <label id="statusLabel">Kde je</label><div class="chips" id="fStatus"></div>
       <details id="more"><summary>Víc údajů (nepovinné)</summary>
@@ -66,8 +67,8 @@
 
 <noscript><p style="padding:16px">Aplikace potřebuje zapnutý JavaScript.</p></noscript>
 <script src="cloud.js?v=5"></script>
-<script src="satnik-logic.js?v=1"></script>
-<script src="satnik.js?v=2"></script>
+<script src="satnik-logic.js?v=2"></script>
+<script src="satnik.js?v=3"></script>
 <script>if("serviceWorker" in navigator&&location.protocol.startsWith("http")){navigator.serviceWorker.register("sw.js").then(function(r){r.update()}).catch(function(){})}</script>
 </body>
 </html>

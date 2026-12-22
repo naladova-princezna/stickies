@@ -5,14 +5,27 @@
   "use strict";
   const $ = (id) => document.getElementById(id);
   const L = window.SatnikLogic;
-  const CATS = [["top", "Svršek"], ["bottom", "Spodek"], ["dress", "Šaty"], ["layer", "Vrstva"], ["outer", "Bunda, kabát"], ["shoes", "Boty"], ["accessory", "Doplněk"]];
+  const CATS = [["top", "Trička a košile"], ["layer", "Saka a svetry"], ["bottom", "Kalhoty a sukně"], ["dress", "Šaty"], ["outer", "Bundy a kabáty"], ["shoes", "Boty"], ["accessory", "Doplňky"]];
+  /* Typy: [klíč, název, skupina, kam se hodí (výchozí), sezona (výchozí)]. Nový typ = jeden řádek. */
+  const BC = ["work", "school", "free"], BCF = ["work", "formal"];
+  const KINDS = [
+    ["tricko", "Tričko", "top", BC], ["kosile", "Košile", "top", ["work", "school", "formal"]], ["halenka", "Halenka", "top", ["work", "formal"]], ["polo", "Polo", "top", BC], ["rolak", "Rolák", "top", BC, "cold"], ["top", "Top, tílko", "top", ["free"], "warm"], ["sporttop", "Sportovní tričko", "top", ["sport"]],
+    ["sako", "Sako", "layer", BCF], ["svetr", "Svetr", "layer", BC], ["kardigan", "Kardigan", "layer", BC], ["vesta", "Vesta", "layer", BC], ["mikina", "Mikina", "layer", ["free", "sport"]],
+    ["dziny", "Džíny", "bottom", BC], ["spolkalhoty", "Společenské kalhoty", "bottom", BCF], ["chino", "Chino kalhoty", "bottom", BC], ["sukne", "Sukně", "bottom", ["work", "school", "formal"]], ["kratasy", "Kraťasy", "bottom", ["free"], "warm"], ["teplaky", "Tepláky, legíny", "bottom", ["sport", "free"]],
+    ["saty", "Šaty", "dress", BC], ["spolsaty", "Společenské šaty", "dress", ["formal"]], ["overal", "Overal", "dress", BC],
+    ["kabat", "Kabát", "outer", [], "cold"], ["trenc", "Trenčkot", "outer", []], ["bunda", "Bunda", "outer", []], ["zimbunda", "Zimní bunda", "outer", [], "cold"],
+    ["tenisky", "Tenisky", "shoes", BC], ["mokasiny", "Mokasíny", "shoes", ["work", "school", "formal"]], ["lodicky", "Lodičky", "shoes", BCF], ["baleriny", "Baleríny", "shoes", BC], ["kotnikove", "Kotníkové boty", "shoes", BC, "cold"], ["kozacky", "Kozačky", "shoes", BC, "cold"], ["sandaly", "Sandály", "shoes", ["free"], "warm"], ["sportboty", "Sportovní boty", "shoes", ["sport"]],
+    ["kabelka", "Kabelka", "accessory", []], ["batoh", "Batoh", "accessory", ["school", "free", "sport"]], ["pasek", "Pásek", "accessory", []], ["satek", "Šátek, šála", "accessory", []], ["sperk", "Šperk", "accessory", []], ["hodinky", "Hodinky", "accessory", []],
+  ];
+  const kindName = (k) => (KINDS.find((x) => x[0] === k) || [])[1];
+  const typeName = (i) => kindName(i.kind) || label(CATS, i.category);
   const WARM = [["all", "Celoročně"], ["warm", "Teplé dny"], ["cold", "Zima"]];
-  const OCC = [["work", "Práce"], ["school", "Škola"], ["free", "Volno"], ["formal", "Společnost"], ["sport", "Sport"]];
+  const OCC = [["work", "Business casual"], ["school", "Škola"], ["free", "Volno"], ["formal", "Společnost"], ["sport", "Sport"]];
   const STATUS = [["ok", "Ve skříni"], ["wash", "V prádle"], ["stored", "Uklizeno"]];
   const label = (list, k) => (list.find((x) => x[0] === k) || [k, k])[1];
 
   let items = [], outfits = [], plan = [], weather = {}, place = null;
-  let tab = "today", occasion = "", filter = "", locked = [], ideas = null, idea = 0;
+  let tab = "today", occasion = "work", filter = "", brandFilter = "", locked = [], ideas = null, idea = 0;
   const urls = new Map();
 
   const iso = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
@@ -278,13 +291,18 @@
   }
 
   /* ---------- Oblečení ---------- */
+  const brands = () => [...new Set(items.map((i) => i.brand).filter(Boolean))].sort((a, b) => a.localeCompare(b, "cs"));
   function viewItems() {
     const counts = L.wearCounts(plan);
     const used = CATS.filter(([k]) => items.some((i) => i.category === k));
-    const list = items.filter((i) => !filter || i.category === filter);
+    const known = brands();
+    if (brandFilter && !known.includes(brandFilter)) brandFilter = "";
+    const list = items.filter((i) => (!filter || i.category === filter) && (!brandFilter || i.brand === brandFilter));
     if (!items.length) return { body: onboarding() };
     const f = chips(el("div", { class: "chips scroll", role: "group", "aria-label": "Typ" }), [["", `Vše ${items.length}`], ...used], (k) => filter === k, (k) => { filter = k; render(); });
-    return { body: [f, el("div", { class: "grid" }, ...list.map((i) => tile(i, { note: i.status !== "ok" ? label(STATUS, i.status) : "" }))), filter ? null : stats(counts)] };
+    const b = known.length ? chips(el("div", { class: "chips scroll", role: "group", "aria-label": "Značka" }), known.map((x) => [x, x]), (k) => brandFilter === k, (k) => { brandFilter = brandFilter === k ? "" : k; render(); }) : null;
+    return { body: [f, b, el("div", { class: "grid" }, ...list.map((i) => tile(i, { note: i.status !== "ok" ? label(STATUS, i.status) : i.brand || "" }))),
+      list.length ? null : el("p", { class: "hint" }, "V téhle kombinaci nic není."), filter || brandFilter ? null : stats(counts)] };
   }
   function stats(counts) {
     if (!counts.size) return null; // bez nošení není co počítat
@@ -349,8 +367,15 @@
 
   /* ---------- formulář kusu ---------- */
   let form = null, source = null;
+  /* Výběr typu nastaví i sezonu a příležitosti. U už uloženého kusu jen typ, ať nepřepíše tvoje volby. */
+  function setKind(k) {
+    const x = KINDS.find((y) => y[0] === k); if (!x) return;
+    form.kind = k; form.category = x[2];
+    if (!form.id) { form.occasions = [...x[3]]; form.warmth = x[4] || "all"; }
+  }
   function paintForm() {
-    chips($("fCat"), CATS, (k) => form.category === k, (k) => { form.category = k; paintForm(); });
+    chips($("fCat"), CATS, (k) => form.category === k, (k) => { if (form.category !== k) setKind(KINDS.find((x) => x[2] === k)[0]); paintForm(); });
+    chips($("fKind"), KINDS.filter((x) => x[2] === form.category), (k) => form.kind === k, (k) => { setKind(k); paintForm(); });
     chips($("fWarm"), WARM, (k) => form.warmth === k, (k) => { form.warmth = k; paintForm(); });
     chips($("fOcc"), OCC, (k) => form.occasions.includes(k), (k) => { form.occasions = form.occasions.includes(k) ? form.occasions.filter((x) => x !== k) : [...form.occasions, k]; paintForm(); });
     chips($("fStatus"), STATUS, (k) => form.status === k, (k) => { form.status = k; paintForm(); });
@@ -361,10 +386,12 @@
     $("photoBtn").replaceChildren(url ? el("img", { src: url, alt: "Fotka kusu" }) : el("span", {}, el("b", {}, "Vyfotit nebo vybrat"), el("small", {}, "Můžeš označit víc fotek najednou")));
   }
   function fill(item, preset) {
-    form = item ? { ...item, occasions: [...item.occasions] } : { name: "", category: preset || "top", warmth: "all", occasions: [], status: "ok", color: "#888888", photo_path: null };
+    form = item ? { ...item, occasions: [...item.occasions] } : { name: "", category: preset || "top", kind: null, brand: null, warmth: "all", occasions: [], status: "ok", color: "#888888", photo_path: null };
+    if (!item) setKind(KINDS.find((x) => x[2] === form.category)[0]);
     source = null; photoBlob = null;
     $("itemTitle").textContent = item ? "Upravit kus" : total > 1 ? `Kus ${total - queue.length} z ${total}` : "Nový kus";
-    $("fName").value = form.name; $("fColor").value = form.color; $("fPrice").value = form.price ?? ""; $("err").textContent = ""; $("save").disabled = false;
+    $("fName").value = form.name; $("fBrand").value = form.brand || "";
+    $("brands").replaceChildren(...brands().map((b) => el("option", { value: b }))); $("fColor").value = form.color; $("fPrice").value = form.price ?? ""; $("err").textContent = ""; $("save").disabled = false;
     $("save").textContent = queue.length ? "Uložit a další" : "Uložit";
     $("del").hidden = !item; $("statusLabel").hidden = !item; $("fStatus").hidden = !item; $("skip").hidden = !queue.length; $("cutRow").hidden = true;
     showPhoto(null); paintForm();
@@ -377,9 +404,9 @@
   }
   /* Další fotka z dávky: typ a sezona zůstávají z předchozí, kusy se obvykle fotí po hromádkách. */
   function nextInQueue() {
-    const keep = { category: form.category, warmth: form.warmth };
+    const keep = { category: form.category, kind: form.kind, warmth: form.warmth, occasions: [...form.occasions] };
     const file = queue.shift();
-    fill(null, keep.category); form.warmth = keep.warmth; paintForm();
+    fill(null, keep.category); Object.assign(form, keep); paintForm();
     source = file; onPhoto();
     $("itemForm").querySelector(".sbody").scrollTop = 0;
   }
@@ -461,10 +488,11 @@
 
   $("itemForm").addEventListener("submit", async (e) => {
     e.preventDefault(); $("err").textContent = "";
-    const name = $("fName").value.trim() || `${label(CATS, form.category)} (${colorName($("fColor").value)})`;
+    const name = $("fName").value.trim() || `${typeName(form)} (${colorName($("fColor").value)})`;
+    const brand = $("fBrand").value.trim().slice(0, 40) || null;
     $("save").disabled = true;
     try {
-      const row = { name, category: form.category, warmth: form.warmth, occasions: form.occasions, status: form.status, color: $("fColor").value, photo_path: form.photo_path, price: $("fPrice").value === "" ? null : Math.max(0, Number($("fPrice").value)) };
+      const row = { name, kind: form.kind, brand, category: form.category, warmth: form.warmth, occasions: form.occasions, status: form.status, color: $("fColor").value, photo_path: form.photo_path, price: $("fPrice").value === "" ? null : Math.max(0, Number($("fPrice").value)) };
       const old = form.photo_path;
       if (source && photoBlob) {
         const ext = photoBlob.type.split("/")[1];
@@ -493,7 +521,7 @@
   for (const b of document.querySelectorAll("[data-close]")) b.addEventListener("click", () => b.closest("dialog").close());
 
   /* ---------- start ---------- */
-  $("tabs").addEventListener("click", (e) => { const b = e.target.closest("[data-tab]"); if (b) { tab = b.dataset.tab; filter = ""; $("toast").hidden = true; render(); scrollTo(0, 0); } });
+  $("tabs").addEventListener("click", (e) => { const b = e.target.closest("[data-tab]"); if (b) { tab = b.dataset.tab; filter = ""; brandFilter = ""; $("toast").hidden = true; render(); scrollTo(0, 0); } });
   $("add").addEventListener("click", () => openItem());
   if (!StickiesCloud.session()) { $("login").hidden = false; return; }
   (async () => {

@@ -84,6 +84,7 @@
         const ago = w && day ? daysBetween(w, day) : 99;
         if (i.category !== "shoes" && i.category !== "outer" && ago >= 0 && ago < 4) s -= (4 - ago) * 0.7; // ať se to netočí dokola
         if (occasion && i.occasions.includes(occasion)) s += 0.25;
+        if (occasion === "work" && i.kind === "sako") s += 0.6;              // sako je základ business casual
       }
       return s;
     }
@@ -91,7 +92,9 @@
     const made = bases.map((base) => {
       const items = [...base];
       const add = (c, when) => { const l = by(c); if (has(c) || when) { const x = pick(l, items); if (x) items.push(x); } };
-      add("layer", temp != null && temp < 18);
+      // business casual: vrstva i v mírném počasí, k tričku pokud možno vždy
+      const smart = occasion === "work", tee = base.some((i) => i.kind === "tricko");
+      add("layer", (temp != null && temp < 18) || (smart && (tee || temp == null || temp < 24)));
       add("outer", (temp != null && temp < 13) || (rain && temp != null && temp < 20));
       if (shoes.length) items.push(pick(shoes, items));
       add("accessory", random() < 0.35);
