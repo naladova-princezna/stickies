@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Stickies">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<script>try{var p=localStorage.getItem("stickies:theme")||"system";var d=p==="dark"||(p==="system"&&matchMedia("(prefers-color-scheme:dark)").matches);document.documentElement.dataset.theme=d?"dark":"light"}catch(e){}</script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png?v=2">
+<title>LactoSTOP · Stickies</title>
+<style>
+  :root{
+    --bg:#F2F2F7; --elevated:#FFFFFF; --card:#FFFFFF;
+    --text:#1B1F1B; --text-2:#6B726B; --text-3:#A2A8A2;
+    --accent:#08519C; --accent-ink:#08427E; --accent-soft:#E3ECF7;
+    --danger:#E5484D; --danger-soft:#FCEBEB;
+    --border:rgba(0,0,0,.08); --border-strong:rgba(0,0,0,.14);
+    --shadow-sm:0 1px 2px rgba(0,0,0,.05);
+    --shadow-md:0 1px 3px rgba(0,0,0,.06),0 10px 30px rgba(0,0,0,.05);
+    --sheet-shadow:0 -1px 0 rgba(0,0,0,.05),0 -20px 60px rgba(0,0,0,.18);
+    --radius:18px; --radius-sm:12px;
+    --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    --font-round:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,sans-serif;
+    --safe-t:env(safe-area-inset-top); --safe-b:env(safe-area-inset-bottom);
+  }
+  :root[data-theme="dark"]{
+      --bg:#000000; --elevated:#1C1C1E; --card:#1C1C1E;
+      --text:#F1F4F1; --text-2:#A7ADA7; --text-3:#71776F;
+      --accent:#08519C; --accent-ink:#9CC4EC; --accent-soft:rgba(90,159,219,.16);
+      --danger:#FF6B6E; --danger-soft:rgba(255,107,110,.14);
+      --border:rgba(255,255,255,.1); --border-strong:rgba(255,255,255,.18);
+      --shadow-sm:0 1px 2px rgba(0,0,0,.4);
+      --shadow-md:0 1px 3px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.35);
+      --sheet-shadow:0 -20px 60px rgba(0,0,0,.5);
+    }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%}
+  body{
+    font-family:var(--font);background:var(--bg);color:var(--text);
+    -webkit-font-smoothing:antialiased;overscroll-behavior-y:none;
+    font-size:17px;line-height:1.4;transition:font-size .15s;
+  }
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  input,textarea{font-family:inherit;font-size:17px}
+  .hidden{display:none!important}
+
+  /* ---------- List screen ---------- */
+  #listScreen{min-height:100%;padding-bottom:calc(var(--safe-b) + 96px)}
+  .topbar{
+    padding:calc(var(--safe-t) + 10px) 16px 6px;
+    position:sticky;top:0;z-index:5;
+    background:color-mix(in srgb,var(--bg) 82%,transparent);
+    backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);
+  }
+  .titlerow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px}
+  h1.big{
+    font-family:var(--font-round);font-size:26px;line-height:1.05;
+    font-weight:800;letter-spacing:-.02em;margin:2px 0 0;
+    flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  h1.big small{display:block;font-size:12.5px;font-weight:600;color:var(--text-2);letter-spacing:0;margin-top:3px;overflow:hidden;text-overflow:ellipsis}
+  .topbtns{display:flex;gap:6px;flex:none}
+  .iconbtn{
+    width:34px;height:34px;border-radius:50%;background:var(--elevated);
+    box-shadow:var(--shadow-sm);display:grid;place-items:center;color:var(--accent-ink);
+    border:1px solid var(--border);flex:none;position:relative;
+  }
+  .iconbtn svg{width:16px;height:16px}
+  .badge{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--danger);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;border:2px solid var(--bg)}
+  .search{
+    margin:12px 4px 0;display:flex;align-items:center;gap:8px;
+    background:var(--elevated);border:1px solid var(--border);
+    border-radius:12px;padding:9px 12px;box-shadow:var(--shadow-sm);
+  }
+  .search svg{width:17px;height:17px;color:var(--text-3);flex:none}
+  .search input{border:none;background:none;outline:none;color:var(--text);width:100%}
+  .controls{display:flex;gap:8px;overflow-x:auto;padding:11px 4px 3px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .controls::-webkit-scrollbar{display:none}
+  .ctl{flex:none;display:flex;align-items:center;gap:5px;background:var(--elevated);border:1px solid var(--border);border-radius:20px;padding:7px 13px;font-size:14px;font-weight:600;color:var(--text-2);box-shadow:var(--shadow-sm)}
+  .ctl svg{width:14px;height:14px}
+  .ctl .dotmark{width:7px;height:7px;border-radius:50%;background:var(--accent)}
+  .chip-sep{flex:none;width:1px;background:var(--border);margin:5px 1px}
+  .schip{flex:none;min-width:33px;height:33px;padding:0 3px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-family:var(--font-round);font-size:15px;color:#fff;opacity:.4;transition:opacity .15s, transform .12s}
+  .schip.on{opacity:1;transform:scale(1.06)}
+
+  .list{padding:8px 16px 0;display:flex;flex-direction:column;gap:10px}
+  .card{
+    display:flex;align-items:center;gap:11px;background:var(--card);
+    border:1px solid var(--border);border-radius:var(--radius);
+    padding:11px;box-shadow:var(--shadow-sm);transition:transform .12s ease, box-shadow .2s;
+    text-align:left;width:100%;animation:fadeUp .28s ease both;
+  }
+  @keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .card:active{transform:scale(.985)}
+  .thumbwrap{position:relative;flex:none}
+  .thumb{
+    width:50px;height:50px;border-radius:12px;flex:none;object-fit:cover;
+    background:var(--accent-soft);display:grid;place-items:center;overflow:hidden;
+  }
+  .thumb svg{width:22px;height:22px;color:var(--accent);opacity:.65}
+  .score-dot{position:absolute;right:-5px;bottom:-5px;width:22px;height:22px;border-radius:50%;color:#fff;font-weight:800;font-size:12px;font-family:var(--font-round);display:grid;place-items:center;border:2.5px solid var(--card)}
+  .cardmain{min-width:0;flex:1}
+  .cardname{font-weight:650;font-size:15px;letter-spacing:-.01em;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .catdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px}
+  .carddesc{color:var(--text-2);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+  .cb-brand{color:var(--text);font-weight:600}
+  .cardprice{text-align:right;flex:none;padding-left:6px;max-width:104px}
+  .cardprice .amt{font-family:var(--font-round);font-weight:800;font-size:15px;color:var(--accent-ink);white-space:nowrap}
+  .cardprice .where{font-size:11px;color:var(--text-3);white-space:nowrap;max-width:98px;overflow:hidden;text-overflow:ellipsis;margin-top:1px;margin-left:auto}
+  .cardprice .per100{font-size:10.5px;color:var(--text-3);white-space:nowrap;margin-top:1px;font-weight:500}
+  .cardprice .none{font-size:12.5px;color:var(--text-3)}
+  .cardprice .none{font-size:12.5px;color:var(--text-3)}
+
+  .empty{text-align:center;padding:64px 34px;color:var(--text-2)}
+  .empty .circle{width:76px;height:76px;border-radius:50%;background:var(--accent-soft);display:grid;place-items:center;margin:0 auto 18px}
+  .empty .circle svg{width:34px;height:34px;color:var(--accent)}
+  .empty h2{font-family:var(--font-round);font-size:20px;margin:0 0 6px;color:var(--text)}
+  .empty p{margin:0;font-size:15px;line-height:1.45}
+
+  .fab{
+    position:fixed;right:20px;bottom:calc(var(--safe-b) + 22px);z-index:6;
+    height:56px;padding:0 22px 0 18px;border-radius:30px;
+    background:var(--accent);color:#fff;font-weight:700;font-size:16px;
+    display:flex;align-items:center;gap:8px;
+    box-shadow:0 8px 22px rgba(8,81,156,.42),0 2px 6px rgba(0,0,0,.15);
+  }
+  .fab:active{transform:scale(.96)}
+  .fab svg{width:22px;height:22px}
+
+  /* ---------- Detail ---------- */
+  #detailScreen{position:fixed;inset:0;background:var(--bg);z-index:20;overflow-y:auto;
+    transform:translateX(100%);transition:transform .28s cubic-bezier(.3,.7,.2,1);-webkit-overflow-scrolling:touch;}
+  #detailScreen.show{transform:translateX(0)}
+  .dheader{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;
+    padding:calc(var(--safe-t) + 8px) 12px 8px;
+    background:color-mix(in srgb,var(--bg) 80%,transparent);
+    backdrop-filter:saturate(180%) blur(18px);-webkit-backdrop-filter:saturate(180%) blur(18px);}
+  .backbtn{display:flex;align-items:center;gap:2px;color:var(--accent-ink);font-weight:600;font-size:17px;padding:6px 6px 6px 0}
+  .backbtn svg{width:22px;height:22px}
+  .dactions{display:flex;gap:8px}
+  .dactions .del{color:var(--danger)}
+  .dbody{padding:4px 20px calc(var(--safe-b) + 48px);animation:fadeIn .3s ease both}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  .hero{width:100%;aspect-ratio:4/3;border-radius:22px;object-fit:cover;background:var(--accent-soft);display:grid;place-items:center;overflow:hidden;border:1px solid var(--border)}
+  .hero svg{width:56px;height:56px;color:var(--accent);opacity:.6}
+  .dname{font-family:var(--font-round);font-size:27px;font-weight:800;letter-spacing:-.02em;margin:18px 0 0}
+  .dbrand{color:var(--text-2);font-size:15px;font-weight:600;margin-top:3px}
+  .dchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .dweight,.dcat{display:inline-block;font-size:13px;font-weight:700;padding:5px 12px;border-radius:20px}
+  .dweight{color:var(--accent-ink);background:var(--accent-soft)}
+  .dcat{color:#fff}
+  .ddesc{color:var(--text-2);font-size:16px;line-height:1.5;margin:14px 0 0;white-space:pre-wrap}
+  .scorecard{display:flex;gap:14px;align-items:center;margin:16px 0 0;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px 15px;box-shadow:var(--shadow-sm)}
+  .score-badge{width:46px;height:46px;border-radius:50%;color:#fff;font-weight:800;font-size:22px;font-family:var(--font-round);display:grid;place-items:center;flex:none}
+  .score-main{min-width:0}
+  .score-title{font-weight:750;font-size:16px}
+  .score-val{font-size:13px;color:var(--text-2);margin-top:1px}
+  .score-desc{font-size:13.5px;color:var(--text-2);margin-top:3px;line-height:1.4}
+  .sectionhead{display:flex;align-items:center;justify-content:space-between;margin:28px 0 10px}
+  .sectionhead h3{font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--text-2);margin:0}
+  .addlink{color:var(--accent-ink);font-weight:650;font-size:15px;display:flex;align-items:center;gap:4px;padding:4px}
+  .addlink svg{width:17px;height:17px}
+  .pricelist{display:flex;flex-direction:column;gap:1px;background:var(--border);border-radius:var(--radius);overflow:hidden;border:1px solid var(--border)}
+  .pricerow{display:flex;align-items:center;gap:12px;background:var(--card);padding:14px 16px;text-align:left;width:100%}
+  .pricerow:active{background:var(--accent-soft)}
+  .pr-main{flex:1;min-width:0}
+  .pr-store{font-weight:600;font-size:16px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .pr-note{color:var(--text-3);font-size:13.5px;margin-top:2px;white-space:pre-wrap}
+  .pr-right{text-align:right;flex:none;padding-left:6px}
+  .pr-amt{font-family:var(--font-round);font-weight:800;font-size:17px;white-space:nowrap}
+  .per100{font-size:12px;color:var(--text-3);margin-top:2px;white-space:nowrap;font-weight:500}
+  .tag{font-size:10.5px;font-weight:800;letter-spacing:.02em;text-transform:uppercase;color:var(--accent-ink);background:var(--accent-soft);padding:3px 7px;border-radius:20px}
+  .best .pr-amt{color:var(--accent-ink)}
+  .price-empty{background:var(--card);border:1px dashed var(--border-strong);border-radius:var(--radius);padding:24px;text-align:center;color:var(--text-2);font-size:15px}
+
+  /* ---------- Sheets ---------- */
+  .scrim{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:40;opacity:0;transition:opacity .25s ease;pointer-events:none}
+  .scrim.show{opacity:1;pointer-events:auto}
+  .sheet{position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--elevated);border-radius:22px 22px 0 0;box-shadow:var(--sheet-shadow);
+    transform:translateY(100%);transition:transform .3s cubic-bezier(.3,.75,.2,1);padding-bottom:var(--safe-b);max-height:94vh;display:flex;flex-direction:column;}
+  .sheet.show{transform:translateY(0)}
+  .grabber{width:38px;height:5px;border-radius:3px;background:var(--border-strong);margin:9px auto 2px}
+  .sheethead{display:flex;align-items:center;justify-content:space-between;padding:6px 18px 8px}
+  .sheethead .t{font-weight:700;font-size:17px}
+  .sheethead button{font-size:17px;color:var(--accent-ink);padding:6px;font-weight:600}
+  .sheethead button.primary{font-weight:750}
+  .sheethead button:disabled{color:var(--text-3);opacity:.6}
+  .sheetbody{overflow-y:auto;padding:6px 18px 22px;-webkit-overflow-scrolling:touch}
+  .field{margin-top:16px}
+  .field label{display:block;font-size:13px;font-weight:650;color:var(--text-2);margin:0 0 6px 3px;text-transform:uppercase;letter-spacing:.03em}
+  .field input,.field textarea{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:13px 14px;color:var(--text);outline:none;transition:border-color .15s}
+  .field input:focus,.field textarea:focus{border-color:var(--accent)}
+  .field textarea{resize:none;line-height:1.45}
+  .scanbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:9px;background:var(--accent);color:#fff;font-weight:700;font-size:16px;padding:14px;border-radius:var(--radius-sm);box-shadow:0 4px 14px rgba(8,81,156,.32)}
+  .scanbtn svg{width:20px;height:20px}
+  .prefill-note{margin-top:12px;background:var(--accent-soft);color:var(--accent-ink);border-radius:var(--radius-sm);padding:10px 12px;font-size:13.5px;line-height:1.4;font-weight:600}
+  .prefill-note.warn{background:var(--danger-soft);color:var(--danger)}
+  .photopick{width:100%;aspect-ratio:4/3;border-radius:var(--radius);overflow:hidden;background:var(--accent-soft);border:1px solid var(--border);display:grid;place-items:center;position:relative}
+  .photopick img{width:100%;height:100%;object-fit:cover}
+  .photopick .ph{display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--accent);font-weight:600;font-size:15px}
+  .photopick .ph svg{width:32px;height:32px}
+  .photo-remove{position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center;backdrop-filter:blur(4px)}
+  .photo-remove svg{width:16px;height:16px}
+  .amountrow{display:flex;gap:10px;align-items:stretch}
+  .amountrow input{flex:1;min-width:0}
+  .seg{display:flex;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:3px;gap:3px;flex:none}
+  .seg button{padding:0 15px;border-radius:9px;font-weight:650;font-size:15px;color:var(--text-2);min-width:44px;transition:background .12s}
+  .seg button.on{background:var(--accent);color:#fff;box-shadow:var(--shadow-sm)}
+  .catwrap{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+  .catchip{padding:8px 13px;border-radius:20px;font-size:14px;font-weight:600;border:1.5px solid var(--border);color:var(--text-2);background:var(--bg)}
+  .catchip.on{color:#fff;border-color:transparent}
+  .pricefields{display:flex;gap:12px}
+  .pricefields .field{flex:1;margin-top:16px}
+  .delrow{margin-top:22px;width:100%;text-align:center;color:var(--danger);font-weight:650;font-size:16px;padding:14px;background:var(--danger-soft);border-radius:var(--radius-sm)}
+  .opt{display:flex;align-items:center;justify-content:space-between;padding:14px 2px;border-bottom:1px solid var(--border);font-size:16px}
+  .opt:last-child{border-bottom:none}
+  .opt .check{width:22px;height:22px;color:var(--accent);opacity:0}
+  .opt.sel .check{opacity:1}
+  .opt.sel{color:var(--accent-ink);font-weight:650}
+  .btn{width:100%;padding:14px;border-radius:var(--radius-sm);font-weight:650;font-size:16px;text-align:center;background:var(--accent-soft);color:var(--accent-ink)}
+  .btn.solid{background:var(--accent);color:#fff}
+  .btnrow{display:flex;gap:10px;margin-top:14px}
+  .btnrow .btn{margin:0}
+  .hint{font-size:13.5px;color:var(--text-3);margin:10px 3px 0;line-height:1.45}
+  .selectrow{width:100%;display:flex;align-items:center;justify-content:space-between;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:13px 14px;margin-top:8px;font-size:16px;color:var(--text)}
+  .selectrow .val{color:var(--text-2)}
+
+  /* Basket */
+  .bk-sum{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px 15px;box-shadow:var(--shadow-sm)}
+  .bk-best{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .bk-best .s{font-weight:750;font-size:17px}
+  .bk-best .p{font-family:var(--font-round);font-weight:800;font-size:19px;color:var(--accent-ink);white-space:nowrap}
+  .bk-line{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:14.5px;color:var(--text-2);margin-top:8px}
+  .bk-line .p{font-weight:700;white-space:nowrap;color:var(--text)}
+  .bk-note{font-size:13px;color:var(--text-3);margin-top:10px;line-height:1.4}
+  .bkrow{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--border);width:100%;text-align:left}
+  .bkrow:last-child{border-bottom:none}
+  .bkcheck{width:26px;height:26px;border-radius:8px;border:2px solid var(--border-strong);flex:none;display:grid;place-items:center;color:#fff}
+  .bkcheck svg{width:16px;height:16px;opacity:0}
+  .bkrow.on .bkcheck{background:var(--accent);border-color:var(--accent)}
+  .bkrow.on .bkcheck svg{opacity:1}
+  .bk-main{flex:1;min-width:0}
+  .bk-nm{font-weight:600;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bk-sub{font-size:13px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  /* Scanner */
+  #reader{width:100%;min-height:280px;border-radius:16px;overflow:hidden;background:#000}
+  #reader video{border-radius:16px}
+  .scan-status{text-align:center;color:var(--text-2);font-size:14.5px;margin-top:12px;line-height:1.45}
+  .scan-photo{width:100%;aspect-ratio:4/3;border-radius:var(--radius);overflow:hidden;background:var(--accent-soft);border:1px solid var(--border);display:grid;place-items:center;position:relative}
+  .scan-photo img{width:100%;height:100%;object-fit:cover}
+  .scan-photo .ph{display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--accent);font-weight:600;font-size:15px;text-align:center;padding:0 20px}
+  .scan-photo .ph svg{width:40px;height:40px}
+  .scan-or{text-align:center;color:var(--text-3);font-size:13px;font-weight:600;margin:22px 0 2px}
+  .la-big{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:15px;box-shadow:var(--shadow-sm);text-align:center;margin-top:8px}
+  .la-big .n{font-family:var(--font-round);font-weight:800;font-size:30px;color:var(--accent-ink);line-height:1.05}
+  .la-big .n small{font-size:15px;color:var(--text-2);font-weight:700}
+  .la-big .lbl{font-size:13px;color:var(--text-2);margin-top:6px}
+  .la-or{text-align:center;color:var(--text-3);font-size:13px;font-weight:600;margin:22px 0 2px}
+  .manual-ean{margin-top:16px;display:flex;flex-direction:column;gap:10px}
+  .manual-ean input{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:13px 14px;color:var(--text);outline:none;text-align:center;letter-spacing:.04em}
+  .manual-ean input:focus{border-color:var(--accent)}
+
+  /* Confirm dialog */
+  .dialog{position:fixed;left:50%;top:50%;transform:translate(-50%,-46%);z-index:60;width:min(340px,86vw);background:var(--elevated);border-radius:20px;box-shadow:var(--sheet-shadow);padding:22px;opacity:0;pointer-events:none;transition:opacity .2s, transform .2s}
+  .dialog.show{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}
+  .dialog h3{margin:0 0 7px;font-size:18px;font-family:var(--font-round)}
+  .dialog p{margin:0;color:var(--text-2);font-size:15px;line-height:1.45}
+  .dialog .row{display:flex;gap:10px;margin-top:20px}
+  .dialog button{flex:1;padding:12px;border-radius:12px;font-weight:700;font-size:16px}
+  .dialog .cancel{background:var(--bg);color:var(--text);border:1px solid var(--border)}
+  .dialog .ok{background:var(--accent);color:#fff}
+  .dialog .ok.danger{background:var(--danger)}
+
+  /* toast + banner */
+  #toast{position:fixed;left:50%;bottom:calc(var(--safe-b) + 96px);transform:translateX(-50%) translateY(20px);background:var(--text);color:var(--bg);padding:11px 18px;border-radius:24px;font-size:14.5px;font-weight:600;z-index:80;opacity:0;transition:.25s;pointer-events:none;box-shadow:var(--shadow-md);max-width:80vw;text-align:center}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  #banner{position:fixed;top:0;left:0;right:0;z-index:90;background:var(--danger);color:#fff;padding:calc(var(--safe-t) + 10px) 18px 12px;font-size:14px;text-align:center;transform:translateY(-100%);transition:.3s}
+  #banner.show{transform:translateY(0)}
+  .loading{padding:80px 0;text-align:center;color:var(--text-3)}
+  .spin{width:26px;height:26px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;margin:0 auto 12px;animation:sp .7s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .app-back{display:inline-block;padding:4px 4px 2px;color:var(--text-2);text-decoration:none;font-size:15px}
+</style>
+
+<div id="banner"></div>
+
+<div id="listScreen">
+  <div class="topbar">
+    <a class="app-back" href="index.html#/aplikace">‹ Aplikace</a>
+    <div class="titlerow">
+      <h1 class="big">LactoSTOP<small id="counter"></small></h1>
+      <div class="topbtns">
+        <button class="iconbtn" id="scanTopBtn" aria-label="Skenovat kód">
+          <svg viewBox="-2 -2 28 28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 8v8M11 8v8M15 8v8"/></svg>
+        </button>
+        <button class="iconbtn" id="basketBtn" aria-label="Košík">
+          <svg viewBox="-2 -2 28 28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <span class="badge hidden" id="basketBadge">0</span>
+        </button>
+        <button class="iconbtn" id="lactaseBtn" aria-label="Laktáza asistent">
+          <svg viewBox="-2 -2 28 28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>
+        </button>
+        <button class="iconbtn" id="settingsBtn" aria-label="Nastavení a záloha">
+          <svg viewBox="-2 -2 28 28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3-3"/></svg>
+      <input id="searchInput" type="search" placeholder="Hledat produkt, výrobce, obchod" autocomplete="off" enterkeyhint="search">
+    </div>
+    <div class="controls" id="controls">
+      <button class="ctl" id="sortBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h13M3 12h9M3 18h5M17 8V4m0 0-3 3m3-3 3 3"/></svg><span id="sortLabel">Název</span></button>
+      <button class="ctl" id="filterBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8v6l-4-2v-4Z"/></svg>Filtry<span class="dotmark hidden" id="filterDot"></span></button>
+      <div class="chip-sep"></div>
+      <button class="schip" data-sc="A">A</button>
+      <button class="schip" data-sc="B">B</button>
+      <button class="schip" data-sc="C">C</button>
+      <button class="schip" data-sc="D">D</button>
+      <button class="schip" data-sc="E">E</button>
+    </div>
+  </div>
+  <div id="listBody"><div class="loading"><div class="spin"></div>Načítám…</div></div>
+</div>
+
+<button class="fab" id="addBtn">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Přidat
+</button>
+
+<!-- Detail -->
+<div id="detailScreen">
+  <div class="dheader">
+    <button class="backbtn" id="detailBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Zpět</button>
+    <div class="dactions">
+      <button class="iconbtn" id="dupProductBtn" aria-label="Duplikovat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg></button>
+      <button class="iconbtn" id="editProductBtn" aria-label="Upravit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
+      <button class="iconbtn del" id="deleteProductBtn" aria-label="Smazat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button>
+    </div>
+  </div>
+  <div class="dbody" id="detailBody"></div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+
+<!-- Product sheet -->
+<div class="sheet" id="productSheet">
+  <div class="grabber"></div>
+  <div class="sheethead"><button id="productCancel">Zrušit</button><div class="t" id="productSheetTitle">Nový produkt</div><button class="primary" id="productSave">Uložit</button></div>
+  <div class="sheetbody">
+    <button class="scanbtn" id="sheetScanBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 8v8M11 8v8M15 8v8"/></svg>Naskenovat čárový kód</button>
+    <div class="prefill-note hidden" id="prefillNote"></div>
+    <div class="photopick" id="photoPick" style="margin-top:16px"><div class="ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.2"/></svg>Přidat fotku</div></div>
+    <input type="file" id="photoInput" accept="image/*" class="hidden">
+    <div class="field"><label for="nameInput">Název</label><input id="nameInput" type="text" placeholder="např. Rostlinný jogurt" enterkeyhint="next"></div>
+    <div class="field"><label for="brandInput">Výrobce</label><input id="brandInput" type="text" placeholder="např. Alpro" enterkeyhint="next"></div>
+    <div class="field"><label>Kategorie</label><div class="catwrap" id="catWrap"></div></div>
+    <div class="field"><label for="weightInput">Množství balení <span style="text-transform:none;font-weight:500;color:var(--text-3)">(pro cenu za 100 g / 100 ml)</span></label>
+      <div class="amountrow"><input id="weightInput" type="text" inputmode="decimal" placeholder="např. 500" enterkeyhint="next"><div class="seg" id="unitSeg"><button type="button" data-u="g" class="on">g</button><button type="button" data-u="ml">ml</button></div></div>
+    </div>
+    <div class="field"><label for="lactoseInput">Laktóza <span style="text-transform:none;font-weight:500;color:var(--text-3)">(g na 100 g — pro skóre A–E, prázdné = neznámé)</span></label><input id="lactoseInput" type="text" inputmode="decimal" placeholder="např. 0,5" enterkeyhint="next"></div>
+    <div class="field"><label for="descInput">Stručný popis</label><textarea id="descInput" rows="3" placeholder="Chuť, poznámky…"></textarea></div>
+  </div>
+</div>
+
+<!-- Price sheet -->
+<div class="sheet" id="priceSheet">
+  <div class="grabber"></div>
+  <div class="sheethead"><button id="priceCancel">Zrušit</button><div class="t" id="priceSheetTitle">Přidat cenu</div><button class="primary" id="priceSave">Uložit</button></div>
+  <div class="sheetbody">
+    <div class="pricefields">
+      <div class="field" style="flex:1.6"><label for="storeInput">Obchod</label><input id="storeInput" type="text" placeholder="např. Kaufland" enterkeyhint="next"></div>
+      <div class="field"><label for="priceInput">Cena (Kč)</label><input id="priceInput" type="text" inputmode="decimal" placeholder="34,90" enterkeyhint="done"></div>
+    </div>
+    <div class="field"><label for="priceNote">Poznámka <span style="text-transform:none;font-weight:500;color:var(--text-3)">(nepovinné)</span></label><input id="priceNote" type="text" placeholder="např. v akci, jiná příchuť"></div>
+    <button class="delrow hidden" id="priceDelete">Smazat tuto cenu</button>
+  </div>
+</div>
+
+<!-- Sort sheet -->
+<div class="sheet" id="sortSheet">
+  <div class="grabber"></div>
+  <div class="sheethead"><button style="opacity:0;pointer-events:none">.</button><div class="t">Seřadit podle</div><button id="sortClose">Hotovo</button></div>
+  <div class="sheetbody" id="sortBody"></div>
+</div>
+
+<!-- Filter sheet -->
+<div class="sheet" id="filterSheet">
+  <div class="grabber"></div>
+  <div class="sheethead"><button id="filterClear">Vyčistit</button><div class="t">Filtry</div><button id="filterClose">Hotovo</button></div>
+  <div class="sheetbody">
+    <div class="field"><label>Kategorie</label><div class="catwrap" id="filterCats"></div></div>
+    <div class="field"><label>Výrobce</label><button class="selectrow" id="brandSelect"><span>Všichni výrobci</span><span class="val" id="brandVal">▾</span></button></div>
+    <div class="field"><label>Obchod</label><button class="selectrow" id="storeSelect"><span>Všechny obchody</span><span class="val" id="storeVal">▾</span></button></div>
+  </div>
+</div>
+
+<!-- Basket sheet -->
+<div class="sheet" id="basketSheet">
+  <div class="grabber"></div>
+  <div class="sheethead"><button id="basketClear">Vyprázdnit</button><div class="t">Nákupní košík</div><button id="basketClose">Hotovo</button></div>
+  <div class="sheetbody" id="basketBody"></div>
+</div>
+
+<!-- Settings sheet -->
+<div class="sheet" id="settingsSheet">
+  <div class="grabber"></div>
+  <div class="sheethead"><button style="opacity:0;pointer-events:none">.</button><div class="t">Nastavení a záloha</div><button id="settingsClose">Hotovo</button></div>
+  <div class="sheetbody">
+    <div class="field"><label>Záloha dat</label>
+      <button class="btn solid" id="downloadBackup" style="margin-top:2px">Stáhnout zálohu (soubor)</button>
+      <button class="btn" id="uploadBackup" style="margin-top:10px">Nahrát zálohu ze souboru</button>
+      <input type="file" id="backupFile" accept="application/json,.json" class="hidden">
+    </div>
+    <p class="hint">Data jsou uložená jen v tomto zařízení. Zálohu si občas stáhni. Produkty můžeš zadat i na počítači (stejná adresa v prohlížeči), stáhnout zálohu a nahrát ji tady v telefonu — telefon zůstává hlavní, nahrání jen doplní/aktualizuje.</p>
+    <div class="field"><label>Základ aplikace (GitHub)</label>
+      <button class="btn solid" id="downloadSeed" style="margin-top:2px">Stáhnout data.json pro repozitář</button>
+      <button class="btn" id="pullRepo" style="margin-top:10px">Načíst data z repozitáře</button>
+    </div>
+    <p class="hint">„Stáhnout data.json" uloží celý tvůj katalog jako soubor <b>data.json</b>. Když ho nahraješ do kořene GitHub repozitáře (vedle index.html) a aktualizuješ appku, každá <b>nová</b> instalace odstartuje s tímhle katalogem. „Načíst data z repozitáře" stáhne data.json z repozitáře a doplní ho do tohoto zařízení.</p>
+  </div>
+</div>
+
+<!-- Scan sheet -->
+<div class="sheet" id="scanSheet">
+  <div class="grabber"></div>
+  <div class="sheethead"><button id="scanCancel">Zrušit</button><div class="t">Přidat podle kódu</div><button style="opacity:0;pointer-events:none">.</button></div>
+  <div class="sheetbody">
+    <div class="scan-photo" id="scanPhotoPreview"></div>
+    <button class="btn solid" id="takePhotoBtn" style="margin-top:12px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="width:19px;height:19px;vertical-align:-4px;margin-right:6px"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.2"/></svg>Vyfotit čárový kód</button>
+    <div class="scan-status" id="scanStatus">Vyfoť čárový kód (EAN) na obalu — ostře a přes celou šířku snímku.</div>
+    <input type="file" id="scanPhotoInput" accept="image/*" capture="environment" class="hidden">
+    <div id="reader" class="hidden"></div>
+    <div class="scan-or">nebo zadej číslo ručně</div>
+    <div class="manual-ean">
+      <input id="manualEan" type="text" inputmode="numeric" placeholder="Číslo EAN pod čárovým kódem" enterkeyhint="search">
+      <button class="btn" id="manualEanBtn">Najít podle kódu</button>
+    </div>
+  </div>
+</div>
+
+<!-- Lactase assistant sheet -->
+<div class="sheet" id="lactaseSheet">
+  <div class="grabber"></div>
+  <div class="sheethead"><button style="opacity:0;pointer-events:none">.</button><div class="t">Laktáza asistent</div><button id="lactaseClose">Hotovo</button></div>
+  <div class="sheetbody">
+    <div class="prefill-note" style="margin-top:2px">Orientační pomůcka, ne lékařská rada. Řiď se příbalovým letákem a vlastní zkušeností.</div>
+    <div class="field"><label>Produkt</label><button class="selectrow" id="laProductSelect"><span id="laProductLabel">Vyber z katalogu</span><span class="val">▾</span></button></div>
+    <div class="field"><label>Laktóza <span id="laLacUnit" style="text-transform:none;font-weight:500;color:var(--text-3)">(g na 100 g)</span></label><input id="laLactoseInput" type="text" inputmode="decimal" placeholder="např. 3,5"></div>
+    <div class="field"><label>Porce, kterou sníš / vypiješ</label>
+      <div class="amountrow"><input id="laPortionInput" type="text" inputmode="decimal" placeholder="např. 200"><div class="seg" id="laUnitSeg"><button type="button" data-u="g" class="on">g</button><button type="button" data-u="ml">ml</button></div></div>
+    </div>
+    <div class="la-big"><div class="n" id="laResult">— <small>g laktózy</small></div><div class="lbl" id="laResultLbl">v této porci</div></div>
+    <div class="la-or">dávkování tablet (orientační)</div>
+    <div class="field"><label>Kolik g laktózy zvládne 1 tvoje tableta</label><input id="laTabletInput" type="text" inputmode="decimal" placeholder="např. 12"></div>
+    <div class="field"><label>Síla tablety <span style="text-transform:none;font-weight:500;color:var(--text-3)">(jen poznámka)</span></label><input id="laFccInput" type="text" placeholder="např. 9000 FCC"></div>
+    <div class="la-big"><div class="n" id="laDose">—</div><div class="lbl" id="laDoseLbl">nastav hodnotu výše a spočítám počet tablet</div></div>
+    <p class="hint">Tip: leták udává sílu ve FCC, ne v gramech. Vyjdi z vlastní zkušenosti — když ti např. 1 tableta stačí na sklenici mléka (≈ 12 g laktózy), nastav sem 12. Hodnota se pamatuje pro příště.</p>
+  </div>
+</div>
+
+<!-- Confirm dialog -->
+<div class="dialog" id="confirmDialog">
+  <h3 id="confirmTitle"></h3>
+  <p id="confirmMsg"></p>
+  <div class="row"><button class="cancel" id="confirmCancel">Zrušit</button><button class="ok" id="confirmOk">OK</button></div>
+</div>
+
+<div id="toast"></div>
+
+<script src="vendor/zxing.min.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- Storage (IndexedDB v2: products + meta) ---------- */
+  var DB_NAME="bezlaktozy", _db=null, _dbFail=false, mem={}, memMeta={};
+  function openDB(){
+    if(_db) return Promise.resolve(_db);
+    return new Promise(function(res,rej){
+      try{
+        var req=indexedDB.open(DB_NAME,2);
+        req.onupgradeneeded=function(e){ var d=e.target.result;
+          if(!d.objectStoreNames.contains("products")) d.createObjectStore("products",{keyPath:"id"});
+          if(!d.objectStoreNames.contains("meta")) d.createObjectStore("meta",{keyPath:"k"});
+        };
+        req.onsuccess=function(){ _db=req.result; res(_db); };
+        req.onerror=function(){ rej(req.error); };
+      }catch(e){ rej(e); }
+    });
+  }
+  function idb(store,mode,fn){
+    return openDB().then(function(d){ return new Promise(function(res,rej){
+      var r=fn(d.transaction(store,mode).objectStore(store));
+      r.onsuccess=function(){res(r.result);}; r.onerror=function(){rej(r.error);};
+    });});
+  }
+  async function storeSet(id,obj){ if(_dbFail){mem[id]=obj;return;} try{ await idb("products","readwrite",function(s){return s.put(obj);}); }catch(e){ _dbFail=true; mem[id]=obj; } }
+  async function storeDelete(id){ if(_dbFail){delete mem[id];return;} try{ await idb("products","readwrite",function(s){return s.delete(id);}); }catch(e){ _dbFail=true; delete mem[id]; } }
+  async function storeLoadAll(){ try{ return (await idb("products","readonly",function(s){return s.getAll();}))||[]; }catch(e){ _dbFail=true; return Object.keys(mem).map(function(k){return mem[k];}); } }
+  async function metaSet(k,v){ if(_dbFail){memMeta[k]=v;return;} try{ await idb("meta","readwrite",function(s){return s.put({k:k,v:v});}); }catch(e){ memMeta[k]=v; } }
+  async function metaGet(k){ if(_dbFail) return memMeta[k]; try{ var r=await idb("meta","readonly",function(s){return s.get(k);}); return r?r.v:undefined; }catch(e){ return memMeta[k]; } }
+
+  /* ---------- State ---------- */
+  var products=[], currentId=null, editingProduct=null, editingPrice=null, draftImage=null, draftUnit="g", draftCat=null, draftBarcode=null, query="";
+  var sortKey="name", filters={scores:new Set(), cats:new Set(), store:null, brand:null};
+  var basket=new Set(), prefs={};
+  var money=new Intl.NumberFormat("cs-CZ",{style:"currency",currency:"CZK"});
+
+  var CATS=[
+    {k:"mleko",label:"Mléka",color:"#3B82C4"},{k:"jogurt",label:"Jogurty",color:"#7C5CBF"},
+    {k:"syr",label:"Sýry",color:"#E0A82E"},{k:"maslo",label:"Máslo a tuky",color:"#D98324"},
+    {k:"smetana",label:"Smetany",color:"#3CA6A6"},{k:"napoj",label:"Nápoje",color:"#2E9E6B"},
+    {k:"dezert",label:"Dezerty",color:"#D96BA0"},{k:"ostatni",label:"Ostatní",color:"#8A8F98"}
+  ];
+  function catOf(k){ for(var i=0;i<CATS.length;i++) if(CATS[i].k===k) return CATS[i]; return null; }
+
+  var SCORES={
+    A:{label:"Bezpečné",color:"#2E8B70",desc:"0 g laktózy na 100 g — bez laktózy, bezpečné pro každého."},
+    B:{label:"Většinou bezpečné",color:"#6E9A3F",desc:"do 0,5 g na 100 g — minimum laktózy, obvykle dobře snášené."},
+    C:{label:"Opatrně",color:"#B8901E",desc:"do 1 g na 100 g — střední obsah laktózy, konzumovat s mírou."},
+    D:{label:"Rizikové",color:"#CE7A45",desc:"do 1,5 g na 100 g — vysoký obsah, může způsobit potíže."},
+    E:{label:"Vysoké riziko",color:"#C1495A",desc:"nad 1,5 g na 100 g — velmi vysoký obsah, při intoleranci se vyhnout."}
+  };
+  var SCORE_NONE={label:"Laktóza nezadána",color:"#9AA0A6",desc:"Zadej obsah laktózy na 100 g a skóre se spočítá."};
+  function scoreFor(l){ if(l==null||isNaN(l))return null; if(l<=0)return "A"; if(l<=0.5)return "B"; if(l<=1)return "C"; if(l<=1.5)return "D"; return "E"; }
+
+  /* ---------- Helpers ---------- */
+  var $=function(id){return document.getElementById(id);};
+  function uid(p){ return p+Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+  function byId(id){ for(var i=0;i<products.length;i++) if(products[i].id===id) return products[i]; return null; }
+  function esc(s){ return (s==null?"":String(s)).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+  function bestPrice(p){ if(!p.prices||!p.prices.length) return null; var b=p.prices[0]; for(var i=1;i<p.prices.length;i++) if(p.prices[i].price<b.price) b=p.prices[i]; return b; }
+  function per100Str(price,amount,unit){ if(!amount||amount<=0) return ""; return money.format(price/amount*100)+" / 100 "+(unit||"g"); }
+  function per100Val(p){ var b=bestPrice(p); if(!b||!p.weight) return null; return b.price/p.weight*100; }
+  function parseAmount(s,defUnit){ s=(s||"").trim().toLowerCase().replace(/\s/g,"").replace(",","."); if(!s) return null;
+    var unit=defUnit||"g",mult=1;
+    if(/kg$/.test(s)){unit="g";mult=1000;} else if(/ml$/.test(s)){unit="ml";mult=1;} else if(/l$/.test(s)){unit="ml";mult=1000;} else if(/g$/.test(s)){unit="g";mult=1;}
+    var num=parseFloat(s.replace(/[a-z]+$/,"")); if(!isFinite(num)||num<=0) return null; return {amount:Math.round(num*mult*10)/10,unit:unit}; }
+  function detectUnit(s){ s=(s||"").toLowerCase(); if(/ml\s*$/.test(s)) return "ml"; if(/(^|[\d.,])l\s*$/.test(s)) return "ml"; if(/kg\s*$/.test(s)||/g\s*$/.test(s)) return "g"; return null; }
+  function fmtAmount(w,unit){ if(!w) return ""; unit=unit||"g";
+    if(unit==="ml"){ if(w>=1000) return (w/1000).toLocaleString("cs-CZ",{maximumFractionDigits:3})+" l"; return (Math.round(w*10)/10).toLocaleString("cs-CZ")+" ml"; }
+    if(w>=1000) return (w/1000).toLocaleString("cs-CZ",{maximumFractionDigits:3})+" kg"; return (Math.round(w*10)/10).toLocaleString("cs-CZ")+" g"; }
+  function parseLactose(s){ s=(s||"").trim().toLowerCase().replace(/\s/g,"").replace(/g$/,"").replace(",","."); if(s==="") return null; var v=parseFloat(s); return (isFinite(v)&&v>=0)?Math.round(v*1000)/1000:null; }
+  function fmtLac(l){ return (Math.round(l*1000)/1000).toLocaleString("cs-CZ"); }
+
+  var PLACE_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7 8 3h8l3.5 4"/><path d="M4.5 7v12a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1V7"/><path d="M9 3v4a3 3 0 0 0 6 0V3"/></svg>';
+
+  /* ---------- Toast / banner ---------- */
+  var toastT;
+  function toast(m){ var t=$("toast"); t.textContent=m; t.classList.add("show"); clearTimeout(toastT); toastT=setTimeout(function(){t.classList.remove("show");},2200); }
+  function banner(m){ var b=$("banner"); b.textContent=m; b.classList.add("show"); setTimeout(function(){b.classList.remove("show");},4600); }
+
+  /* ---------- Confirm dialog ---------- */
+  var confirmCb=null;
+  function askConfirm(title,msg,okLabel,danger,cb){
+    $("confirmTitle").textContent=title; $("confirmMsg").textContent=msg;
+    var ok=$("confirmOk"); ok.textContent=okLabel||"OK"; ok.className="ok"+(danger?" danger":"");
+    confirmCb=cb; $("scrim").classList.add("show"); $("confirmDialog").classList.add("show");
+  }
+  function closeConfirm(){ $("confirmDialog").classList.remove("show"); if(!anySheetOpen()) $("scrim").classList.remove("show"); confirmCb=null; }
+
+  /* ---------- List render ---------- */
+  function visibleProducts(){
+    var q=query.trim().toLowerCase();
+    var arr=products.filter(function(p){
+      if(q){ var hit=p.name.toLowerCase().indexOf(q)>=0||(p.brand||"").toLowerCase().indexOf(q)>=0||(p.desc||"").toLowerCase().indexOf(q)>=0||(p.prices||[]).some(function(pr){return (pr.store||"").toLowerCase().indexOf(q)>=0;}); if(!hit) return false; }
+      if(filters.scores.size){ var sc=scoreFor(p.lactose); if(!sc||!filters.scores.has(sc)) return false; }
+      if(filters.cats.size){ if(!p.category||!filters.cats.has(p.category)) return false; }
+      if(filters.store){ if(!(p.prices||[]).some(function(pr){return pr.store===filters.store;})) return false; }
+      if(filters.brand){ if((p.brand||"")!==filters.brand) return false; }
+      return true;
+    });
+    var ord={A:1,B:2,C:3,D:4,E:5};
+    arr.sort(function(a,b){
+      if(sortKey==="name") return a.name.localeCompare(b.name,"cs");
+      if(sortKey==="brand"){ var r=(a.brand||"~").localeCompare(b.brand||"~","cs"); return r||a.name.localeCompare(b.name,"cs"); }
+      if(sortKey==="recent") return (b.created||0)-(a.created||0);
+      if(sortKey==="score"){ var sa=ord[scoreFor(a.lactose)]||9, sb=ord[scoreFor(b.lactose)]||9; return sa-sb||a.name.localeCompare(b.name,"cs"); }
+      if(sortKey==="per100"){ var pa=per100Val(a),pb=per100Val(b); if(pa==null&&pb==null) return a.name.localeCompare(b.name,"cs"); if(pa==null) return 1; if(pb==null) return -1; return pa-pb; }
+      return 0;
+    });
+    return arr;
+  }
+  function renderList(){
+    var n=products.length;
+    $("counter").textContent = n ? (n+(n===1?" produkt":(n<5?" produkty":" produktů"))) : "";
+    var items=visibleProducts(), listBody=$("listBody");
+    if(!n){ listBody.innerHTML='<div class="empty"><div class="circle">'+PLACE_ICON+'</div><h2>Zatím prázdno</h2><p>Naskenuj čárový kód produktu, nebo přidej první potravinu ručně.</p></div>'; return; }
+    if(!items.length){ listBody.innerHTML='<div class="empty"><div class="circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3-3"/></svg></div><h2>Nic nenalezeno</h2><p>Zkus upravit hledání nebo filtry.</p></div>'; return; }
+    var html='<div class="list">';
+    items.forEach(function(p){
+      var b=bestPrice(p), sc=scoreFor(p.lactose), cat=catOf(p.category);
+      var thumb=p.image?'<img class="thumb" src="'+p.image+'" alt="">':'<div class="thumb">'+PLACE_ICON+'</div>';
+      var scDot=sc?'<span class="score-dot" style="background:'+SCORES[sc].color+'">'+sc+'</span>':'';
+      var catDot=cat?'<span class="catdot" style="background:'+cat.color+'"></span>':'';
+      var sub=[]; if(p.brand) sub.push('<span class="cb-brand">'+esc(p.brand)+'</span>'); if(p.desc) sub.push(esc(p.desc));
+      var subHtml=sub.length?'<div class="carddesc">'+sub.join(' · ')+'</div>':'<div class="carddesc" style="color:var(--text-3)">bez popisu</div>';
+      var pu=b?per100Str(b.price,p.weight||null,p.unit||"g"):"";
+      var price=b?('<div class="amt">'+money.format(b.price)+'</div><div class="where">'+esc(b.store)+'</div>'+(pu?'<div class="per100">'+pu+'</div>':'')):'<div class="none">— bez ceny</div>';
+      html+='<button class="card" data-id="'+p.id+'"><div class="thumbwrap">'+thumb+scDot+'</div>'+
+        '<div class="cardmain"><div class="cardname">'+catDot+esc(p.name)+'</div>'+subHtml+'</div>'+
+        '<div class="cardprice">'+price+'</div></button>';
+    });
+    html+='</div>';
+    listBody.innerHTML=html;
+    Array.prototype.forEach.call(listBody.querySelectorAll(".card"),function(el){ el.addEventListener("click",function(){ openDetail(el.getAttribute("data-id")); }); });
+  }
+
+  /* ---------- Detail ---------- */
+  function renderDetail(){
+    var p=byId(currentId); if(!p){ closeDetail(); return; }
+    var w=p.weight||null, unit=p.unit||"g", cat=catOf(p.category);
+    var hero=p.image?'<img class="hero" src="'+p.image+'" alt="">':'<div class="hero">'+PLACE_ICON+'</div>';
+    var sc=scoreFor(p.lactose), scMeta=sc?SCORES[sc]:SCORE_NONE, scChar=sc?sc:"?";
+    var scVal=(p.lactose!=null)?('<div class="score-val">naměřeno: '+fmtLac(p.lactose)+' g laktózy / 100 g</div>'):"";
+    var scoreCard='<div class="scorecard"><div class="score-badge" style="background:'+scMeta.color+'">'+scChar+'</div>'+
+      '<div class="score-main"><div class="score-title" style="color:'+scMeta.color+'">'+(sc?sc+" · "+scMeta.label:scMeta.label)+'</div>'+scVal+
+      '<div class="score-desc">'+scMeta.desc+'</div></div></div>';
+    var chips=[]; if(w) chips.push('<span class="dweight">'+fmtAmount(w,unit)+'</span>'); if(cat) chips.push('<span class="dcat" style="background:'+cat.color+'">'+cat.label+'</span>');
+    var chipsHtml=chips.length?'<div class="dchips">'+chips.join('')+'</div>':'';
+
+    var prices=(p.prices||[]).slice().sort(function(a,b){return a.price-b.price;});
+    var best=prices.length?prices[0].price:null, priceHtml;
+    if(!prices.length){ priceHtml='<div class="price-empty">Zatím žádná cena.<br>Přidej obchod, kde tenhle produkt kupuješ.</div>'; }
+    else { priceHtml='<div class="pricelist">'; prices.forEach(function(pr){
+      var isBest=prices.length>1&&pr.price===best, pu=per100Str(pr.price,w,unit);
+      priceHtml+='<button class="pricerow'+(isBest?' best':'')+'" data-pid="'+pr.id+'"><div class="pr-main"><div class="pr-store">'+esc(pr.store)+(isBest?'<span class="tag">nejlevnější</span>':'')+'</div>'+(pr.note?'<div class="pr-note">'+esc(pr.note)+'</div>':'')+'</div><div class="pr-right"><div class="pr-amt">'+money.format(pr.price)+'</div>'+(pu?'<div class="per100">'+pu+'</div>':'')+'</div></button>';
+    }); priceHtml+='</div>'; }
+
+    $("detailBody").innerHTML=hero+'<div class="dname">'+esc(p.name)+'</div>'+(p.brand?'<div class="dbrand">'+esc(p.brand)+'</div>':'')+chipsHtml+scoreCard+(p.desc?'<div class="ddesc">'+esc(p.desc)+'</div>':'')+
+      '<button class="btn" id="laFromDetail" style="margin-top:14px">Spočítat dávku laktázy pro tuto porci</button>'+
+      '<div class="sectionhead"><h3>Ceny v obchodech</h3><button class="addlink" id="addPriceBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Přidat</button></div>'+priceHtml;
+    $("laFromDetail").addEventListener("click",function(){ openLactase(currentId); });
+    $("addPriceBtn").addEventListener("click",function(){ openPriceSheet(null); });
+    Array.prototype.forEach.call($("detailBody").querySelectorAll(".pricerow"),function(el){ el.addEventListener("click",function(){ openPriceSheet(el.getAttribute("data-pid")); }); });
+  }
+  function openDetail(id){ currentId=id; renderDetail(); $("detailScreen").classList.add("show"); }
+  function closeDetail(){ $("detailScreen").classList.remove("show"); currentId=null; }
+
+  /* ---------- Sheets base ---------- */
+  function openSheet(el){ $("scrim").classList.add("show"); el.classList.add("show"); }
+  function closeSheet(el){ el.classList.remove("show"); if(!anySheetOpen()&&!$("confirmDialog").classList.contains("show")) $("scrim").classList.remove("show"); }
+  function anySheetOpen(){ return document.querySelector(".sheet.show")!=null; }
+
+  /* ---------- Category chips ---------- */
+  function buildCatChips(container,getSel,onToggle){
+    container.innerHTML="";
+    CATS.forEach(function(c){
+      var b=document.createElement("button"); b.type="button"; b.className="catchip"; b.textContent=c.label;
+      function paint(){ var on=getSel(c.k); b.classList.toggle("on",on); b.style.background=on?c.color:""; }
+      b.addEventListener("click",function(){ onToggle(c.k); paint(); });
+      container.appendChild(b); paint();
+    });
+  }
+
+  /* ---------- Product sheet ---------- */
+  function setUnit(u){ draftUnit=(u==="ml")?"ml":"g"; Array.prototype.forEach.call($("unitSeg").querySelectorAll("button"),function(b){ b.classList.toggle("on",b.getAttribute("data-u")===draftUnit); }); }
+  function paintPhoto(){
+    var pp=$("photoPick");
+    if(draftImage){ pp.innerHTML='<img src="'+draftImage+'" alt=""><button class="photo-remove" id="photoRemove"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';
+      $("photoRemove").addEventListener("click",function(e){ e.stopPropagation(); draftImage=null; paintPhoto(); }); }
+    else { pp.innerHTML='<div class="ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.2"/></svg>Přidat fotku</div>'; }
+  }
+  function openProductSheet(product,prefill){
+    editingProduct=product||null;
+    $("productSheetTitle").textContent=product?"Upravit produkt":"Nový produkt";
+    var src=product||prefill||{};
+    $("nameInput").value=src.name||"";
+    $("brandInput").value=src.brand||"";
+    draftCat=src.category||null;
+    buildCatChips($("catWrap"),function(k){return draftCat===k;},function(k){ draftCat=(draftCat===k)?null:k; });
+    var u=src.unit||"g"; setUnit(u);
+    $("weightInput").value=src.weight?(Math.round(src.weight*10)/10).toLocaleString("cs-CZ"):"";
+    $("lactoseInput").value=(src.lactose!=null)?fmtLac(src.lactose):"";
+    $("descInput").value=src.desc||"";
+    draftImage=src.image||null; paintPhoto();
+    draftBarcode=src.barcode||null;
+    var note=$("prefillNote");
+    if(prefill){
+      note.classList.remove("hidden");
+      if(prefill.lactose!=null&&prefill.__found){ note.className="prefill-note"; note.textContent="Předvyplněno z Open Food Facts včetně laktózy. Zkontroluj a ulož."; }
+      else if(prefill.__found&&prefill.__milk){ note.className="prefill-note warn"; note.textContent="Předvyplněno z Open Food Facts. Podle složení obsahuje mléčné složky — doplň prosím obsah laktózy ručně."; }
+      else if(prefill.__found&&prefill.__hasIngredients){ note.className="prefill-note"; note.textContent="Předvyplněno z Open Food Facts. Ve složení nebyly nalezeny běžné mléčné složky — laktózu si přesto ověř."; }
+      else if(prefill.__found){ note.className="prefill-note"; note.textContent="Předvyplněno z Open Food Facts — zkontroluj a doplň laktózu."; }
+      else if(prefill.__err){ note.className="prefill-note warn"; note.textContent="Nepodařilo se spojit s Open Food Facts — vyplň ručně."; }
+      else { note.className="prefill-note warn"; note.textContent="Produkt nenalezen v Open Food Facts — vyplň ručně."; }
+    } else { note.classList.add("hidden"); }
+    openSheet($("productSheet"));
+    if(!product&&!prefill) setTimeout(function(){ $("nameInput").focus(); },330);
+  }
+  async function saveProduct(){
+    var name=$("nameInput").value.trim(); if(!name){ toast("Zadej název produktu"); $("nameInput").focus(); return; }
+    var brand=$("brandInput").value.trim(), desc=$("descInput").value.trim();
+    var parsed=parseAmount($("weightInput").value,draftUnit); var weight=parsed?parsed.amount:null; var unit=parsed?parsed.unit:draftUnit;
+    var lactose=parseLactose($("lactoseInput").value);
+    try{
+      if(editingProduct){
+        var p=editingProduct; p.name=name; p.brand=brand; p.category=draftCat; p.desc=desc; p.weight=weight; p.unit=unit; p.lactose=lactose; p.image=draftImage||null; p.barcode=draftBarcode||p.barcode||null;
+        await storeSet(p.id,p);
+      } else {
+        var np={ id:uid("p_"), name:name, brand:brand, category:draftCat, desc:desc, weight:weight, unit:unit, lactose:lactose, image:draftImage||null, barcode:draftBarcode||null, created:Date.now(), prices:[] };
+        products.push(np); await storeSet(np.id,np);
+      }
+      closeSheet($("productSheet")); renderList(); if(currentId) renderDetail(); toast(editingProduct?"Uloženo":"Produkt přidán");
+    }catch(e){ banner("Nepodařilo se uložit."); }
+  }
+  async function duplicateProduct(){
+    var p=byId(currentId); if(!p) return;
+    var copy=JSON.parse(JSON.stringify(p)); copy.id=uid("p_"); copy.name=p.name+" (kopie)"; copy.created=Date.now();
+    copy.prices=(copy.prices||[]).map(function(pr){ pr.id=uid("pr_"); return pr; });
+    try{ await storeSet(copy.id,copy); products.push(copy); closeDetail(); renderList(); openProductSheet(copy); toast("Duplikováno – uprav variantu"); }
+    catch(e){ banner("Duplikace selhala."); }
+  }
+
+  /* ---------- Price sheet ---------- */
+  function openPriceSheet(priceId){
+    var p=byId(currentId); if(!p) return;
+    editingPrice=priceId?(p.prices||[]).filter(function(x){return x.id===priceId;})[0]:null;
+    $("priceSheetTitle").textContent=editingPrice?"Upravit cenu":"Přidat cenu";
+    $("storeInput").value=editingPrice?editingPrice.store:"";
+    $("priceInput").value=editingPrice?String(editingPrice.price).replace(".",","):"";
+    $("priceNote").value=editingPrice?(editingPrice.note||""):"";
+    $("priceDelete").classList.toggle("hidden",!editingPrice);
+    openSheet($("priceSheet"));
+    if(!editingPrice) setTimeout(function(){ $("storeInput").focus(); },330);
+  }
+  function parsePrice(s){ s=(s||"").trim().replace(/\s/g,"").replace(/kč|czk/gi,"").replace(",","."); var v=parseFloat(s); return (isFinite(v)&&v>=0)?Math.round(v*100)/100:null; }
+  async function savePrice(){
+    var p=byId(currentId); if(!p) return;
+    var store=$("storeInput").value.trim(), val=parsePrice($("priceInput").value);
+    if(!store){ toast("Zadej obchod"); $("storeInput").focus(); return; }
+    if(val===null){ toast("Zadej platnou cenu"); $("priceInput").focus(); return; }
+    var note=$("priceNote").value.trim(); if(!p.prices) p.prices=[];
+    if(editingPrice){ editingPrice.store=store; editingPrice.price=val; editingPrice.note=note; }
+    else { p.prices.push({id:uid("pr_"),store:store,price:val,note:note,ts:Date.now()}); }
+    try{ await storeSet(p.id,p); closeSheet($("priceSheet")); renderDetail(); renderList(); toast(editingPrice?"Cena upravena":"Cena přidána"); }
+    catch(e){ banner("Nepodařilo se uložit cenu."); }
+  }
+  async function deletePrice(){
+    var p=byId(currentId); if(!p||!editingPrice) return;
+    p.prices=p.prices.filter(function(x){return x.id!==editingPrice.id;});
+    try{ await storeSet(p.id,p); closeSheet($("priceSheet")); renderDetail(); renderList(); toast("Cena smazána"); }
+    catch(e){ banner("Nepodařilo se smazat."); }
+  }
+  function deleteProduct(){
+    var p=byId(currentId); if(!p) return;
+    askConfirm("Smazat produkt?", '„'+p.name+'" i se všemi cenami bude odstraněn.', "Smazat", true, async function(){
+      try{ await storeDelete(p.id); products=products.filter(function(x){return x.id!==p.id;}); basket.delete(p.id); persistBasket(); closeDetail(); renderList(); updateBasketBadge(); toast("Produkt smazán"); }
+      catch(e){ banner("Nepodařilo se smazat."); }
+    });
+  }
+
+  /* ---------- Image compression ---------- */
+  function compressImage(file){ return new Promise(function(resolve,reject){
+    var reader=new FileReader();
+    reader.onload=function(ev){ var img=new Image(); img.onload=function(){
+      var max=1000,w=img.width,h=img.height;
+      if(w>h){ if(w>max){h=Math.round(h*max/w);w=max;} } else { if(h>max){w=Math.round(w*max/h);h=max;} }
+      var c=document.createElement("canvas"); c.width=w; c.height=h; c.getContext("2d").drawImage(img,0,0,w,h);
+      try{ resolve(c.toDataURL("image/jpeg",0.72)); }catch(e){ reject(e); }
+    }; img.onerror=reject; img.src=ev.target.result; };
+    reader.onerror=reject; reader.readAsDataURL(file);
+  }); }
+  function urlToDataUrl(url){ return new Promise(function(resolve){
+    fetch(url).then(function(r){ if(!r.ok) throw 0; return r.blob(); }).then(function(blob){
+      var obj=URL.createObjectURL(blob), img=new Image();
+      img.onload=function(){ var max=1000,w=img.width,h=img.height;
+        if(w>h){if(w>max){h=Math.round(h*max/w);w=max;}} else {if(h>max){w=Math.round(w*max/h);h=max;}}
+        var c=document.createElement("canvas"); c.width=w; c.height=h; c.getContext("2d").drawImage(img,0,0,w,h);
+        URL.revokeObjectURL(obj); try{ resolve(c.toDataURL("image/jpeg",0.72)); }catch(e){ resolve(null); } };
+      img.onerror=function(){ URL.revokeObjectURL(obj); resolve(null); }; img.src=obj;
+    }).catch(function(){ resolve(null); });
+  }); }
+
+  /* ---------- Scanning (photo, ZXing) + Open Food Facts ---------- */
+  function scanPlaceholder(){ return '<div class="ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5a1 1 0 0 1 1-1h2"/><path d="M17 4h2a1 1 0 0 1 1 1v2"/><path d="M20 17v2a1 1 0 0 1-1 1h-2"/><path d="M7 20H5a1 1 0 0 1-1-1v-2"/><path d="M7 8v8M10.5 8v8M14 8v8M17 8v8"/></svg>Vyfoť čárový kód<br>na obalu produktu</div>'; }
+  function startScan(){
+    $("manualEan").value="";
+    $("scanPhotoPreview").innerHTML=scanPlaceholder();
+    $("scanStatus").textContent="Vyfoť čárový kód (EAN) na obalu — ostře a přes celou šířku snímku.";
+    openSheet($("scanSheet"));
+  }
+  function closeScan(){ closeSheet($("scanSheet")); }
+
+  // ZXing reader + hints (EAN/UPC, "try harder")
+  var _zxReader=null;
+  function zxReader(){
+    if(_zxReader) return _zxReader;
+    var Z=window.ZXing; var h=new Map();
+    h.set(Z.DecodeHintType.POSSIBLE_FORMATS,[Z.BarcodeFormat.EAN_13,Z.BarcodeFormat.EAN_8,Z.BarcodeFormat.UPC_A,Z.BarcodeFormat.UPC_E,Z.BarcodeFormat.CODE_128]);
+    h.set(Z.DecodeHintType.TRY_HARDER,true);
+    var r=new Z.MultiFormatReader(); r.setHints(h); _zxReader={r:r,h:h}; return _zxReader;
+  }
+  function zxDecode(canvas){
+    try{
+      var Z=window.ZXing, rd=zxReader();
+      var ctx=canvas.getContext("2d",{willReadFrequently:true});
+      var id=ctx.getImageData(0,0,canvas.width,canvas.height), data=id.data, n=canvas.width*canvas.height;
+      var lum=new Uint8ClampedArray(n);
+      for(var i=0;i<n;i++){ lum[i]=(data[i*4]*299+data[i*4+1]*587+data[i*4+2]*114)/1000 & 0xff; }
+      var src=new Z.RGBLuminanceSource(lum,canvas.width,canvas.height);
+      var bmp=new Z.BinaryBitmap(new Z.HybridBinarizer(src));
+      var res=rd.r.decode(bmp,rd.h);
+      return res&&res.getText?res.getText():null;
+    }catch(e){ return null; }
+    finally{ try{ if(_zxReader) _zxReader.r.reset(); }catch(_){} }
+  }
+  function _cv(w,h){ var c=document.createElement("canvas"); c.width=w; c.height=h; return c; }
+  function _fit(img,longest){ var w=img.naturalWidth||img.width, h=img.naturalHeight||img.height, s=Math.min(1,longest/Math.max(w,h)); var c=_cv(Math.round(w*s),Math.round(h*s)); c.getContext("2d",{willReadFrequently:true}).drawImage(img,0,0,c.width,c.height); return c; }
+  function _scale(src,longest){ var s=Math.min(1,longest/Math.max(src.width,src.height)); if(s>=1) return src; var c=_cv(Math.round(src.width*s),Math.round(src.height*s)); c.getContext("2d",{willReadFrequently:true}).drawImage(src,0,0,c.width,c.height); return c; }
+  function _crop(src,fw,fh){ var cw=Math.round(src.width*fw), ch=Math.round(src.height*fh), x=Math.round((src.width-cw)/2), y=Math.round((src.height-ch)/2); var c=_cv(cw,ch); c.getContext("2d",{willReadFrequently:true}).drawImage(src,x,y,cw,ch,0,0,cw,ch); return c; }
+  function _rot90(src){ var c=_cv(src.height,src.width); var x=c.getContext("2d",{willReadFrequently:true}); x.translate(c.width/2,c.height/2); x.rotate(Math.PI/2); x.drawImage(src,-src.width/2,-src.height/2); return c; }
+  function loadImageFile(file){ return new Promise(function(res,rej){ var u=URL.createObjectURL(file), img=new Image(); img.onload=function(){ URL.revokeObjectURL(u); res(img); }; img.onerror=function(){ URL.revokeObjectURL(u); rej(0); }; img.src=u; }); }
+  async function decodeBarcode(file,onStep){
+    var img=await loadImageFile(file);
+    var full=_fit(img,2400), r90=null;
+    var makers=[
+      function(){ return _scale(full,1400); },   // celá fotka (rychlý pokus)
+      function(){ return full; },                 // celá fotka v plném rozlišení
+      function(){ return _crop(full,0.98,0.5); }, // vodorovný pruh uprostřed (na EAN ideální)
+      function(){ return _crop(full,0.8,0.8); },  // střed 80 %
+      function(){ return _crop(full,0.6,0.6); },  // střed 60 % (přiblížení)
+      function(){ return _crop(full,0.45,0.45); },// střed 45 % (silné přiblížení)
+      function(){ r90=r90||_rot90(full); return _scale(r90,1400); }, // otočeno o 90° (svislý kód)
+      function(){ r90=r90||_rot90(full); return _crop(r90,0.98,0.5); },
+      function(){ r90=r90||_rot90(full); return _crop(r90,0.6,0.6); }
+    ];
+    for(var i=0;i<makers.length;i++){
+      if(onStep) onStep(i+1,makers.length);
+      await new Promise(function(r){ setTimeout(r,0); }); // uvolni UI, ať se ukáže postup
+      var c=makers[i](); var t=zxDecode(c);
+      if(t){ var d=(t||"").replace(/\D/g,""); if(d.length>=6) return d; }
+      if(c!==full && c!==r90){ c.width=c.height=0; } // uvolni menší plátna
+    }
+    return null;
+  }
+  function decodePhoto(file){
+    try{ var url=URL.createObjectURL(file); $("scanPhotoPreview").innerHTML='<img src="'+url+'" alt="">'; }catch(e){}
+    $("scanStatus").textContent="Čtu kód z fotky…";
+    if(typeof window.ZXing==="undefined"){ $("scanStatus").textContent="Čtečka se nenačetla (potřebuje připojení k internetu při prvním spuštění) — zadej číslo EAN ručně níže."; return; }
+    decodeBarcode(file,function(n,total){ $("scanStatus").textContent="Čtu kód z fotky… ("+n+"/"+total+")"; }).then(function(ean){
+      if(ean){ if(navigator.vibrate){ try{ navigator.vibrate(45); }catch(_){} } closeScan(); lookupOFF(ean); }
+      else { $("scanStatus").textContent="Na fotce se nepodařilo najít kód. Vyfoť ho zblízka, ostře a tak, ať zabírá skoro celou šířku — nebo zadej číslo ručně."; }
+    }).catch(function(){ $("scanStatus").textContent="Fotku se nepodařilo zpracovat. Zkus to znovu, nebo zadej číslo ručně."; });
+  }
+  function manualLookup(){ var v=($("manualEan").value||"").replace(/\D/g,""); if(v.length<6){ toast("Zadej platné číslo EAN (aspoň 6 číslic)"); return; } closeScan(); lookupOFF(v); }
+  function guessCat(tags){ tags=(tags||[]).join(" ");
+    if(/yogurt/.test(tags)) return "jogurt"; if(/cheese/.test(tags)) return "syr";
+    if(/butter|margarin/.test(tags)) return "maslo"; if(/cream/.test(tags)) return "smetana";
+    if(/milk/.test(tags)) return "mleko"; if(/beverage|drink|juice/.test(tags)) return "napoj";
+    if(/dessert|pudding|ice-cream/.test(tags)) return "dezert"; return null; }
+  function detectMilk(text,allergens){
+    var t=(" "+(text||"")+" ").toLowerCase();
+    var kws=["mlék","mlék","mléčn","mlieko","laktóz","laktoz","syrovátk","syrovatk","máslo","maslo","smetan","tvaroh","kasein","kaseinát","podmáslí","podmasli","jogurt","sýr","milk","lactose","whey","casein","butter","cream"];
+    var hit=false; for(var i=0;i<kws.length;i++){ if(t.indexOf(kws[i])>=0){ hit=true; break; } }
+    var alg=((allergens||[]).join(",")).toLowerCase(); if(/milk|lait|milch|mléko/.test(alg)) hit=true;
+    return hit;
+  }
+  async function lookupOFF(ean){
+    if(!ean){ openProductSheet(null,{__found:false}); return; }
+    toast("Hledám kód "+ean+" …");
+    var prefill={barcode:ean};
+    try{
+      var ctrl=new AbortController(), to=setTimeout(function(){ctrl.abort();},9000);
+      var r=await fetch("https://world.openfoodfacts.org/api/v2/product/"+encodeURIComponent(ean)+".json?fields=product_name,product_name_cs,brands,image_front_url,image_url,quantity,nutriments,categories_tags,ingredients_text_cs,ingredients_text,allergens_tags",{signal:ctrl.signal});
+      clearTimeout(to); var j=await r.json();
+      if(j&&j.status===1&&j.product){
+        var pr=j.product;
+        prefill.name=(pr.product_name_cs||pr.product_name||"").trim();
+        prefill.brand=((pr.brands||"").split(",")[0]||"").trim();
+        var qa=parseAmount(pr.quantity||"","g"); if(qa){ prefill.weight=qa.amount; prefill.unit=qa.unit; }
+        if(pr.nutriments&&typeof pr.nutriments.lactose_100g==="number") prefill.lactose=Math.round(pr.nutriments.lactose_100g*1000)/1000;
+        prefill.category=guessCat(pr.categories_tags);
+        var img=pr.image_front_url||pr.image_url; if(img){ prefill.image=(await urlToDataUrl(img))||img; }
+        var ing=(pr.ingredients_text_cs||pr.ingredients_text||"");
+        prefill.__hasIngredients=!!ing;
+        prefill.__milk=detectMilk(ing,pr.allergens_tags);
+        prefill.__found=true;
+      } else { prefill.__found=false; }
+    }catch(e){ prefill.__found=false; prefill.__err=true; }
+    openProductSheet(null,prefill);
+  }
+
+  /* ---------- Sort sheet ---------- */
+  var SORTS=[["name","Název (A–Z)"],["recent","Naposledy přidané"],["score","Skóre (nejbezpečnější první)"],["per100","Cena za 100 g/ml"],["brand","Výrobce"]];
+  function openSort(){
+    $("sortSheet").querySelector(".t").textContent="Seřadit podle";
+    var body=$("sortBody"); body.innerHTML="";
+    SORTS.forEach(function(o){
+      var d=document.createElement("button"); d.className="opt"+(sortKey===o[0]?" sel":""); d.style.width="100%";
+      d.innerHTML='<span>'+o[1]+'</span><svg class="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+      d.addEventListener("click",function(){ sortKey=o[0]; $("sortLabel").textContent=o[1].replace(/ \(.*| .nej.*| za .*/,"").split(" (")[0]; prefs.sort=sortKey; metaSet("prefs",prefs); closeSheet($("sortSheet")); renderList(); });
+      body.appendChild(d);
+    });
+    openSheet($("sortSheet"));
+  }
+  function sortShortLabel(k){ var m={name:"Název",recent:"Nejnovější",score:"Skóre",per100:"Cena/100",brand:"Výrobce"}; return m[k]||"Název"; }
+
+  /* ---------- Filter sheet ---------- */
+  function openFilter(){
+    buildCatChips($("filterCats"),function(k){return filters.cats.has(k);},function(k){ if(filters.cats.has(k)) filters.cats.delete(k); else filters.cats.add(k); renderList(); updateFilterDot(); });
+    $("brandVal").textContent=filters.brand?filters.brand:"▾"; $("brandVal").previousSibling;
+    $("brandSelect").querySelector("span").textContent=filters.brand||"Všichni výrobci";
+    $("storeSelect").querySelector("span").textContent=filters.store||"Všechny obchody";
+    openSheet($("filterSheet"));
+  }
+  function uniqueBrands(){ var s={}; products.forEach(function(p){ if(p.brand) s[p.brand]=1; }); return Object.keys(s).sort(function(a,b){return a.localeCompare(b,"cs");}); }
+  function uniqueStores(){ var s={}; products.forEach(function(p){ (p.prices||[]).forEach(function(pr){ if(pr.store) s[pr.store]=1; }); }); return Object.keys(s).sort(function(a,b){return a.localeCompare(b,"cs");}); }
+  function pickList(title,options,current,onPick,opts){
+    opts=opts||{}; var back=opts.back||"filterSheet";
+    var body=$("sortBody"); body.innerHTML="";
+    var items=options.map(function(o){ return (Object.prototype.toString.call(o)==="[object Array]")?{v:o[0],l:o[1]}:{v:o,l:o}; });
+    if(opts.noneLabel) items.unshift({v:null,l:opts.noneLabel});
+    items.forEach(function(o){
+      var d=document.createElement("button"); d.className="opt"+(((current==null?null:current))===o.v?" sel":""); d.style.width="100%";
+      d.innerHTML='<span>'+esc(o.l)+'</span><svg class="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+      d.addEventListener("click",function(){ onPick(o.v); closeSheet($("sortSheet")); openSheet($(back)); });
+      body.appendChild(d);
+    });
+    $("sortSheet").querySelector(".t").textContent=title;
+    closeSheet($(back)); openSheet($("sortSheet"));
+  }
+  function updateFilterDot(){ var active=filters.cats.size||filters.brand||filters.store; $("filterDot").classList.toggle("hidden",!active); }
+  function clearFilters(){ filters.cats.clear(); filters.brand=null; filters.store=null; filters.scores.clear(); paintScoreChips(); updateFilterDot(); renderList(); openFilter(); }
+
+  /* ---------- Score chips ---------- */
+  function paintScoreChips(){ Array.prototype.forEach.call(document.querySelectorAll(".schip"),function(el){ var k=el.getAttribute("data-sc"); el.style.background=SCORES[k].color; el.classList.toggle("on",filters.scores.has(k)); }); }
+
+  /* ---------- Basket ---------- */
+  function persistBasket(){ metaSet("basket",Array.from(basket)); }
+  function updateBasketBadge(){ var b=$("basketBadge"); if(basket.size){ b.textContent=basket.size; b.classList.remove("hidden"); } else b.classList.add("hidden"); }
+  function computeBasket(){
+    var sel=Array.from(basket).map(byId).filter(Boolean);
+    var storesSet={}; sel.forEach(function(p){ (p.prices||[]).forEach(function(pr){ storesSet[pr.store]=1; }); });
+    var stores=Object.keys(storesSet);
+    var rows=stores.map(function(s){ var total=0,covered=0; sel.forEach(function(p){ var here=null; (p.prices||[]).forEach(function(pr){ if(pr.store===s&&(here==null||pr.price<here)) here=pr.price; }); if(here!=null){ total+=here; covered++; } }); return {store:s,total:total,covered:covered}; });
+    rows.sort(function(a,b){ var fa=a.covered===sel.length?0:1, fb=b.covered===sel.length?0:1; if(fa!==fb) return fa-fb; if(b.covered!==a.covered) return b.covered-a.covered; return a.total-b.total; });
+    var cherry=0,priced=0,noprice=0;
+    sel.forEach(function(p){ var b=bestPrice(p); if(b){ cherry+=b.price; priced++; } else noprice++; });
+    return {sel:sel,rows:rows,cherry:cherry,priced:priced,noprice:noprice};
+  }
+  function renderBasket(){
+    var body=$("basketBody"), r=computeBasket(), html="";
+    if(r.sel.length){
+      var full=r.rows.filter(function(x){return x.covered===r.sel.length;});
+      html+='<div class="bk-sum">';
+      if(full.length){ var best=full[0]; html+='<div class="bk-best"><span class="s">Nejlevnější: '+esc(best.store)+'</span><span class="p">'+money.format(best.total)+'</span></div>';
+        full.slice(1,4).forEach(function(x){ html+='<div class="bk-line"><span>'+esc(x.store)+'</span><span class="p">'+money.format(x.total)+'</span></div>'; });
+      } else { html+='<div class="bk-best"><span class="s">Žádný obchod nemá vše</span><span class="p"></span></div>'; }
+      // partial coverage stores
+      var partial=r.rows.filter(function(x){return x.covered<r.sel.length;});
+      partial.slice(0,3).forEach(function(x){ html+='<div class="bk-line"><span>'+esc(x.store)+' <span style="color:var(--text-3)">('+x.covered+'/'+r.sel.length+')</span></span><span class="p">'+money.format(x.total)+'</span></div>'; });
+      html+='<div class="bk-line" style="margin-top:12px;border-top:1px solid var(--border);padding-top:10px"><span>Když nakoupíš všude nejlevněji</span><span class="p">'+money.format(r.cherry)+'</span></div>';
+      if(r.noprice) html+='<div class="bk-note">'+r.noprice+' vybraných položek nemá zadanou cenu — do součtů se nezapočítávají.</div>';
+      html+='</div>';
+    } else {
+      html+='<p class="hint" style="margin-top:2px">Zaškrtni produkty, které chceš nakoupit, a spočítám, kde vyjde košík nejlevněji.</p>';
+    }
+    // product picker
+    var list=products.slice().sort(function(a,b){return a.name.localeCompare(b.name,"cs");});
+    html+='<div style="margin-top:16px">';
+    list.forEach(function(p){
+      var on=basket.has(p.id), b=bestPrice(p);
+      html+='<button class="bkrow'+(on?' on':'')+'" data-id="'+p.id+'"><span class="bkcheck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span class="bk-main"><span class="bk-nm">'+esc(p.name)+'</span><span class="bk-sub">'+(p.brand?esc(p.brand)+' · ':'')+(b?money.format(b.price)+' ('+esc(b.store)+')':'bez ceny')+'</span></span></button>';
+    });
+    html+='</div>';
+    if(!list.length) html='<p class="hint">Zatím nemáš žádné produkty.</p>';
+    body.innerHTML=html;
+    Array.prototype.forEach.call(body.querySelectorAll(".bkrow"),function(el){ el.addEventListener("click",function(){ var id=el.getAttribute("data-id"); if(basket.has(id)) basket.delete(id); else basket.add(id); persistBasket(); updateBasketBadge(); renderBasket(); }); });
+  }
+
+  /* ---------- Backup (file) ---------- */
+  function downloadBackup(){
+    try{
+      var data=JSON.stringify(products);
+      var blob=new Blob([data],{type:"application/json"});
+      var url=URL.createObjectURL(blob), a=document.createElement("a");
+      var d=new Date(), pad=function(n){return (n<10?"0":"")+n;};
+      a.href=url; a.download="lactostop-zaloha-"+d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+".json";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(url); },1000);
+      toast("Záloha stažena");
+    }catch(e){ banner("Zálohu se nepodařilo vytvořit."); }
+  }
+  async function importArray(arr,silent){
+    if(!Array.isArray(arr)){ if(!silent) banner("Neplatný formát dat."); return 0; }
+    var n=0;
+    for(var i=0;i<arr.length;i++){ var it=arr[i]; if(!it||!it.id||!it.name) continue; it.prices=Array.isArray(it.prices)?it.prices:[];
+      try{ await storeSet(it.id,it); }catch(e){ if(!silent) banner("Ukládání selhalo."); return n; }
+      var ex=byId(it.id); if(ex){ for(var kk in it) ex[kk]=it[kk]; } else products.push(it); n++;
+    }
+    return n;
+  }
+  async function importFromText(raw){
+    var arr; try{ arr=JSON.parse(raw); }catch(e){ banner("Soubor není platná záloha."); return; }
+    var n=await importArray(arr,false); renderList(); toast(n+" produktů nahráno");
+  }
+  function downloadSeed(){
+    try{
+      var blob=new Blob([JSON.stringify(products)],{type:"application/json"});
+      var url=URL.createObjectURL(blob), a=document.createElement("a");
+      a.href=url; a.download="data.json"; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(url); },1000);
+      toast("Staženo data.json ("+products.length+" produktů)");
+    }catch(e){ banner("Export data.json se nepodařil."); }
+  }
+  async function loadSeedIfEmpty(){
+    if(products.length) return;
+    try{ var r=await fetch("lactostop-data.json",{cache:"no-cache"}); if(!r.ok) return; var arr=await r.json(); if(Array.isArray(arr)&&arr.length){ var n=await importArray(arr,true); if(n) setTimeout(function(){ toast("Načteno "+n+" produktů ze základní databáze"); },500); } }catch(e){}
+  }
+  async function pullFromRepo(){
+    try{ var r=await fetch("lactostop-data.json",{cache:"no-cache"}); if(!r.ok){ banner("Soubor data.json v repozitáři nenalezen."); return; }
+      var arr=await r.json(); var n=await importArray(arr,false); renderList(); toast(n+" produktů načteno z repozitáře"); }
+    catch(e){ banner("Načtení z repozitáře se nepodařilo."); }
+  }
+
+  /* ---------- Lactase assistant ---------- */
+  var laState={productId:null, unit:"g"};
+  function laUnitLabel(){ return laState.unit==="ml"?"(g na 100 ml)":"(g na 100 g)"; }
+  function laSetUnit(u){ laState.unit=(u==="ml")?"ml":"g"; Array.prototype.forEach.call($("laUnitSeg").querySelectorAll("button"),function(b){ b.classList.toggle("on",b.getAttribute("data-u")===laState.unit); }); $("laLacUnit").textContent=laUnitLabel(); }
+  function openLactase(preId){
+    laState={productId:null, unit:"g"};
+    $("laProductLabel").textContent="Vyber z katalogu";
+    $("laLactoseInput").value=""; $("laPortionInput").value=""; laSetUnit("g");
+    var t=prefs.tablet||{}; $("laTabletInput").value=(t.grams!=null?fmtLac(t.grams):""); $("laFccInput").value=t.fcc||"";
+    if(preId) laSelectProduct(preId);
+    laRecompute(); openSheet($("lactaseSheet"));
+  }
+  function laSelectProduct(id){
+    if(id==="__manual__"){ laState.productId="__manual__"; $("laProductLabel").textContent="Vlastní (ruční laktóza)"; $("laLactoseInput").value=""; laRecompute(); return; }
+    var p=byId(id); if(!p) return;
+    laState.productId=id;
+    $("laProductLabel").textContent=p.name+(p.brand?" · "+p.brand:"");
+    laSetUnit(p.unit||"g");
+    $("laLactoseInput").value=(p.lactose!=null)?fmtLac(p.lactose):"";
+    if(p.weight) $("laPortionInput").value=(Math.round(p.weight*10)/10).toLocaleString("cs-CZ");
+    laRecompute();
+  }
+  function laPickProduct(){
+    var opts=products.slice().sort(function(a,b){return a.name.localeCompare(b.name,"cs");}).map(function(p){ return [p.id, p.name+(p.brand?" · "+p.brand:"")]; });
+    opts.unshift(["__manual__","Vlastní (zadám laktózu ručně)"]);
+    pickList("Produkt", opts, laState.productId, function(v){ if(v) laSelectProduct(v); }, {back:"lactaseSheet"});
+  }
+  function laRecompute(){
+    var lac=parseLactose($("laLactoseInput").value);
+    var portion=parseAmount($("laPortionInput").value, laState.unit); var pAmt=portion?portion.amount:null;
+    var grams=(lac!=null && pAmt)? lac*pAmt/100 : null;
+    if(grams!=null){ $("laResult").innerHTML=(Math.round(grams*100)/100).toLocaleString("cs-CZ")+' <small>g laktózy</small>'; $("laResultLbl").textContent="v porci "+fmtAmount(pAmt,laState.unit); }
+    else { $("laResult").innerHTML='— <small>g laktózy</small>'; $("laResultLbl").textContent=(lac==null?"zadej obsah laktózy":"zadej velikost porce"); }
+    var perTab=parseLactose($("laTabletInput").value);
+    if(grams!=null && perTab && perTab>0){ var n=Math.ceil(grams/perTab); $("laDose").textContent=n+" "+(n===1?"tableta":(n<5?"tablety":"tablet")); $("laDoseLbl").textContent="orientačně na tuto porci"; }
+    else { $("laDose").textContent="—"; $("laDoseLbl").textContent="nastav pole „g na 1 tabletu“ a spočítám počet"; }
+  }
+  function laSaveTabletPrefs(){ prefs.tablet={ grams:parseLactose($("laTabletInput").value), fcc:$("laFccInput").value.trim() }; metaSet("prefs",prefs); }
+
+  /* ---------- Events ---------- */
+  $("addBtn").addEventListener("click",function(){ openProductSheet(null); });
+  $("productCancel").addEventListener("click",function(){ closeSheet($("productSheet")); });
+  $("productSave").addEventListener("click",saveProduct);
+  $("photoPick").addEventListener("click",function(){ $("photoInput").click(); });
+  Array.prototype.forEach.call($("unitSeg").querySelectorAll("button"),function(b){ b.addEventListener("click",function(){ setUnit(b.getAttribute("data-u")); }); });
+  $("weightInput").addEventListener("input",function(){ var u=detectUnit($("weightInput").value); if(u) setUnit(u); });
+  $("photoInput").addEventListener("change",function(){ var f=this.files&&this.files[0]; if(!f) return; compressImage(f).then(function(d){ draftImage=d; paintPhoto(); }).catch(function(){ toast("Fotku se nepodařilo načíst"); }); this.value=""; });
+
+  $("detailBack").addEventListener("click",closeDetail);
+  $("editProductBtn").addEventListener("click",function(){ var p=byId(currentId); if(p) openProductSheet(p); });
+  $("dupProductBtn").addEventListener("click",duplicateProduct);
+  $("deleteProductBtn").addEventListener("click",deleteProduct);
+
+  $("priceCancel").addEventListener("click",function(){ closeSheet($("priceSheet")); });
+  $("priceSave").addEventListener("click",savePrice);
+  $("priceDelete").addEventListener("click",deletePrice);
+
+  $("scanTopBtn").addEventListener("click",startScan);
+  $("sheetScanBtn").addEventListener("click",function(){ closeSheet($("productSheet")); setTimeout(startScan,120); });
+  $("scanCancel").addEventListener("click",closeScan);
+  $("takePhotoBtn").addEventListener("click",function(){ $("scanPhotoInput").click(); });
+  $("scanPhotoInput").addEventListener("change",function(){ var f=this.files&&this.files[0]; if(f) decodePhoto(f); this.value=""; });
+  $("manualEanBtn").addEventListener("click",manualLookup);
+  $("manualEan").addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); manualLookup(); } });
+
+  $("sortBtn").addEventListener("click",openSort);
+  $("sortClose").addEventListener("click",function(){ closeSheet($("sortSheet")); });
+  $("filterBtn").addEventListener("click",openFilter);
+  $("filterClose").addEventListener("click",function(){ closeSheet($("filterSheet")); });
+  $("filterClear").addEventListener("click",clearFilters);
+  $("brandSelect").addEventListener("click",function(){ pickList("Výrobce",uniqueBrands(),filters.brand,function(v){ filters.brand=v; updateFilterDot(); renderList(); },{back:"filterSheet",noneLabel:"Všichni výrobci"}); });
+  $("storeSelect").addEventListener("click",function(){ pickList("Obchod",uniqueStores(),filters.store,function(v){ filters.store=v; updateFilterDot(); renderList(); },{back:"filterSheet",noneLabel:"Všechny obchody"}); });
+  Array.prototype.forEach.call(document.querySelectorAll(".schip"),function(el){ el.addEventListener("click",function(){ var k=el.getAttribute("data-sc"); if(filters.scores.has(k)) filters.scores.delete(k); else filters.scores.add(k); paintScoreChips(); renderList(); }); });
+
+  $("basketBtn").addEventListener("click",function(){ renderBasket(); openSheet($("basketSheet")); });
+  $("basketClose").addEventListener("click",function(){ closeSheet($("basketSheet")); });
+  $("basketClear").addEventListener("click",function(){ basket.clear(); persistBasket(); updateBasketBadge(); renderBasket(); });
+
+  $("settingsBtn").addEventListener("click",function(){ openSheet($("settingsSheet")); });
+  $("lactaseBtn").addEventListener("click",function(){ openLactase(null); });
+  $("lactaseClose").addEventListener("click",function(){ closeSheet($("lactaseSheet")); });
+  $("laProductSelect").addEventListener("click",laPickProduct);
+  Array.prototype.forEach.call($("laUnitSeg").querySelectorAll("button"),function(b){ b.addEventListener("click",function(){ laSetUnit(b.getAttribute("data-u")); laRecompute(); }); });
+  $("laLactoseInput").addEventListener("input",laRecompute);
+  $("laPortionInput").addEventListener("input",laRecompute);
+  $("laTabletInput").addEventListener("input",function(){ laRecompute(); laSaveTabletPrefs(); });
+  $("laFccInput").addEventListener("input",laSaveTabletPrefs);
+  $("settingsClose").addEventListener("click",function(){ closeSheet($("settingsSheet")); });
+  $("downloadBackup").addEventListener("click",downloadBackup);
+  $("downloadSeed").addEventListener("click",downloadSeed);
+  $("pullRepo").addEventListener("click",pullFromRepo);
+  $("uploadBackup").addEventListener("click",function(){ $("backupFile").click(); });
+  $("backupFile").addEventListener("change",function(){ var f=this.files&&this.files[0]; if(!f) return; var rd=new FileReader(); rd.onload=function(){ importFromText(String(rd.result)); }; rd.onerror=function(){ banner("Soubor se nepodařilo přečíst."); }; rd.readAsText(f); this.value=""; });
+
+  $("confirmCancel").addEventListener("click",closeConfirm);
+  $("confirmOk").addEventListener("click",function(){ var cb=confirmCb; closeConfirm(); if(cb) cb(); });
+
+  $("scrim").addEventListener("click",function(){
+    if($("confirmDialog").classList.contains("show")){ closeConfirm(); return; }
+    ["productSheet","priceSheet","sortSheet","filterSheet","basketSheet","settingsSheet","lactaseSheet"].forEach(function(id){ if($(id).classList.contains("show")) closeSheet($(id)); });
+    if($("scanSheet").classList.contains("show")) closeScan();
+  });
+
+  $("searchInput").addEventListener("input",function(){ query=this.value; renderList(); });
+
+  /* ---------- Boot ---------- */
+  (async function init(){
+    try{ products=await storeLoadAll(); }catch(e){ products=[]; }
+    try{ var pr=await metaGet("prefs"); if(pr){ prefs=pr; if(prefs.sort){ sortKey=prefs.sort; } } }catch(e){}
+    try{ var bk=await metaGet("basket"); if(Array.isArray(bk)) bk.forEach(function(id){ basket.add(id); }); }catch(e){}
+    await loadSeedIfEmpty();
+    $("sortLabel").textContent=sortShortLabel(sortKey);
+    paintScoreChips(); updateBasketBadge();
+    if(_dbFail) banner("Ukládání v prohlížeči teď nejde — data se po zavření neuloží. Vypni anonymní režim nebo zkus jiný prohlížeč.");
+    renderList();
+  })();
+})();
+</script>
+
+<script>
+if("serviceWorker" in navigator){ window.addEventListener("load",function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }
+</script>
