@@ -1189,6 +1189,17 @@
     }catch(e){}
   }
 
+  /* Obsah laktózy dohledaný na e-shopech; doplní se jen tam, kde hodnota chybí. */
+  async function applyLaktoza(){
+    try{
+      var r=await fetch("lactostop-laktoza.json",{cache:"no-cache"}); if(!r.ok) return;
+      var data=await r.json(); if(await metaGet("laktoza")===data.version) return;
+      for(var id in data.items){ var p=byId(id);
+        if(p&&p.lactose==null){ p.lactose=data.items[id]; await storeSet(p.id,p); } }
+      await metaSet("laktoza",data.version);
+    }catch(e){}
+  }
+
   /* ---------- Lactase assistant ---------- */
   var laState={productId:null, unit:"g"};
   function laUnitLabel(){ return laState.unit==="ml"?"(g na 100 ml)":"(g na 100 g)"; }
@@ -1309,6 +1320,7 @@
     await applyCeny("lactostop-billa.json","billa");
     await applyCeny("lactostop-kaufland.json","kaufland");
     await applyCeny("lactostop-penny.json","penny");
+    await applyLaktoza();
     await moveImages();
     $("sortLabel").textContent=sortShortLabel(sortKey);
     paintScoreChips(); updateBasketBadge();
