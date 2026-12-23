@@ -246,51 +246,12 @@
 }
 },
 {
-"id": "p_albert-nature-s-promise-bio-sojovy-napoj-1000",
-"image": null,
-"price": 33.9,
-"note": "",
-"new": {
-"name": "BIO sójový nápoj",
-"brand": "Nature's Promise",
-"category": "napoj",
-"weight": 1000,
-"unit": "ml"
-}
-},
-{
 "id": "p_albert-nature-s-promise-bio-spaldovy-napoj-1000",
 "image": null,
 "price": 34.9,
 "note": "",
 "new": {
 "name": "BIO špaldový nápoj",
-"brand": "Nature's Promise",
-"category": "napoj",
-"weight": 1000,
-"unit": "ml"
-}
-},
-{
-"id": "p_albert-nature-s-promise-bio-ovesny-napoj-1000",
-"image": null,
-"price": 33.9,
-"note": "",
-"new": {
-"name": "BIO ovesný nápoj",
-"brand": "Nature's Promise",
-"category": "napoj",
-"weight": 1000,
-"unit": "ml"
-}
-},
-{
-"id": "p_albert-nature-s-promise-bio-mandlovy-napoj-1000",
-"image": null,
-"price": 34.9,
-"note": "",
-"new": {
-"name": "BIO mandlový nápoj",
 "brand": "Nature's Promise",
 "category": "napoj",
 "weight": 1000,
@@ -423,19 +384,6 @@
 "category": "syr",
 "weight": 150,
 "unit": "g"
-}
-},
-{
-"id": "p_albert-nature-s-promise-bio-sojovy-vanilkovy-napoj-1000",
-"image": null,
-"price": 29.9,
-"note": "akce",
-"new": {
-"name": "BIO sójový vanilkový nápoj",
-"brand": "Nature's Promise",
-"category": "napoj",
-"weight": 1000,
-"unit": "ml"
 }
 },
 {

@@ -150,49 +150,10 @@
 "note": ""
 },
 {
-"id": "p_kaufland-ovsanek-zakysany-vyrobek-natural-160",
-"image": null,
-"price": 18.9,
-"note": "",
-"new": {
-"name": "Zakysaný výrobek natural",
-"brand": "Ovsánek",
-"category": "jogurt",
-"weight": 160,
-"unit": "g"
-}
-},
-{
-"id": "p_kaufland-ovsanek-zakysany-vyrobek-merunka-160",
-"image": null,
-"price": 18.9,
-"note": "",
-"new": {
-"name": "Zakysaný výrobek meruňka",
-"brand": "Ovsánek",
-"category": "jogurt",
-"weight": 160,
-"unit": "g"
-}
-},
-{
 "id": "p_rohlik1422333",
 "image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_rohlik1422333",
 "price": 16.0,
 "note": ""
-},
-{
-"id": "p_kaufland-ovsanek-zakysany-vyrobek-jahoda-160",
-"image": null,
-"price": 18.9,
-"note": "",
-"new": {
-"name": "Zakysaný výrobek jahoda",
-"brand": "Ovsánek",
-"category": "jogurt",
-"weight": 160,
-"unit": "g"
-}
 },
 {
 "id": "p_kaufland-gran-regale-tvrdy-syr-zrajici-12-mesicu-180",
