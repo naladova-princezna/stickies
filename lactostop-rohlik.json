@@ -1,5 +1,5 @@
 {
-"version": "2026-12-23",
+"version": "2026-12-23.3",
 "store": "Rohlík",
 "items": [
 {
@@ -992,6 +992,12 @@
 "weight": 175,
 "unit": "g"
 }
+},
+{
+"id": "p_seed086",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed086",
+"price": 49.5,
+"note": ""
 }
 ]
 }
