@@ -137,19 +137,6 @@
 "note": ""
 },
 {
-"id": "p_kosik15487",
-"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_kosik15487",
-"price": 44.9,
-"note": "",
-"new": {
-"name": "Lehké ráno čerstvé mléko s nízkým obsahem laktózy 1,5% (láhev)",
-"brand": "Kunín",
-"category": "mleko",
-"weight": 1000,
-"unit": "ml"
-}
-},
-{
 "id": "p_seed081",
 "image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed081",
 "price": 57.9,
@@ -198,12 +185,6 @@
 "note": ""
 },
 {
-"id": "p_seed009",
-"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed009",
-"price": 69.9,
-"note": ""
-},
-{
 "id": "p_seed015",
 "image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed015",
 "price": 84.9,
@@ -222,18 +203,6 @@
 "note": ""
 },
 {
-"id": "p_seed089",
-"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed089",
-"price": 54.9,
-"note": ""
-},
-{
-"id": "p_seed017",
-"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed017",
-"price": 99.9,
-"note": ""
-},
-{
 "id": "p_seed092",
 "image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed092",
 "price": 59.9,
@@ -244,12 +213,6 @@
 "image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed091",
 "price": 59.9,
 "note": "akce"
-},
-{
-"id": "p_rohlik1439152",
-"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_rohlik1439152",
-"price": 69.9,
-"note": ""
 },
 {
 "id": "p_seed096",
