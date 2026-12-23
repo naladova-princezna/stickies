@@ -19,9 +19,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=61">
-  <link rel="stylesheet" href="board.css?v=74">
-  <link rel="stylesheet" href="apple.css?v=71">
-<link rel="stylesheet" href="dark.css?v=60">
+  <link rel="stylesheet" href="board.css?v=85">
+  <link rel="stylesheet" href="apple.css?v=85">
+<link rel="stylesheet" href="dark.css?v=85">
 </head>
 <body>
 
@@ -173,21 +173,8 @@
             <div class="app-headrow">
               <h1 id="h-vision">Vision board</h1>
               <div class="app-acts">
-                <div id="vision-layout" class="app-seg" role="group" aria-label="Rozložení">
-                  <button type="button" class="board-chip" data-v="collage" aria-pressed="true">Koláž</button>
-                  <button type="button" class="board-chip" data-v="grid" aria-pressed="false">Mřížka</button>
-                </div>
-                <div class="round-sel">
-                  <svg class="i" aria-hidden="true"><use href="#i-download"/></svg>
-                  <label class="sr-only" for="vision-export">Stáhnout jako obrázek</label>
-                  <select id="vision-export" class="vision-export" aria-label="Stáhnout jako obrázek">
-                    <option value="">Stáhnout jako…</option>
-                    <option value="phone">Tapeta do mobilu (1080 × 1920)</option>
-                    <option value="desktop">Tapeta na plochu (1920 × 1080)</option>
-                    <option value="square">Čtverec (1080 × 1080)</option>
-                  </select>
-                </div>
-                <button id="vision-add" class="round-btn" type="button" aria-label="Přidat sen"><svg class="i"><use href="#i-plus"/></svg></button>
+                <button id="vision-more" class="round-btn" type="button" aria-label="Zobrazení a tapeta" aria-haspopup="dialog">⋯</button>
+                <button id="vision-add" class="vision-add" type="button"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Přidat sen</button>
               </div>
             </div>
           </header>
@@ -475,27 +462,54 @@
     </div>
   </dialog>
 
+  <dialog id="vision-view" aria-labelledby="vview-title">
+    <div id="vview-media" class="vview-media"></div>
+    <button type="button" class="vview-close" data-close aria-label="Zavřít"><svg class="i"><use href="#i-x"/></svg></button>
+    <div class="vview-body">
+      <h2 id="vview-title" tabindex="-1" autofocus></h2>
+      <button type="button" class="btn btn-primary" id="vview-done"></button>
+      <div class="vview-row">
+        <button type="button" class="btn" id="vview-top">Dát nahoru</button>
+        <button type="button" class="btn" id="vview-edit">Upravit</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="vision-menu" aria-labelledby="vmenu-title">
+    <div class="vmenu">
+      <div class="dlg-head"><h2 id="vmenu-title">Zobrazení</h2><button type="button" class="vmenu-ok" data-close>Hotovo</button></div>
+      <div id="vision-layout" class="app-seg" role="group" aria-label="Rozložení">
+        <button type="button" class="board-chip" data-v="collage" aria-pressed="true">Koláž</button>
+        <button type="button" class="board-chip" data-v="grid" aria-pressed="false">Mřížka</button>
+      </div>
+      <h3>Uložit jako tapetu</h3>
+      <div id="vision-export" class="vmenu-list">
+        <button type="button" data-size="phone">Do mobilu</button>
+        <button type="button" data-size="desktop">Na plochu počítače</button>
+        <button type="button" data-size="square">Čtverec</button>
+      </div>
+    </div>
+  </dialog>
+
   <dialog id="vision-dialog" aria-labelledby="vision-title">
     <form id="vision-form">
       <h2 id="vision-title">Nový sen</h2>
       <div class="field">
-        <label for="vision-text">Sen nebo cíl</label>
-        <input id="vision-text" type="text" maxlength="200" required autocomplete="off" placeholder="např. Uběhnout půlmaraton">
-      </div>
-      <div class="field">
-        <label for="vision-pick">Obrázek</label>
-        <div id="vision-drop" class="vision-drop"><img id="vision-preview" alt="" hidden><span id="vision-drop-t">Vyber fotku, nebo ji sem přetáhni</span></div>
+        <div id="vision-drop" class="vision-drop"><img id="vision-preview" alt="" hidden><span id="vision-drop-t">Přidat fotku</span></div>
         <input id="vision-file" type="file" accept="image/*" class="sr-only" tabindex="-1">
         <div class="vision-imgbtns">
           <button type="button" id="vision-pick" class="btn btn-sm">Vybrat obrázek</button>
           <button type="button" id="vision-clear" class="btn btn-sm btn-ghost" hidden>Odebrat obrázek</button>
         </div>
       </div>
-      <label class="toggle" id="vision-done-row" hidden><input type="checkbox" id="vision-done"><span>Splněno</span></label>
+      <div class="field">
+        <label for="vision-text">Sen nebo cíl</label>
+        <textarea id="vision-text" rows="2" maxlength="200" required autocomplete="off" placeholder="např. Uběhnout půlmaraton"></textarea>
+      </div>
       <div class="dialog-actions">
-        <button type="button" class="btn btn-danger" id="vision-delete" hidden>Smazat</button>
+        <button type="button" class="vision-del" id="vision-delete" hidden>Smazat</button>
         <span class="grow"></span>
-        <button type="button" class="btn" data-close>Zavřít</button>
+        <button type="button" class="btn" data-close>Zrušit</button>
         <button type="submit" class="btn btn-primary">Uložit</button>
       </div>
     </form>
@@ -771,6 +785,6 @@
   <script src="cloud.js?v=48"></script>
   <script src="plan.js?v=44"></script>
   <script src="stats.js?v=44"></script>
-  <script src="app.js?v=76"></script>
+  <script src="app.js?v=85"></script>
 </body>
 </html>
