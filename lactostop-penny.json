@@ -1,10 +1,10 @@
 {
-"version": "2026-12-23",
+"version": "2026-12-23.2",
 "store": "Penny",
 "items": [
 {
 "id": "p_penny-allnature-ghi-prepustene-maslo-385",
-"image": null,
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_penny-allnature-ghi-prepustene-maslo-385",
 "price": 149.9,
 "note": "",
 "new": {
@@ -17,7 +17,7 @@
 },
 {
 "id": "p_penny-wellgood-jogurt-bily-bez-laktozy-180",
-"image": null,
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_penny-wellgood-jogurt-bily-bez-laktozy-180",
 "price": 15.9,
 "note": "",
 "new": {
@@ -30,7 +30,7 @@
 },
 {
 "id": "p_penny-wellgood-jogurt-jahoda-bez-laktozy-180",
-"image": null,
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_penny-wellgood-jogurt-jahoda-bez-laktozy-180",
 "price": 14.9,
 "note": "",
 "new": {
@@ -43,7 +43,7 @@
 },
 {
 "id": "p_penny-wellgood-jogurt-boruvka-bez-laktozy-180",
-"image": null,
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_penny-wellgood-jogurt-boruvka-bez-laktozy-180",
 "price": 14.9,
 "note": "",
 "new": {
@@ -68,7 +68,7 @@
 },
 {
 "id": "p_penny-wellgood-smetana-10-uht-bezlaktozova-200",
-"image": null,
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_penny-wellgood-smetana-10-uht-bezlaktozova-200",
 "price": 19.9,
 "note": "",
 "new": {

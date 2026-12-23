@@ -1,5 +1,5 @@
 {
-"version": "2026-12-23",
+"version": "2026-12-23.2",
 "store": "Kaufland",
 "items": [
 {
@@ -16,7 +16,7 @@
 },
 {
 "id": "p_kaufland-k-free-cerstvy-syr-se-snizenym-obsahem-laktozy-175",
-"image": null,
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_kaufland-k-free-cerstvy-syr-se-snizenym-obsahem-laktozy-175",
 "price": 36.9,
 "note": "",
 "new": {
@@ -47,7 +47,7 @@
 },
 {
 "id": "p_kaufland-ehrmann-high-protein-high-protein-napoj-cokolada-200",
-"image": null,
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_kaufland-ehrmann-high-protein-high-protein-napoj-cokolada-200",
 "price": 53.9,
 "note": "",
 "new": {
@@ -144,7 +144,7 @@
 },
 {
 "id": "p_kaufland-gran-regale-tvrdy-syr-zrajici-12-mesicu-180",
-"image": null,
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_kaufland-gran-regale-tvrdy-syr-zrajici-12-mesicu-180",
 "price": 109.9,
 "note": "",
 "new": {
@@ -169,7 +169,7 @@
 },
 {
 "id": "p_seed088",
-"image": null,
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed088",
 "price": 53.9,
 "note": ""
 },
@@ -188,7 +188,7 @@
 },
 {
 "id": "p_kaufland-k-free-tvarohovy-vyrobek-s-jogurtem-40-200",
-"image": null,
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_kaufland-k-free-tvarohovy-vyrobek-s-jogurtem-40-200",
 "price": 29.9,
 "note": "",
 "new": {
@@ -201,7 +201,7 @@
 },
 {
 "id": "p_kaufland-k-free-kysana-smetana-24-se-snizenym-obsahem-laktozy-200",
-"image": null,
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_kaufland-k-free-kysana-smetana-24-se-snizenym-obsahem-laktozy-200",
 "price": 31.9,
 "note": "",
 "new": {
@@ -214,7 +214,7 @@
 },
 {
 "id": "p_kaufland-k-free-smetana-ke-slehani-se-snizenym-obsahem-laktozy-200",
-"image": null,
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_kaufland-k-free-smetana-ke-slehani-se-snizenym-obsahem-laktozy-200",
 "price": 29.9,
 "note": "",
 "new": {
@@ -239,7 +239,7 @@
 },
 {
 "id": "p_kaufland-k-free-pripravek-s-tvarohem-se-snizenym-obsahem-laktozy-200",
-"image": null,
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_kaufland-k-free-pripravek-s-tvarohem-se-snizenym-obsahem-laktozy-200",
 "price": 23.9,
 "note": "",
 "new": {
@@ -252,7 +252,7 @@
 },
 {
 "id": "p_kaufland-k-free-cottage-se-snizenym-obsahem-laktozy-200",
-"image": null,
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_kaufland-k-free-cottage-se-snizenym-obsahem-laktozy-200",
 "price": 36.9,
 "note": "",
 "new": {
