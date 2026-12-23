@@ -1159,7 +1159,7 @@
     try{
       var r=await fetch(file,{cache:"no-cache"}); if(!r.ok) return;
       var data=await r.json(); var done=await metaGet(key); if(done===data.version) return;
-      var ts=Date.parse(data.version+"T12:00:00"), n=0;
+      var ts=Date.parse(data.version.slice(0,10)+"T12:00:00"), n=0;
       for(var i=0;i<data.items.length;i++){
         var it=data.items[i], p=byId(it.id);
         if(!p){
@@ -1294,6 +1294,7 @@
     await applyCeny("lactostop-rohlik.json","rohlik");
     await applyCeny("lactostop-kosik.json","kosik");
     await applyCeny("lactostop-globus.json","globus");
+    await applyCeny("lactostop-tesco.json","tesco");
     await moveImages();
     $("sortLabel").textContent=sortShortLabel(sortKey);
     paintScoreChips(); updateBasketBadge();
