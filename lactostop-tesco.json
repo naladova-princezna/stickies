@@ -1,5 +1,5 @@
 {
-"version": "2026-12-23",
+"version": "2026-12-23.3",
 "store": "Tesco",
 "items": [
 {
@@ -88,7 +88,7 @@
 },
 {
 "id": "p_seed064",
-"image": null,
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed064",
 "price": 36.9,
 "note": ""
 },
@@ -112,7 +112,7 @@
 },
 {
 "id": "p_seed065",
-"image": null,
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed065",
 "price": 63.9,
 "note": ""
 },
@@ -143,7 +143,7 @@
 },
 {
 "id": "p_seed066",
-"image": null,
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed066",
 "price": 63.9,
 "note": ""
 },
@@ -155,25 +155,25 @@
 },
 {
 "id": "p_seed045",
-"image": null,
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed045",
 "price": 17.9,
 "note": ""
 },
 {
 "id": "p_seed022",
-"image": null,
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed022",
 "price": 29.9,
 "note": ""
 },
 {
 "id": "p_seed023",
-"image": null,
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed023",
 "price": 29.9,
 "note": ""
 },
 {
 "id": "p_seed030",
-"image": null,
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed030",
 "price": 29.9,
 "note": ""
 },
@@ -185,7 +185,7 @@
 },
 {
 "id": "p_seed078",
-"image": null,
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed078",
 "price": 64.9,
 "note": ""
 },
@@ -197,7 +197,7 @@
 },
 {
 "id": "p_seed067",
-"image": null,
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed067",
 "price": 79.9,
 "note": "akce"
 },
