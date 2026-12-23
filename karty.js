@@ -406,25 +406,30 @@
 
   /* ---------- letáky (vlastní odkazy v tabulce public.leaflet_links, klíč = obchod) ---------- */
   const LINKS = "/rest/v1/leaflet_links", LK = "stickies:letaky";
-  let links = {}, linkShop = null, linkFrom = null;
-  function linksSave() { try { localStorage.setItem(LK, JSON.stringify({ u: uid(), links })); } catch { /* plné úložiště */ } }
-  function linksCache() { try { const c = JSON.parse(localStorage.getItem(LK)); return c && c.u === uid() ? c.links : {}; } catch { return {}; } }
+  let links = {}, off = new Set(), linkShop = null, linkFrom = null;
+  function linksSave() { try { localStorage.setItem(LK, JSON.stringify({ u: uid(), links, off: [...off] })); } catch { /* plné úložiště */ } }
+  function linksCache() { try { const c = JSON.parse(localStorage.getItem(LK)); return c && c.u === uid() ? c : {}; } catch { return {}; } }
   async function loadLinks() {
     try {
-      const rows = await StickiesCloud.rest(LINKS + "?select=shop,url");
-      links = Object.fromEntries(rows.map((r) => [r.shop, r.url])); linksSave();
+      const rows = await StickiesCloud.rest(LINKS + "?select=shop,url,hidden");
+      links = Object.fromEntries(rows.filter((r) => r.url).map((r) => [r.shop, r.url]));
+      off = new Set(rows.filter((r) => r.hidden).map((r) => r.shop)); linksSave();
       if (!$("leaflets").hidden) paintLeaflets();
       if (!$("show").hidden && editing) paintLeafLink(editing);
     } catch { /* offline: zůstane poslední uložená podoba */ }
   }
   const shopName = (c) => { const s = O.shopOf(c.name); return s ? s.name : c.name; };
   const leafHref = (name) => links[O.norm(name)] || O.leafletUrl(name);
-  function paintLeafLink(c) { $("linkLeaf").href = leafHref(shopName(c)); }
+  function paintLeafLink(c) {
+    $("linkLeaf").href = leafHref(shopName(c));
+    $("linkLeaf").hidden = off.has(O.norm(shopName(c)));
+  }
   function paintLeaflets() {
     const mine = new Set(cards.map((c) => O.norm(shopName(c))));
     const all = new Map(O.SHOPS.filter((s) => s.leaflet || mine.has(O.norm(s.name)) || links[O.norm(s.name)]).map((s) => [O.norm(s.name), s]));
     for (const c of cards) { const n = shopName(c), k = O.norm(n); if (k && !all.has(k)) all.set(k, { name: n, color: c.color }); }
-    const list = [...all].sort((a, b) => mine.has(b[0]) - mine.has(a[0]));
+    const sorted = [...all].sort((a, b) => mine.has(b[0]) - mine.has(a[0]));
+    const list = sorted.filter(([k]) => !off.has(k)), gone = sorted.filter(([k]) => off.has(k));
     $("leaflets").replaceChildren(...list.map(([k, s]) => {
       const edit = el("button", { type: "button", "aria-label": "Upravit odkaz na leták " + s.name }, "✎");
       edit.addEventListener("click", () => openLink(s.name, edit));
@@ -432,28 +437,41 @@
       return el("div", { class: "leaf", style: "--c:" + s.color },
         el("a", { href: leafHref(s.name), target: "_blank", rel: "noopener" }, el("b", {}, s.name), el("small", {}, note)), edit);
     }));
+    if (!gone.length) return;
+    const box = el("details", { class: "leafgone" }, el("summary", {}, `Odebrané (${gone.length})`));
+    for (const [, s] of gone) {
+      const back = el("button", { type: "button", class: "btn sec", "aria-label": "Vrátit leták " + s.name }, "Vrátit " + s.name);
+      back.addEventListener("click", () => { linkShop = s.name; linkFrom = null; saveLink(links[O.norm(s.name)] || "", false); });
+      box.append(back);
+    }
+    $("leaflets").append(box);
   }
   function openLink(name, from) {
     linkShop = name; linkFrom = from;
     $("leafTitle").textContent = "Leták " + name;
     $("fLink").value = links[O.norm(name)] || "";
     $("leafErr").textContent = ""; $("leafReset").hidden = !links[O.norm(name)];
+    $("leafHide").textContent = off.has(O.norm(name)) ? "Vrátit do Letáků" : "Odebrat z Letáků";
     $("leafSheet").hidden = false; $("fLink").focus();
   }
   function closeLink() { $("leafSheet").hidden = true; if (linkFrom && linkFrom.isConnected) linkFrom.focus(); }
-  async function saveLink(url) {
+  async function saveLink(url, hide = off.has(O.norm(linkShop))) {
     const k = O.norm(linkShop);
-    $("leafErr").textContent = ""; $("leafSave").disabled = $("leafReset").disabled = true;
+    $("leafErr").textContent = ""; $("leafSave").disabled = $("leafReset").disabled = $("leafHide").disabled = true;
     try {
-      if (url) await StickiesCloud.rest(LINKS + "?on_conflict=user_id,shop", { method: "POST", body: { shop: k, url }, headers: { Prefer: "resolution=merge-duplicates" } });
+      if (url || hide) await StickiesCloud.rest(LINKS + "?on_conflict=user_id,shop", { method: "POST", body: { shop: k, url: url || null, hidden: hide }, headers: { Prefer: "resolution=merge-duplicates" } });
       else await StickiesCloud.rest(LINKS + "?shop=eq." + encodeURIComponent(k), { method: "DELETE" });
       if (url) links[k] = url; else delete links[k];
+      if (hide) off.add(k); else off.delete(k);
       linksSave();
       if (!$("leaflets").hidden) { paintLeaflets(); linkFrom = $("leaflets").querySelector(`[aria-label="${CSS.escape("Upravit odkaz na leták " + linkShop)}"]`); }
       if (!$("show").hidden && editing) paintLeafLink(editing);
       closeLink();
-    } catch (e) { $("leafErr").textContent = "Nepovedlo se uložit: " + e.message; }
-    $("leafSave").disabled = $("leafReset").disabled = false;
+    } catch (e) {
+      $("leafErr").textContent = "Nepovedlo se uložit: " + e.message;
+      if ($("leafSheet").hidden) setStatus("Nepovedlo se uložit");
+    }
+    $("leafSave").disabled = $("leafReset").disabled = $("leafHide").disabled = false;
   }
   $("leafForm").addEventListener("submit", (e) => {
     e.preventDefault();
@@ -463,6 +481,7 @@
     saveLink(url);
   });
   $("leafReset").addEventListener("click", () => saveLink(""));
+  $("leafHide").addEventListener("click", () => saveLink(links[O.norm(linkShop)] || "", !off.has(O.norm(linkShop))));
   $("leafCancel").addEventListener("click", closeLink);
   $("leafSheet").addEventListener("click", (e) => { if (e.target === $("leafSheet")) closeLink(); });
   $("linkEdit").addEventListener("click", () => { if (editing) openLink(shopName(editing), $("linkEdit")); });
@@ -480,6 +499,6 @@
   if (!StickiesCloud.session()) { showLogin(); return; }
   $("list").hidden = false;
   const c = cacheLoad(); if (c) { cards = c; render(); }
-  links = linksCache(); paintLeafLink({ name: "" });
+  const lc = linksCache(); links = lc.links || {}; off = new Set(lc.off || []); paintLeafLink({ name: "" });
   load(); loadLinks();
 })();

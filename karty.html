@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="karty.css?v=16">
+<link rel="stylesheet" href="karty.css?v=17">
 </head>
 <body>
 <header class="top">
@@ -100,6 +100,7 @@
     <label for="fLink">Odkaz na leták</label>
     <input id="fLink" type="url" inputmode="url" maxlength="1000" placeholder="https://…" autocomplete="off">
     <button class="btn sec" type="button" id="leafReset" hidden>Vrátit výchozí hledání</button>
+    <button class="btn danger" type="button" id="leafHide">Odebrat z Letáků</button>
   </form>
 </div>
 
@@ -109,7 +110,7 @@
 <script src="cloud.js?v=5"></script>
 <script src="vendor/zxing.min.js"></script>
 <script src="karty-obchody.js?v=15"></script>
-<script src="karty.js?v=16"></script>
+<script src="karty.js?v=17"></script>
 <script>if("serviceWorker" in navigator&&location.protocol.startsWith("http")){navigator.serviceWorker.register("sw.js").then(function(r){r.update()}).catch(function(){})}</script>
 </body>
 </html>
