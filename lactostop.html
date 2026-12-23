@@ -682,7 +682,7 @@
     return arr;
   }
   function renderList(){
-    var n=products.length;
+    var n=groupByFlavor(products).length; /* příchutě jednoho výrobku se počítají jako jeden */
     $("counter").textContent = n ? (n+(n===1?" produkt":(n<5?" produkty":" produktů"))) : "";
     var items=visibleProducts(), listBody=$("listBody");
     if(!n){ listBody.innerHTML='<div class="empty"><div class="circle">'+PLACE_ICON+'</div><h2>Zatím prázdno</h2><p>Naskenuj čárový kód produktu, nebo přidej první potravinu ručně.</p></div>'; return; }
@@ -1216,7 +1216,7 @@
   }
   async function loadSeedIfEmpty(){
     if(products.length) return;
-    try{ var r=await fetch("lactostop-data.json",{cache:"no-cache"}); if(!r.ok) return; var arr=await r.json(); if(Array.isArray(arr)&&arr.length){ var n=await importArray(arr,true); if(n) setTimeout(function(){ toast("Načteno "+n+" produktů ze základní databáze"); },500); } }catch(e){}
+    try{ var r=await fetch("lactostop-data.json",{cache:"no-cache"}); if(!r.ok) return; var arr=await r.json(); if(Array.isArray(arr)&&arr.length){ var n=await importArray(arr,true); if(n) setTimeout(function(){ toast("Načtena základní databáze produktů"); },500); } }catch(e){}
   }
   async function pullFromRepo(){
     try{ var r=await fetch("lactostop-data.json",{cache:"no-cache"}); if(!r.ok){ banner("Soubor data.json v repozitáři nenalezen."); return; }
@@ -1262,7 +1262,7 @@
         await storeSet(p.id,p); n++;
       }
       await metaSet(key,data.version);
-      if(n) setTimeout(function(){ toast("Doplněny ceny ("+data.store+") u "+n+" produktů"); },600);
+      if(n) setTimeout(function(){ toast("Doplněny ceny ("+data.store+")"); },600);
     }catch(e){}
   }
 
