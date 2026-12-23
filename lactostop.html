@@ -599,14 +599,14 @@
   function catOf(k){ for(var i=0;i<CATS.length;i++) if(CATS[i].k===k) return CATS[i]; return null; }
 
   var SCORES={
-    A:{label:"Bezpečné",color:"#2E8B70",desc:"0 g laktózy na 100 g — bez laktózy, bezpečné pro každého."},
-    B:{label:"Většinou bezpečné",color:"#6E9A3F",desc:"do 0,5 g na 100 g — minimum laktózy, obvykle dobře snášené."},
+    A:{label:"Bezpečné",color:"#2E8B70",desc:"do 0,01 g na 100 g — bez laktózy nebo jen stopové množství."},
+    B:{label:"Většinou bezpečné",color:"#6E9A3F",desc:"nad 0,01 do 0,5 g na 100 g — minimum laktózy, obvykle dobře snášené."},
     C:{label:"Opatrně",color:"#B8901E",desc:"do 1 g na 100 g — střední obsah laktózy, konzumovat s mírou."},
     D:{label:"Rizikové",color:"#CE7A45",desc:"do 1,5 g na 100 g — vysoký obsah, může způsobit potíže."},
     E:{label:"Vysoké riziko",color:"#C1495A",desc:"nad 1,5 g na 100 g — velmi vysoký obsah, při intoleranci se vyhnout."}
   };
   var SCORE_NONE={label:"Laktóza nezadána",color:"#9AA0A6",desc:"Zadej obsah laktózy na 100 g a skóre se spočítá."};
-  function scoreFor(l){ if(l==null||isNaN(l))return null; if(l<=0)return "A"; if(l<=0.5)return "B"; if(l<=1)return "C"; if(l<=1.5)return "D"; return "E"; }
+  function scoreFor(l){ if(l==null||isNaN(l))return null; if(l<=0.01)return "A"; if(l<=0.5)return "B"; if(l<=1)return "C"; if(l<=1.5)return "D"; return "E"; }
 
   /* ---------- Helpers ---------- */
   var $=function(id){return document.getElementById(id);};
