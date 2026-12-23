@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="karty.css?v=13">
+<link rel="stylesheet" href="karty.css?v=14">
 </head>
 <body>
 <header class="top">
@@ -32,6 +32,11 @@
   <p id="login" class="empty" hidden>Karty jsou součástí tvého účtu ve Stickies.<br><a class="btn" href="index.html">Přihlásit se</a></p>
   <div id="list" hidden>
     <input id="q" class="search" type="search" hidden placeholder="Hledat kartu…" autocomplete="off" aria-label="Hledat kartu">
+    <div id="here">
+      <button id="hereBtn" class="btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5a7 7 0 1 0-14 0C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg>Jsem v obchodě</button>
+      <p id="hereMsg" role="status">Podle polohy otevřu správnou kartu.</p>
+      <div id="hereList"></div>
+    </div>
     <div id="grid" class="grid"></div>
     <div id="empty" class="empty" hidden>Zatím žádná karta.<br><button id="emptyAdd" class="btn" type="button">Přidat první kartu</button></div>
   </div>
@@ -55,6 +60,7 @@
       </div>
     </div>
     <div class="note" id="showNote"></div>
+    <div class="shoplinks"><a id="linkLeaf" target="_blank" rel="noopener">Akční leták</a><a id="linkMap" target="_blank" rel="noopener">Najít prodejnu</a></div>
     <div id="fmtSeg" class="fmtseg" role="group" aria-label="Zobrazení karty"><button type="button" data-k="BAR">Čárový kód</button><button type="button" data-k="QR">QR kód</button><button type="button" data-k="NONE">Číslo</button></div>
   </div>
 </div>
@@ -63,6 +69,7 @@
   <form id="form" novalidate>
     <div class="fhead"><button type="button" id="btnCancel" class="link">Zrušit</button><h2 id="sheetTitle">Nová karta</h2><button type="submit" id="btnSave" class="link strong">Uložit</button></div>
     <p class="err" id="formErr" role="alert"></p>
+    <div id="shops" class="shops" role="group" aria-label="Vybrat obchod"></div>
     <label for="fName">Obchod / název</label>
     <input id="fName" maxlength="80" placeholder="např. Albert, dm, Tesco" autocomplete="off" enterkeyhint="next">
     <label for="fCode">Číslo karty</label>
@@ -86,7 +93,8 @@
 <script src="vendor/jsbarcode.min.js"></script>
 <script src="vendor/qrcode.js"></script>
 <script src="cloud.js?v=5"></script>
-<script src="karty.js?v=13"></script>
+<script src="karty-obchody.js?v=14"></script>
+<script src="karty.js?v=14"></script>
 <script>if("serviceWorker" in navigator&&location.protocol.startsWith("http")){navigator.serviceWorker.register("sw.js").then(function(r){r.update()}).catch(function(){})}</script>
 </body>
 </html>

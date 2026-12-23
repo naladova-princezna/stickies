@@ -5,6 +5,7 @@
   "use strict";
   const $ = (id) => document.getElementById(id);
   const API = "/rest/v1/loyalty_cards";
+  const O = window.KartyObchody;
   const COLORS = ["#2563eb", "#0e7490", "#dc2626", "#b45309", "#7e22ce", "#be185d", "#3d6b59", "#475569"];
   const CK = "stickies:karty";
   let logo = null, cards = [], editing = null, color = COLORS[0], wake = null, stream = null, scanTimer = null, lastFocus = null;
@@ -101,6 +102,7 @@
       grid.append(b);
     }
     $("empty").hidden = cards.length > 0;
+    $("here").hidden = !cards.length || !navigator.geolocation;
     $("dock").hidden = !uid() || !cards.length;
     $("goSearch").hidden = cards.length <= 5 && $("q").hidden;
   }
@@ -172,6 +174,9 @@
     const c = cards.find((x) => x.id === id); if (!c) return;
     editing = c; lastFocus = from || null;
     $("showTitle").textContent = c.name; paintFav(c);
+    const shop = O.shopOf(c.name);
+    $("linkLeaf").hidden = !shop; if (shop) $("linkLeaf").href = O.leafletUrl(shop.name);
+    $("linkMap").href = O.mapUrl(shop ? shop.name : c.name);
     $("passCard").style.setProperty("--c", c.color);
     $("showName").textContent = c.name; setLogo($("showLogo"), c);
     $("showNum").textContent = fmtCode(c.code); $("showNumF").textContent = fmtCode(c.code);
@@ -213,6 +218,50 @@
     if (!$("show").hidden) closeShow(); else if (!$("sheet").hidden) closeForm();
   });
 
+  /* ---------- jsem v obchodě ---------- */
+  const RADIUS = 250;
+  const position = () => new Promise((ok, no) => navigator.geolocation.getCurrentPosition(ok, no, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }));
+  async function findHere() {
+    const btn = $("hereBtn"), msg = $("hereMsg"), list = $("hereList");
+    btn.disabled = true; list.replaceChildren(); msg.textContent = "Zjišťuju, kde jsi…";
+    try {
+      const p = (await position()).coords, lat = +p.latitude.toFixed(4), lon = +p.longitude.toFixed(4);
+      msg.textContent = "Hledám obchody v okolí…";
+      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 12000);
+      let data;
+      try {
+        const res = await fetch("https://overpass-api.de/api/interpreter", { method: "POST", body: new URLSearchParams({ data: O.query(lat, lon, RADIUS) }), signal: ctl.signal });
+        if (!res.ok) throw new Error("server");
+        data = await res.json();
+      } finally { clearTimeout(t); }
+      const found = O.matchNearby(cards, data.elements, lat, lon);
+      if (!found.length) { msg.textContent = `Do ${RADIUS} m jsem nenašel obchod, ke kterému máš kartu. Vyber ji ze seznamu.`; return; }
+      msg.textContent = found.length === 1 ? `${found[0].place}, asi ${found[0].dist} m` : "Víc obchodů poblíž:";
+      if (found.length === 1) openShow(found[0].card.id, null);
+      else for (const f of found.slice(0, 4)) {
+        const b = el("button", { type: "button", class: "btn sec" }, `${f.card.name} · ${f.dist} m`);
+        b.addEventListener("click", () => openShow(f.card.id, null));
+        list.append(b);
+      }
+    } catch (e) {
+      msg.textContent = e && e.code === 1 ? "Poloha je zakázaná. Povol ji v nastavení prohlížeče."
+        : e && (e.code === 2 || e.code === 3) ? "Polohu se nepodařilo zjistit." : "Mapa teď neodpovídá. Vyber kartu ze seznamu.";
+    } finally { btn.disabled = false; }
+  }
+  $("hereBtn").addEventListener("click", findHere);
+
+  /* ---------- výběr obchodu u nové karty ---------- */
+  function paintShops(on) {
+    const box = $("shops"); box.replaceChildren(); box.hidden = !on;
+    if (!on) return;
+    const have = new Set(cards.map((c) => O.shopOf(c.name)).filter(Boolean));
+    for (const s of O.SHOPS.filter((x) => !have.has(x))) {
+      const b = el("button", { type: "button", style: "--c:" + s.color }, s.name);
+      b.addEventListener("click", () => { $("fName").value = s.name; color = s.color; swatches(); $("fCode").focus(); });
+      box.append(b);
+    }
+  }
+
   /* ---------- formulář ---------- */
   function swatches() {
     const sw = $("sw"); sw.replaceChildren();
@@ -226,8 +275,9 @@
     logo = c && c.logo ? c.logo : null; paintLogoPrev(); $("fFormat").value = c ? c.format : "AUTO"; $("fNote").value = c && c.note ? c.note : "";
     color = c ? c.color : COLORS[cards.length % COLORS.length]; swatches();
     $("more").open = false;
+    paintShops(!c);
     $("formErr").textContent = ""; $("btnDel").hidden = !c;
-    $("sheet").hidden = false; if (c) $("sheetTitle").setAttribute("tabindex", "-1"), $("sheetTitle").focus(); else $("fName").focus();
+    $("sheet").hidden = false; if (c) $("sheetTitle").setAttribute("tabindex", "-1"), $("sheetTitle").focus(); else $("sheetTitle").setAttribute("tabindex", "-1"), $("sheetTitle").focus();
   }
   function paintLogoPrev() {
     const p = $("logoPrev"); p.replaceChildren();
