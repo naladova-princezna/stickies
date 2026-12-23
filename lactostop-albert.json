@@ -1,0 +1,570 @@
+{
+"version": "2026-12-23",
+"store": "Albert",
+"items": [
+{
+"id": "p_seed073",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed073",
+"price": 84.9,
+"note": ""
+},
+{
+"id": "p_albert-nature-s-promise-parenica-prirodni-bez-laktozy-110",
+"image": null,
+"price": 44.9,
+"note": "",
+"new": {
+"name": "Parenica přírodní bez laktózy",
+"brand": "Nature's Promise",
+"category": "syr",
+"weight": 110,
+"unit": "g"
+}
+},
+{
+"id": "p_seed000",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed000",
+"price": 44.9,
+"note": ""
+},
+{
+"id": "p_albert-nature-s-promise-maslo-bez-laktozy-82-125",
+"image": null,
+"price": 47.9,
+"note": "",
+"new": {
+"name": "Máslo bez laktózy 82%",
+"brand": "Nature's Promise",
+"category": "maslo",
+"weight": 125,
+"unit": "g"
+}
+},
+{
+"id": "p_albert-moravia-delacto-cerstve-mleko-bez-laktozy-1000",
+"image": null,
+"price": 36.9,
+"note": "",
+"new": {
+"name": "Čerstvé mléko bez laktózy",
+"brand": "Moravia DeLacto",
+"category": "mleko",
+"weight": 1000,
+"unit": "ml"
+}
+},
+{
+"id": "p_seed063",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed063",
+"price": 28.9,
+"note": "akce"
+},
+{
+"id": "p_seed052",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed052",
+"price": 36.9,
+"note": "akce"
+},
+{
+"id": "p_albert-nature-s-promise-gouda-48-platky-bez-laktozy-100",
+"image": null,
+"price": 42.9,
+"note": "",
+"new": {
+"name": "Gouda 48% plátky bez laktózy",
+"brand": "Nature's Promise",
+"category": "syr",
+"weight": 100,
+"unit": "g"
+}
+},
+{
+"id": "p_seed079",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed079",
+"price": 25.9,
+"note": ""
+},
+{
+"id": "p_seed049",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed049",
+"price": 56.9,
+"note": ""
+},
+{
+"id": "p_albert-nature-s-promise-camembert-bez-laktozy-120",
+"image": null,
+"price": 37.9,
+"note": "",
+"new": {
+"name": "Camembert bez laktózy",
+"brand": "Nature's Promise",
+"category": "syr",
+"weight": 120,
+"unit": "g"
+}
+},
+{
+"id": "p_albert-nature-s-promise-cottage-cheese-bez-laktozy-150",
+"image": null,
+"price": 32.9,
+"note": "",
+"new": {
+"name": "Cottage Cheese bez laktózy",
+"brand": "Nature's Promise",
+"category": "syr",
+"weight": 150,
+"unit": "g"
+}
+},
+{
+"id": "p_albert-nature-s-promise-jogurt-malinovy-bez-laktozy-150",
+"image": null,
+"price": 19.9,
+"note": "",
+"new": {
+"name": "Jogurt malinový bez laktózy",
+"brand": "Nature's Promise",
+"category": "jogurt",
+"weight": 150,
+"unit": "g"
+}
+},
+{
+"id": "p_albert-nature-s-promise-jogurt-cokoladovy-bez-laktozy-150",
+"image": null,
+"price": 19.9,
+"note": "",
+"new": {
+"name": "Jogurt čokoládový bez laktózy",
+"brand": "Nature's Promise",
+"category": "jogurt",
+"weight": 150,
+"unit": "g"
+}
+},
+{
+"id": "p_albert-nature-s-promise-jogurt-bily-bez-laktozy-150",
+"image": null,
+"price": 19.9,
+"note": "",
+"new": {
+"name": "Jogurt bílý bez laktózy",
+"brand": "Nature's Promise",
+"category": "jogurt",
+"weight": 150,
+"unit": "g"
+}
+},
+{
+"id": "p_albert-nature-s-promise-mleko-polotucne-bez-laktozy-1-5-1000",
+"image": null,
+"price": 26.9,
+"note": "",
+"new": {
+"name": "Mléko polotučné bez laktózy 1,5%",
+"brand": "Nature's Promise",
+"category": "mleko",
+"weight": 1000,
+"unit": "ml"
+}
+},
+{
+"id": "p_seed061",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed061",
+"price": 35.9,
+"note": "akce"
+},
+{
+"id": "p_albert-nature-s-promise-jogurt-vanilkovy-bez-laktozy-150",
+"image": null,
+"price": 19.9,
+"note": "",
+"new": {
+"name": "Jogurt vanilkový bez laktózy",
+"brand": "Nature's Promise",
+"category": "jogurt",
+"weight": 150,
+"unit": "g"
+}
+},
+{
+"id": "p_albert-nature-s-promise-tvaroh-polotucny-bez-laktozy-250",
+"image": null,
+"price": 32.9,
+"note": "",
+"new": {
+"name": "Tvaroh polotučný bez laktózy",
+"brand": "Nature's Promise",
+"category": "syr",
+"weight": 250,
+"unit": "g"
+}
+},
+{
+"id": "p_albert-nature-s-promise-mleko-plnotucne-bez-laktozy-3-5-1000",
+"image": null,
+"price": 29.9,
+"note": "",
+"new": {
+"name": "Mléko plnotučné bez laktózy 3,5%",
+"brand": "Nature's Promise",
+"category": "mleko",
+"weight": 1000,
+"unit": "ml"
+}
+},
+{
+"id": "p_seed072",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed072",
+"price": 49.9,
+"note": ""
+},
+{
+"id": "p_albert-nature-s-promise-syr-s-modrou-plisni-bez-laktozy-115",
+"image": null,
+"price": 34.9,
+"note": "",
+"new": {
+"name": "Sýr s modrou plísní bez laktózy",
+"brand": "Nature's Promise",
+"category": "syr",
+"weight": 115,
+"unit": "g"
+}
+},
+{
+"id": "p_albert-nature-s-promise-mozzarella-bez-laktozy-120",
+"image": null,
+"price": 34.9,
+"note": "",
+"new": {
+"name": "Mozzarella bez laktózy",
+"brand": "Nature's Promise",
+"category": "syr",
+"weight": 120,
+"unit": "g"
+}
+},
+{
+"id": "p_albert-nature-s-promise-bio-sojovy-napoj-1000",
+"image": null,
+"price": 33.9,
+"note": "",
+"new": {
+"name": "BIO sójový nápoj",
+"brand": "Nature's Promise",
+"category": "napoj",
+"weight": 1000,
+"unit": "ml"
+}
+},
+{
+"id": "p_albert-nature-s-promise-bio-spaldovy-napoj-1000",
+"image": null,
+"price": 34.9,
+"note": "",
+"new": {
+"name": "BIO špaldový nápoj",
+"brand": "Nature's Promise",
+"category": "napoj",
+"weight": 1000,
+"unit": "ml"
+}
+},
+{
+"id": "p_albert-nature-s-promise-bio-ovesny-napoj-1000",
+"image": null,
+"price": 33.9,
+"note": "",
+"new": {
+"name": "BIO ovesný nápoj",
+"brand": "Nature's Promise",
+"category": "napoj",
+"weight": 1000,
+"unit": "ml"
+}
+},
+{
+"id": "p_albert-nature-s-promise-bio-mandlovy-napoj-1000",
+"image": null,
+"price": 34.9,
+"note": "",
+"new": {
+"name": "BIO mandlový nápoj",
+"brand": "Nature's Promise",
+"category": "napoj",
+"weight": 1000,
+"unit": "ml"
+}
+},
+{
+"id": "p_seed044",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed044",
+"price": 24.9,
+"note": ""
+},
+{
+"id": "p_albert-nature-s-promise-bio-ryzovy-napoj-1000",
+"image": null,
+"price": 34.9,
+"note": "",
+"new": {
+"name": "BIO rýžový nápoj",
+"brand": "Nature's Promise",
+"category": "napoj",
+"weight": 1000,
+"unit": "ml"
+}
+},
+{
+"id": "p_albert-mana-mana-drink-origin-mark-8-400",
+"image": null,
+"price": 99.9,
+"note": "",
+"new": {
+"name": "Mana Drink Origin Mark 8",
+"brand": "Mana",
+"category": "napoj",
+"weight": 400,
+"unit": "ml"
+}
+},
+{
+"id": "p_albert-nature-s-promise-smetana-zakysana-bez-laktozy-15-180",
+"image": null,
+"price": 32.9,
+"note": "",
+"new": {
+"name": "Smetana zakysaná bez laktózy 15%",
+"brand": "Nature's Promise",
+"category": "smetana",
+"weight": 180,
+"unit": "g"
+}
+},
+{
+"id": "p_seed003",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed003",
+"price": 36.9,
+"note": ""
+},
+{
+"id": "p_albert-nature-s-promise-smetana-30-bez-laktozy-200",
+"image": null,
+"price": 36.9,
+"note": "",
+"new": {
+"name": "Smetana 30% bez laktózy",
+"brand": "Nature's Promise",
+"category": "smetana",
+"weight": 200,
+"unit": "ml"
+}
+},
+{
+"id": "p_seed002",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed002",
+"price": 24.9,
+"note": ""
+},
+{
+"id": "p_seed001",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed001",
+"price": 49.9,
+"note": ""
+},
+{
+"id": "p_albert-mana-mana-drink-jahoda-mark-8-400",
+"image": null,
+"price": 99.9,
+"note": "",
+"new": {
+"name": "Mana Drink jahoda Mark 8",
+"brand": "Mana",
+"category": "napoj",
+"weight": 400,
+"unit": "ml"
+}
+},
+{
+"id": "p_albert-mana-mana-drink-banan-mark-8-400",
+"image": null,
+"price": 99.9,
+"note": "",
+"new": {
+"name": "Mana Drink banán Mark 8",
+"brand": "Mana",
+"category": "napoj",
+"weight": 400,
+"unit": "ml"
+}
+},
+{
+"id": "p_albert-nature-s-promise-eidam-45-platky-bez-laktozy-100",
+"image": null,
+"price": 34.9,
+"note": "",
+"new": {
+"name": "Eidam 45% plátky bez laktózy",
+"brand": "Nature's Promise",
+"category": "syr",
+"weight": 100,
+"unit": "g"
+}
+},
+{
+"id": "p_albert-nature-s-promise-zerve-bez-laktozy-150",
+"image": null,
+"price": 34.9,
+"note": "",
+"new": {
+"name": "Žervé bez laktózy",
+"brand": "Nature's Promise",
+"category": "syr",
+"weight": 150,
+"unit": "g"
+}
+},
+{
+"id": "p_albert-nature-s-promise-bio-sojovy-vanilkovy-napoj-1000",
+"image": null,
+"price": 29.9,
+"note": "akce",
+"new": {
+"name": "BIO sójový vanilkový nápoj",
+"brand": "Nature's Promise",
+"category": "napoj",
+"weight": 1000,
+"unit": "ml"
+}
+},
+{
+"id": "p_albert-mana-mana-drink-pistacie-mark-8-400",
+"image": null,
+"price": 99.9,
+"note": "",
+"new": {
+"name": "Mana Drink pistácie Mark 8",
+"brand": "Mana",
+"category": "napoj",
+"weight": 400,
+"unit": "ml"
+}
+},
+{
+"id": "p_albert-nature-s-promise-parenica-uzena-bez-laktozy-110",
+"image": null,
+"price": 44.9,
+"note": "",
+"new": {
+"name": "Parenica uzená bez laktózy",
+"brand": "Nature's Promise",
+"category": "syr",
+"weight": 110,
+"unit": "g"
+}
+},
+{
+"id": "p_seed071",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed071",
+"price": 36.9,
+"note": ""
+},
+{
+"id": "p_seed021",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed021",
+"price": 119.9,
+"note": ""
+},
+{
+"id": "p_seed019",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed019",
+"price": 119.9,
+"note": ""
+},
+{
+"id": "p_kosik15487",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_kosik15487",
+"price": 47.9,
+"note": ""
+},
+{
+"id": "p_albert-nature-s-promise-bifido-jogurt-bily-bez-laktozy-180",
+"image": null,
+"price": 16.9,
+"note": "",
+"new": {
+"name": "Bifido jogurt bílý bez laktózy",
+"brand": "Nature's Promise",
+"category": "jogurt",
+"weight": 180,
+"unit": "g"
+}
+},
+{
+"id": "p_albert-mana-mana-drink-cokolada-mark-8-400",
+"image": null,
+"price": 99.9,
+"note": "",
+"new": {
+"name": "Mana Drink čokoláda Mark 8",
+"brand": "Mana",
+"category": "napoj",
+"weight": 400,
+"unit": "ml"
+}
+},
+{
+"id": "p_albert-nature-s-promise-smetana-10-bez-laktozy-200",
+"image": null,
+"price": 19.9,
+"note": "",
+"new": {
+"name": "Smetana 10% bez laktózy",
+"brand": "Nature's Promise",
+"category": "smetana",
+"weight": 200,
+"unit": "ml"
+}
+},
+{
+"id": "p_albert-yfood-napoj-s-prichuti-kavy-530",
+"image": null,
+"price": 119.9,
+"note": "",
+"new": {
+"name": "Nápoj s příchutí kávy",
+"brand": "yfood",
+"category": "napoj",
+"weight": 530,
+"unit": "g"
+}
+},
+{
+"id": "p_albert-alpro-meal-to-go-cokolada-a-banan-500",
+"image": null,
+"price": 99.9,
+"note": "",
+"new": {
+"name": "Meal To Go čokoláda a banán",
+"brand": "Alpro",
+"category": "napoj",
+"weight": 500,
+"unit": "ml"
+}
+},
+{
+"id": "p_albert-alpro-meal-to-go-mango-a-marakuja-500",
+"image": null,
+"price": 99.9,
+"note": "",
+"new": {
+"name": "Meal To Go mango a marakuja",
+"brand": "Alpro",
+"category": "napoj",
+"weight": 500,
+"unit": "ml"
+}
+}
+]
+}
