@@ -1,0 +1,95 @@
+{
+"version": "2026-12-23",
+"store": "Penny",
+"items": [
+{
+"id": "p_penny-allnature-ghi-prepustene-maslo-385",
+"image": null,
+"price": 149.9,
+"note": "",
+"new": {
+"name": "Ghí přepuštěné máslo",
+"brand": "Allnature",
+"category": "maslo",
+"weight": 385,
+"unit": "g"
+}
+},
+{
+"id": "p_billa-alpro-sojovy-napoj-1000",
+"image": null,
+"price": 59.9,
+"note": ""
+},
+{
+"id": "p_penny-wellgood-jogurt-bily-bez-laktozy-180",
+"image": null,
+"price": 15.9,
+"note": "",
+"new": {
+"name": "Jogurt bílý bez laktózy",
+"brand": "Wellgood",
+"category": "jogurt",
+"weight": 180,
+"unit": "g"
+}
+},
+{
+"id": "p_penny-wellgood-jogurt-jahoda-bez-laktozy-180",
+"image": null,
+"price": 14.9,
+"note": "",
+"new": {
+"name": "Jogurt jahoda bez laktózy",
+"brand": "Wellgood",
+"category": "jogurt",
+"weight": 180,
+"unit": "g"
+}
+},
+{
+"id": "p_penny-wellgood-jogurt-boruvka-bez-laktozy-180",
+"image": null,
+"price": 14.9,
+"note": "",
+"new": {
+"name": "Jogurt borůvka bez laktózy",
+"brand": "Wellgood",
+"category": "jogurt",
+"weight": 180,
+"unit": "g"
+}
+},
+{
+"id": "p_seed004",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed004",
+"price": 21.9,
+"note": ""
+},
+{
+"id": "p_seed005",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed005",
+"price": 24.9,
+"note": ""
+},
+{
+"id": "p_billa-alpro-mandlovy-napoj-neslazeny-1000",
+"image": null,
+"price": 59.9,
+"note": ""
+},
+{
+"id": "p_penny-wellgood-smetana-10-uht-bezlaktozova-200",
+"image": null,
+"price": 19.9,
+"note": "",
+"new": {
+"name": "Smetana 10% UHT bezlaktózová",
+"brand": "Wellgood",
+"category": "smetana",
+"weight": 200,
+"unit": "ml"
+}
+}
+]
+}
