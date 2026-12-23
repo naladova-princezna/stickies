@@ -16,12 +16,6 @@
 }
 },
 {
-"id": "p_billa-alpro-sojovy-napoj-1000",
-"image": null,
-"price": 59.9,
-"note": ""
-},
-{
 "id": "p_penny-wellgood-jogurt-bily-bez-laktozy-180",
 "image": null,
 "price": 15.9,
@@ -70,12 +64,6 @@
 "id": "p_seed005",
 "image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed005",
 "price": 24.9,
-"note": ""
-},
-{
-"id": "p_billa-alpro-mandlovy-napoj-neslazeny-1000",
-"image": null,
-"price": 59.9,
 "note": ""
 },
 {

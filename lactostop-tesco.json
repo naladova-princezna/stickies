@@ -51,19 +51,6 @@
 "note": "akce"
 },
 {
-"id": "p_tesco220331289",
-"image": null,
-"price": 57.9,
-"note": "akce",
-"new": {
-"name": "This is Not M*lk ovesný nápoj 3,5%",
-"brand": "Alpro",
-"category": "napoj",
-"weight": 1000,
-"unit": "ml"
-}
-},
-{
 "id": "p_seed075",
 "image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed075",
 "price": 32.9,
@@ -130,19 +117,6 @@
 "note": ""
 },
 {
-"id": "p_tesco100766341",
-"image": null,
-"price": 29.9,
-"note": "",
-"new": {
-"name": "Mandlový nápoj neslazený",
-"brand": "Tesco",
-"category": "napoj",
-"weight": 1000,
-"unit": "ml"
-}
-},
-{
 "id": "p_seed057",
 "image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed057",
 "price": 39.9,
@@ -168,12 +142,6 @@
 "note": ""
 },
 {
-"id": "p_seed028",
-"image": null,
-"price": 29.9,
-"note": ""
-},
-{
 "id": "p_seed066",
 "image": null,
 "price": 63.9,
@@ -183,12 +151,6 @@
 "id": "p_seed068",
 "image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed068",
 "price": 53.9,
-"note": ""
-},
-{
-"id": "p_seed032",
-"image": null,
-"price": 75.9,
 "note": ""
 },
 {
@@ -222,12 +184,6 @@
 "note": ""
 },
 {
-"id": "p_seed027",
-"image": null,
-"price": 29.9,
-"note": ""
-},
-{
 "id": "p_seed078",
 "image": null,
 "price": 64.9,
@@ -246,57 +202,15 @@
 "note": "akce"
 },
 {
-"id": "p_seed025",
-"image": null,
-"price": 34.9,
-"note": "akce"
-},
-{
 "id": "p_seed070",
 "image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed070",
 "price": 44.9,
 "note": "akce"
 },
 {
-"id": "p_seed026",
-"image": null,
-"price": 34.9,
-"note": "akce"
-},
-{
-"id": "p_seed035",
-"image": null,
-"price": 75.9,
-"note": ""
-},
-{
-"id": "p_seed034",
-"image": null,
-"price": 75.9,
-"note": ""
-},
-{
-"id": "p_seed036",
-"image": null,
-"price": 75.9,
-"note": ""
-},
-{
 "id": "p_seed015",
 "image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed015",
 "price": 79.9,
-"note": ""
-},
-{
-"id": "p_seed033",
-"image": null,
-"price": 53.9,
-"note": ""
-},
-{
-"id": "p_seed037",
-"image": null,
-"price": 75.9,
 "note": ""
 },
 {

@@ -1155,6 +1155,15 @@
   }
 
   /* Ceny a obrázky z e-shopů: doplní se jednou na každém zařízení. Vlastní fotky ani novější ceny nepřepíše. */
+  /* Jednorázový úklid: sójové, ovesné a mandlové jogurty, mléka a nápoje. */
+  async function smazRostlinne(){
+    if(await metaGet("bezrostlinnych")) return;
+    var ids=["p_seed024", "p_seed025", "p_seed026", "p_seed027", "p_seed028", "p_seed029", "p_seed032", "p_seed033", "p_seed034", "p_seed035", "p_seed036", "p_seed037", "p_seed116", "p_seed117", "p_tesco220331289", "p_tesco100766341", "p_albert-nature-s-promise-bio-sojovy-napoj-1000", "p_albert-nature-s-promise-bio-ovesny-napoj-1000", "p_albert-nature-s-promise-bio-mandlovy-napoj-1000", "p_albert-nature-s-promise-bio-sojovy-vanilkovy-napoj-1000", "p_kaufland-ovsanek-zakysany-vyrobek-natural-160", "p_kaufland-ovsanek-zakysany-vyrobek-merunka-160", "p_kaufland-ovsanek-zakysany-vyrobek-jahoda-160", "p_billa-alpro-sojovy-napoj-vanilka-1000", "p_billa-alpro-sojovy-napoj-vanilka-250", "p_billa-alpro-sojovy-napoj-cokolada-250", "p_billa-alpro-sojovy-dezert-vanilka-125", "p_billa-alpro-sojovy-dezert-cokolada-125", "p_billa-alpro-mandlovy-napoj-1000", "p_billa-alpro-mandlovy-napoj-neslazeny-1000", "p_billa-alpro-sojovy-napoj-banan-250", "p_billa-alpro-kava-ze-sojoveho-napoje-s-karamelem-250", "p_billa-alpro-kava-z-mandloveho-napoje-250", "p_billa-alpro-sojovy-napoj-cokolada-1000", "p_billa-alpro-sojovy-napoj-1000", "p_billa-zajic-sojovy-napoj-natural-suseny-400", "p_billa-zajic-sojovy-napoj-plus-suseny-350", "p_billa-billa-bio-bio-sojovy-napoj-vanilka-1000", "p_billa-alpro-sojovy-fermentovany-vyrobek-bily-150", "p_billa-alpro-barista-mandlovy-napoj-1000", "p_billa-alpro-barista-ovesny-napoj-1000", "p_billa-alpro-high-protein-sojovy-napoj-vanilka-1000", "p_billa-alpro-barista-ovesno-sojovy-napoj-skoricova-rolka-1000"];
+    for(var i=0;i<ids.length;i++){ if(byId(ids[i])){ await storeDelete(ids[i]); basket.delete(ids[i]); } }
+    products=products.filter(function(p){ return ids.indexOf(p.id)<0; });
+    persistBasket(); await metaSet("bezrostlinnych","1");
+  }
+
   async function applyCeny(file,key){
     try{
       var r=await fetch(file,{cache:"no-cache"}); if(!r.ok) return;
@@ -1291,6 +1300,7 @@
     try{ var pr=await metaGet("prefs"); if(pr){ prefs=pr; if(prefs.sort){ sortKey=prefs.sort; } } }catch(e){}
     try{ var bk=await metaGet("basket"); if(Array.isArray(bk)) bk.forEach(function(id){ basket.add(id); }); }catch(e){}
     await loadSeedIfEmpty();
+    await smazRostlinne();
     await applyCeny("lactostop-rohlik.json","rohlik");
     await applyCeny("lactostop-kosik.json","kosik");
     await applyCeny("lactostop-globus.json","globus");

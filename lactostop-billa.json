@@ -3,97 +3,6 @@
 "store": "Billa",
 "items": [
 {
-"id": "p_billa-alpro-sojovy-napoj-vanilka-1000",
-"image": null,
-"price": 86.9,
-"note": "",
-"new": {
-"name": "Sójový nápoj vanilka",
-"brand": "Alpro",
-"category": "napoj",
-"weight": 1000,
-"unit": "ml"
-}
-},
-{
-"id": "p_billa-alpro-sojovy-napoj-vanilka-250",
-"image": null,
-"price": 35.9,
-"note": "",
-"new": {
-"name": "Sójový nápoj vanilka",
-"brand": "Alpro",
-"category": "napoj",
-"weight": 250,
-"unit": "ml"
-}
-},
-{
-"id": "p_billa-alpro-sojovy-napoj-cokolada-250",
-"image": null,
-"price": 35.9,
-"note": "",
-"new": {
-"name": "Sójový nápoj čokoláda",
-"brand": "Alpro",
-"category": "napoj",
-"weight": 250,
-"unit": "ml"
-}
-},
-{
-"id": "p_billa-alpro-sojovy-dezert-vanilka-125",
-"image": null,
-"price": 33.9,
-"note": "",
-"new": {
-"name": "Sójový dezert vanilka",
-"brand": "Alpro",
-"category": "dezert",
-"weight": 125,
-"unit": "g"
-}
-},
-{
-"id": "p_billa-alpro-sojovy-dezert-cokolada-125",
-"image": null,
-"price": 33.9,
-"note": "",
-"new": {
-"name": "Sójový dezert čokoláda",
-"brand": "Alpro",
-"category": "dezert",
-"weight": 125,
-"unit": "g"
-}
-},
-{
-"id": "p_billa-alpro-mandlovy-napoj-1000",
-"image": null,
-"price": 86.9,
-"note": "",
-"new": {
-"name": "Mandlový nápoj",
-"brand": "Alpro",
-"category": "napoj",
-"weight": 1000,
-"unit": "ml"
-}
-},
-{
-"id": "p_billa-alpro-mandlovy-napoj-neslazeny-1000",
-"image": null,
-"price": 86.9,
-"note": "",
-"new": {
-"name": "Mandlový nápoj neslazený",
-"brand": "Alpro",
-"category": "napoj",
-"weight": 1000,
-"unit": "ml"
-}
-},
-{
 "id": "p_billa-alpro-kokosovy-napoj-1000",
 "image": null,
 "price": 86.9,
@@ -116,83 +25,6 @@
 "brand": "Alpro",
 "category": "smetana",
 "weight": 250,
-"unit": "ml"
-}
-},
-{
-"id": "p_billa-alpro-sojovy-napoj-banan-250",
-"image": null,
-"price": 35.9,
-"note": "",
-"new": {
-"name": "Sójový nápoj banán",
-"brand": "Alpro",
-"category": "napoj",
-"weight": 250,
-"unit": "ml"
-}
-},
-{
-"id": "p_seed025",
-"image": null,
-"price": 44.9,
-"note": ""
-},
-{
-"id": "p_tesco220331289",
-"image": null,
-"price": 86.9,
-"note": ""
-},
-{
-"id": "p_billa-alpro-kava-ze-sojoveho-napoje-s-karamelem-250",
-"image": null,
-"price": 56.9,
-"note": "",
-"new": {
-"name": "Káva ze sójového nápoje s karamelem",
-"brand": "Alpro",
-"category": "napoj",
-"weight": 250,
-"unit": "ml"
-}
-},
-{
-"id": "p_billa-alpro-kava-z-mandloveho-napoje-250",
-"image": null,
-"price": 56.9,
-"note": "",
-"new": {
-"name": "Káva z mandlového nápoje",
-"brand": "Alpro",
-"category": "napoj",
-"weight": 250,
-"unit": "ml"
-}
-},
-{
-"id": "p_billa-alpro-sojovy-napoj-cokolada-1000",
-"image": null,
-"price": 86.9,
-"note": "",
-"new": {
-"name": "Sójový nápoj čokoláda",
-"brand": "Alpro",
-"category": "napoj",
-"weight": 1000,
-"unit": "ml"
-}
-},
-{
-"id": "p_billa-alpro-sojovy-napoj-1000",
-"image": null,
-"price": 77.9,
-"note": "",
-"new": {
-"name": "Sójový nápoj",
-"brand": "Alpro",
-"category": "napoj",
-"weight": 1000,
 "unit": "ml"
 }
 },
@@ -258,32 +90,6 @@
 }
 },
 {
-"id": "p_billa-zajic-sojovy-napoj-natural-suseny-400",
-"image": null,
-"price": 119.9,
-"note": "",
-"new": {
-"name": "Sójový nápoj natural (sušený)",
-"brand": "Zajíc",
-"category": "napoj",
-"weight": 400,
-"unit": "g"
-}
-},
-{
-"id": "p_billa-zajic-sojovy-napoj-plus-suseny-350",
-"image": null,
-"price": 99.9,
-"note": "",
-"new": {
-"name": "Sójový nápoj plus+ (sušený)",
-"brand": "Zajíc",
-"category": "napoj",
-"weight": 350,
-"unit": "g"
-}
-},
-{
 "id": "p_seed043",
 "image": null,
 "price": 17.9,
@@ -302,19 +108,6 @@
 "note": ""
 },
 {
-"id": "p_billa-billa-bio-bio-sojovy-napoj-vanilka-1000",
-"image": null,
-"price": 45.9,
-"note": "",
-"new": {
-"name": "BIO sójový nápoj vanilka",
-"brand": "Billa Bio",
-"category": "napoj",
-"weight": 1000,
-"unit": "ml"
-}
-},
-{
 "id": "p_seed077",
 "image": null,
 "price": 69.9,
@@ -331,19 +124,6 @@
 "image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed058",
 "price": 49.9,
 "note": ""
-},
-{
-"id": "p_billa-alpro-sojovy-fermentovany-vyrobek-bily-150",
-"image": null,
-"price": 29.9,
-"note": "",
-"new": {
-"name": "Sójový fermentovaný výrobek bílý",
-"brand": "Alpro",
-"category": "jogurt",
-"weight": 150,
-"unit": "g"
-}
 },
 {
 "id": "p_billa-alpro-kokosovy-pudink-cokolada-135",
@@ -375,70 +155,6 @@
 "image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed061",
 "price": 32.9,
 "note": "akce"
-},
-{
-"id": "p_billa-alpro-barista-mandlovy-napoj-1000",
-"image": null,
-"price": 84.9,
-"note": "",
-"new": {
-"name": "Barista mandlový nápoj",
-"brand": "Alpro",
-"category": "napoj",
-"weight": 1000,
-"unit": "ml"
-}
-},
-{
-"id": "p_billa-alpro-barista-ovesny-napoj-1000",
-"image": null,
-"price": 84.9,
-"note": "",
-"new": {
-"name": "Barista ovesný nápoj",
-"brand": "Alpro",
-"category": "napoj",
-"weight": 1000,
-"unit": "ml"
-}
-},
-{
-"id": "p_billa-alpro-high-protein-sojovy-napoj-vanilka-1000",
-"image": null,
-"price": 84.9,
-"note": "",
-"new": {
-"name": "High Protein sójový nápoj vanilka",
-"brand": "Alpro",
-"category": "napoj",
-"weight": 1000,
-"unit": "ml"
-}
-},
-{
-"id": "p_seed116",
-"image": null,
-"price": 35.9,
-"note": ""
-},
-{
-"id": "p_seed117",
-"image": null,
-"price": 35.9,
-"note": ""
-},
-{
-"id": "p_billa-alpro-barista-ovesno-sojovy-napoj-skoricova-rolka-1000",
-"image": null,
-"price": 84.9,
-"note": "",
-"new": {
-"name": "Barista ovesno-sójový nápoj skořicová rolka",
-"brand": "Alpro",
-"category": "napoj",
-"weight": 1000,
-"unit": "ml"
-}
 }
 ]
 }
