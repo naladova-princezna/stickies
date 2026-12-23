@@ -1147,11 +1147,11 @@
     catch(e){ banner("Načtení z repozitáře se nepodařilo."); }
   }
 
-  /* Ceny a obrázky z Rohlíku: doplní se jednou na každém zařízení. Vlastní fotky ani novější ceny nepřepíše. */
-  async function applyRohlik(){
+  /* Ceny a obrázky z e-shopů: doplní se jednou na každém zařízení. Vlastní fotky ani novější ceny nepřepíše. */
+  async function applyCeny(file,key){
     try{
-      var r=await fetch("lactostop-rohlik.json",{cache:"no-cache"}); if(!r.ok) return;
-      var data=await r.json(); var done=await metaGet("rohlik"); if(done===data.version) return;
+      var r=await fetch(file,{cache:"no-cache"}); if(!r.ok) return;
+      var data=await r.json(); var done=await metaGet(key); if(done===data.version) return;
       var ts=Date.parse(data.version+"T12:00:00"), n=0;
       for(var i=0;i<data.items.length;i++){
         var it=data.items[i], p=byId(it.id);
@@ -1168,8 +1168,8 @@
         else if(!old.ts||old.ts<ts){ old.price=it.price; old.note=it.note; old.ts=ts; }
         await storeSet(p.id,p); n++;
       }
-      await metaSet("rohlik",data.version);
-      if(n) setTimeout(function(){ toast("Doplněny ceny z Rohlíku u "+n+" produktů"); },600);
+      await metaSet(key,data.version);
+      if(n) setTimeout(function(){ toast("Doplněny ceny ("+data.store+") u "+n+" produktů"); },600);
     }catch(e){}
   }
 
@@ -1284,7 +1284,8 @@
     try{ var pr=await metaGet("prefs"); if(pr){ prefs=pr; if(prefs.sort){ sortKey=prefs.sort; } } }catch(e){}
     try{ var bk=await metaGet("basket"); if(Array.isArray(bk)) bk.forEach(function(id){ basket.add(id); }); }catch(e){}
     await loadSeedIfEmpty();
-    await applyRohlik();
+    await applyCeny("lactostop-rohlik.json","rohlik");
+    await applyCeny("lactostop-kosik.json","kosik");
     $("sortLabel").textContent=sortShortLabel(sortKey);
     paintScoreChips(); updateBasketBadge();
     if(_dbFail) banner("Ukládání v prohlížeči teď nejde — data se po zavření neuloží. Vypni anonymní režim nebo zkus jiný prohlížeč.");

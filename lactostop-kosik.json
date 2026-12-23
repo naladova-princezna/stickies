@@ -1,0 +1,513 @@
+{
+"version": "2026-12-23",
+"store": "Košík",
+"items": [
+{
+"id": "p_seed079",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/ul/500x500x1_ulpfo9urd1vc.jpg",
+"price": 18.9,
+"note": "akce"
+},
+{
+"id": "p_seed039",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/dc/500x500x1_dcrlmvwfyhzj.png",
+"price": 18.9,
+"note": ""
+},
+{
+"id": "p_seed041",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/id/500x500x1_id49re9wn7ej.png",
+"price": 18.9,
+"note": ""
+},
+{
+"id": "p_kosik825720",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/xv/500x500x1_xvjegnl1y4cw.png",
+"price": 19.9,
+"note": "",
+"new": {
+"name": "Polotučné trvanlivé mléko bez laktózy 1,5%",
+"brand": "Fine Life",
+"category": "mleko",
+"weight": 1000,
+"unit": "ml"
+}
+},
+{
+"id": "p_seed063",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/8n/500x500x1_8nu0pqavz2zt.png",
+"price": 41.9,
+"note": ""
+},
+{
+"id": "p_seed058",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/81/500x500x1_8123aaws0r27.png",
+"price": 49.9,
+"note": ""
+},
+{
+"id": "p_seed072",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/pm/500x500x1_pm0bpgue3t35.png",
+"price": 49.9,
+"note": ""
+},
+{
+"id": "p_kosik825722",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/gh/500x500x1_gh6bdm5slerq.png",
+"price": 29.9,
+"note": "",
+"new": {
+"name": "Plnotučné trvanlivé mléko bez laktózy 3,5%",
+"brand": "Fine Life",
+"category": "mleko",
+"weight": 1000,
+"unit": "ml"
+}
+},
+{
+"id": "p_seed049",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/jb/500x500x1_jb8y71ssnsns.png",
+"price": 54.9,
+"note": ""
+},
+{
+"id": "p_seed062",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/ji/500x500x1_jivpwrcwai2k.jpg",
+"price": 38.9,
+"note": ""
+},
+{
+"id": "p_seed075",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/wx/500x500x1_wx68fwc3v0cx.jpg",
+"price": 35.9,
+"note": ""
+},
+{
+"id": "p_seed051",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/vy/500x500x1_vybwic1g2ohv.jpg",
+"price": 32.9,
+"note": ""
+},
+{
+"id": "p_seed000",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/2y/500x500x1_2yzc4hcn1lm2.jpg",
+"price": 49.9,
+"note": ""
+},
+{
+"id": "p_seed076",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/1x/500x500x1_1x2ejk41r56f.png",
+"price": 52.9,
+"note": ""
+},
+{
+"id": "p_seed048",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/vq/500x500x1_vq3ob5a3pwgm.jpg",
+"price": 49.9,
+"note": ""
+},
+{
+"id": "p_seed001",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/75/500x500x1_752gtdgegc33.png",
+"price": 49.9,
+"note": ""
+},
+{
+"id": "p_seed082",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/z7/500x500x1_z7okem5hae8i.png",
+"price": 38.9,
+"note": "akce"
+},
+{
+"id": "p_seed083",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/z0/500x500x1_z0c7ob4bsjuy.jpg",
+"price": 57.9,
+"note": ""
+},
+{
+"id": "p_seed071",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/ef/500x500x1_ef4wzuqinh5k.png",
+"price": 39.9,
+"note": ""
+},
+{
+"id": "p_rohlik1465124",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/rp/500x500x1_rpgpp1s1g06c.png",
+"price": 79.9,
+"note": ""
+},
+{
+"id": "p_kosik15487",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/lg/500x500x1_lgxbwy5my8pe.png",
+"price": 44.9,
+"note": "",
+"new": {
+"name": "Lehké ráno čerstvé mléko s nízkým obsahem laktózy 1,5% (láhev)",
+"brand": "Kunín",
+"category": "mleko",
+"weight": 1000,
+"unit": "ml"
+}
+},
+{
+"id": "p_seed081",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/x5/500x500x1_x53ixkj5stgx.jpg",
+"price": 57.9,
+"note": ""
+},
+{
+"id": "p_seed080",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/ka/500x500x1_ka447czoino7.jpg",
+"price": 57.9,
+"note": ""
+},
+{
+"id": "p_seed094",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/4t/500x500x1_4tetmbhc8p3k.jpg",
+"price": 79.9,
+"note": ""
+},
+{
+"id": "p_seed095",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/qb/500x500x1_qbufcw9ye7zc.jpg",
+"price": 69.9,
+"note": ""
+},
+{
+"id": "p_seed084",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/ti/500x500x1_tivdseqcg7t5.jpg",
+"price": 38.9,
+"note": "akce"
+},
+{
+"id": "p_seed040",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/xo/500x500x1_xo0ni4tmo6le.png",
+"price": 34.9,
+"note": ""
+},
+{
+"id": "p_seed061",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/at/500x500x1_atg6lduxac43.png",
+"price": 52.9,
+"note": ""
+},
+{
+"id": "p_seed110",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/4n/500x500x1_4nnu6jxrprld.jpg",
+"price": 124.9,
+"note": ""
+},
+{
+"id": "p_seed009",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/pt/500x500x1_ptt23tyqvhod.png",
+"price": 69.9,
+"note": ""
+},
+{
+"id": "p_seed015",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/qn/500x500x1_qnlwu9lc2n9u.jpg",
+"price": 84.9,
+"note": ""
+},
+{
+"id": "p_seed109",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/jd/500x500x1_jds47gir1meu.png",
+"price": 19.9,
+"note": ""
+},
+{
+"id": "p_seed003",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/0g/500x500x1_0gumgh62ydpa.jpg",
+"price": 47.9,
+"note": ""
+},
+{
+"id": "p_seed089",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/9v/500x500x1_9vhr6noldeww.jpg",
+"price": 54.9,
+"note": ""
+},
+{
+"id": "p_seed017",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/mw/500x500x1_mwjemnbceicr.png",
+"price": 99.9,
+"note": ""
+},
+{
+"id": "p_seed092",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/hg/500x500x1_hgvlyfc6f59a.jpg",
+"price": 59.9,
+"note": "akce"
+},
+{
+"id": "p_seed091",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/oo/500x500x1_oozylhxuk7b2.jpg",
+"price": 59.9,
+"note": "akce"
+},
+{
+"id": "p_rohlik1439152",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/td/500x500x1_td2jjvx52rq6.png",
+"price": 69.9,
+"note": ""
+},
+{
+"id": "p_seed096",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/vd/500x500x1_vd1g13z4de10.jpg",
+"price": 79.9,
+"note": ""
+},
+{
+"id": "p_seed068",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/um/500x500x1_umm9o46d2p39.png",
+"price": 57.9,
+"note": ""
+},
+{
+"id": "p_seed113",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/js/500x500x1_jswnop5s4dxa.png",
+"price": 64.9,
+"note": ""
+},
+{
+"id": "p_seed050",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/oy/500x500x1_oyff8fj8ngzl.jpg",
+"price": 64.9,
+"note": ""
+},
+{
+"id": "p_seed114",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/b4/500x500x1_b4mgdwcsj3xb.jpg",
+"price": 49.9,
+"note": ""
+},
+{
+"id": "p_seed059",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/45/500x500x1_458o19undouc.jpg",
+"price": 49.9,
+"note": ""
+},
+{
+"id": "p_seed070",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/je/500x500x1_jeb67pqbbgs2.png",
+"price": 64.9,
+"note": ""
+},
+{
+"id": "p_seed069",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/sf/500x500x1_sfwo82y526wb.png",
+"price": 57.9,
+"note": ""
+},
+{
+"id": "p_seed060",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/3i/500x500x1_3ilps3i2ejyx.jpg",
+"price": 41.9,
+"note": ""
+},
+{
+"id": "p_seed047",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/93/500x500x1_936bfuvrkq1g.jpg",
+"price": 49.9,
+"note": ""
+},
+{
+"id": "p_seed052",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/xo/500x500x1_xoibrov2zbrf.png",
+"price": 49.9,
+"note": ""
+},
+{
+"id": "p_seed100",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/3v/500x500x1_3vhvfurdte7w.jpg",
+"price": 104.9,
+"note": ""
+},
+{
+"id": "p_seed111",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/wd/500x500x1_wdqqn21q3qen.png",
+"price": 67.9,
+"note": ""
+},
+{
+"id": "p_kosik811838",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/1n/500x500x1_1nrx6gdayaq0.jpg",
+"price": 73.49,
+"note": "",
+"new": {
+"name": "Gouda 48% plátky bez laktózy",
+"brand": "Čerstvě nakrájeno",
+"category": "syr",
+"weight": 150,
+"unit": "g"
+}
+},
+{
+"id": "p_kosik811840",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/uu/500x500x1_uupzcunor9f8.jpg",
+"price": 87.98,
+"note": "",
+"new": {
+"name": "Gouda 48% bloček bez laktózy",
+"brand": "Čerstvě nakrájeno",
+"category": "syr",
+"weight": 200,
+"unit": "g"
+}
+},
+{
+"id": "p_seed102",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/7p/500x500x1_7pkgcj9dvq7l.jpg",
+"price": 17.9,
+"note": ""
+},
+{
+"id": "p_seed101",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/z6/500x500x1_z6vhkj53izbd.jpg",
+"price": 17.9,
+"note": ""
+},
+{
+"id": "p_seed107",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/ct/500x500x1_cteaprkqu1kp.jpg",
+"price": 19.9,
+"note": ""
+},
+{
+"id": "p_seed103",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/h6/500x500x1_h6l8sidteteu.png",
+"price": 16.9,
+"note": ""
+},
+{
+"id": "p_seed099",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/ht/500x500x1_ht4up1nop6t5.png",
+"price": 18.9,
+"note": ""
+},
+{
+"id": "p_seed104",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/ju/500x500x1_ju4ydn7pcvln.jpg",
+"price": 19.9,
+"note": ""
+},
+{
+"id": "p_seed087",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/gb/500x500x1_gbdgasvi8td8.jpg",
+"price": 57.9,
+"note": ""
+},
+{
+"id": "p_kosik412494",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/7v/500x500x1_7vvcqhzqg64n.jpg",
+"price": 57.9,
+"note": "",
+"new": {
+"name": "Mousse Vanilka",
+"brand": "Ehrmann High Protein",
+"category": "dezert",
+"weight": 200,
+"unit": "g"
+}
+},
+{
+"id": "p_seed108",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/av/500x500x1_av1265zfc93h.jpg",
+"price": 19.9,
+"note": ""
+},
+{
+"id": "p_seed085",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/wn/500x500x1_wnjkf898iw53.jpg",
+"price": 57.9,
+"note": ""
+},
+{
+"id": "p_rohlik1468769",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/s7/500x500x1_s7ebd2it92f2.png",
+"price": 124.9,
+"note": ""
+},
+{
+"id": "p_seed106",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/r2/500x500x1_r29fyh4p7bfl.jpg",
+"price": 19.9,
+"note": ""
+},
+{
+"id": "p_kosik812828",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/15/500x500x1_15krejwmxvn8.jpg",
+"price": 22.9,
+"note": "",
+"new": {
+"name": "BOOPi Jogurt broskev a meruňka",
+"brand": "Bohemilk",
+"category": "jogurt",
+"weight": 150,
+"unit": "g"
+}
+},
+{
+"id": "p_seed105",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/te/500x500x1_tel9l2421goy.png",
+"price": 39.9,
+"note": ""
+},
+{
+"id": "p_kosik812826",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/w1/500x500x1_w1oex22upv9d.jpg",
+"price": 22.9,
+"note": "",
+"new": {
+"name": "BOOPi Jogurt jahoda",
+"brand": "Bohemilk",
+"category": "jogurt",
+"weight": 150,
+"unit": "g"
+}
+},
+{
+"id": "p_seed044",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/ue/500x500x1_ue4onnuoka3o.jpg",
+"price": 25.9,
+"note": ""
+},
+{
+"id": "p_seed093",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/oz/500x500x1_ozexstcctjzj.jpg",
+"price": 23.9,
+"note": ""
+},
+{
+"id": "p_kosik812078",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/ml/500x500x1_mlbig0cafx6i.jpg",
+"price": 23.9,
+"note": "",
+"new": {
+"name": "Skyr 0,1% mango bez laktózy",
+"brand": "Bohušovická mlékárna",
+"category": "jogurt",
+"weight": 130,
+"unit": "g"
+}
+},
+{
+"id": "p_seed038",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/t3/500x500x1_t3cg62eujvnc.png",
+"price": 29.9,
+"note": ""
+},
+{
+"id": "p_seed073",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/k5/500x500x1_k5u8iq51tn2g.jpg",
+"price": 84.9,
+"note": ""
+},
+{
+"id": "p_seed112",
+"image": "https://static-new.kosik.cz/k3wCdnContainerk3w-static-ne-cz-prod/images/thumbs/e3/500x500x1_e3i5vfoawgrz.png",
+"price": 54.9,
+"note": ""
+}
+]
+}
