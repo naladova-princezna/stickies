@@ -39,7 +39,6 @@ html[data-theme="dark"] dialog { color: var(--text); }
 html[data-theme="dark"] ::backdrop { background: rgba(0,0,0,.6); }
 html[data-theme="dark"] .toast { background: #2c2c2e; color: #fff; }
 html[data-theme="dark"] .pblock.is-done { background: #2c2c2e; }
-html[data-theme="dark"] .vtile { background: #1c1c1e; }
 html[data-theme="dark"] .card-label, html[data-theme="dark"] .tcard { color: inherit; }
 
 /* Plán, energie, drobnosti */
