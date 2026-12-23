@@ -1,4 +1,4 @@
-/* Karty a obchody: seznam řetězců, poznání obchodu podle názvu karty a hledání prodejen v okolí (OpenStreetMap). */
+/* Karty a obchody: seznam řetězců a poznání obchodu podle názvu karty. */
 (function (root) {
   "use strict";
   // [název, barva karty, další podoby názvu]
@@ -28,30 +28,6 @@
   const hasWords = (text, key) => key.length > 1 && (" " + text + " ").includes(" " + key + " ");
   const shopOf = (name) => { const n = norm(name); return ALL.find((s) => s.keys.some((k) => hasWords(n, k))) || null; };
 
-  function metres(a, b, c, d) {
-    const r = Math.PI / 180, x = (d - b) * r * Math.cos((a + c) * r / 2), y = (c - a) * r;
-    return Math.round(Math.sqrt(x * x + y * y) * 6371000);
-  }
-  /** Z prodejen v okolí vybere ty, ke kterým máš kartu. Nejbližší první. */
-  function matchNearby(cards, elements, lat, lon) {
-    const best = new Map();
-    for (const el of elements || []) {
-      const t = el.tags || {}, p = el.center || el;
-      const places = [norm(t.name), norm(t.brand)].filter(Boolean);
-      if (!places.length || p.lat == null) continue;
-      const dist = metres(lat, lon, p.lat, p.lon);
-      for (const c of cards) {
-        const shop = shopOf(c.name), keys = shop ? shop.keys : [norm(c.name)];
-        if (!keys.some((k) => places.some((pl) => hasWords(pl, k)))) continue;
-        const old = best.get(c.id);
-        if (!old || dist < old.dist) best.set(c.id, { card: c, dist, place: t.name || t.brand });
-      }
-    }
-    return [...best.values()].sort((a, b) => a.dist - b.dist);
-  }
-  const query = (lat, lon, r) => `[out:json][timeout:10];(nwr(around:${r},${lat},${lon})[shop];nwr(around:${r},${lat},${lon})[amenity=pharmacy];);out tags center 200;`;
-  const mapUrl = (name) => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(name);
-
-  const api = { SHOPS: ALL, norm, shopOf, matchNearby, query, mapUrl };
+  const api = { SHOPS: ALL, norm, shopOf };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.KartyObchody = api;
 })(this);
