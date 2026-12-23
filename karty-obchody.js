@@ -19,9 +19,8 @@
     ["Pompo", "#c2410c"], ["Bambule", "#b91c1c"], ["Super zoo", "#15803d"], ["Pet Center", "#c2410c"], ["Shell", "#b45309"], ["Orlen", "#b91c1c", "benzina"],
     ["MOL", "#166534"], ["OMV", "#1e3a8a"], ["EuroOil", "#1d4ed8"], ["Cinema City", "#c2410c"], ["CineStar", "#1e3a8a"], ["Starbucks", "#166534"], ["Costa Coffee", "#7f1d1d"],
   ];
-  const LEAFLETS = ["Makro", "COOP", "Flop", "OBI", "Hornbach", "Bauhaus", "JYSK", "Action", "Pepco", "Datart"];
-  const make = (leaf) => ([name, color, ...alias]) => ({ name, color, leaflet: leaf || LEAFLETS.includes(name), keys: [name, ...alias].map(norm) });
-  const ALL = [...MAIN.map(make(true)), ...MORE.map(make(false))];
+  const make = ([name, color, ...alias]) => ({ name, color, keys: [name, ...alias].map(norm) });
+  const ALL = [...MAIN.map(make), ...MORE.map(make)];
 
   function norm(s) {
     return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
@@ -52,8 +51,7 @@
   }
   const query = (lat, lon, r) => `[out:json][timeout:10];(nwr(around:${r},${lat},${lon})[shop];nwr(around:${r},${lat},${lon})[amenity=pharmacy];);out tags center 200;`;
   const mapUrl = (name) => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(name);
-  const leafletUrl = (name) => "https://www.google.com/search?q=" + encodeURIComponent(name + " akční leták");
 
-  const api = { SHOPS: ALL, norm, shopOf, matchNearby, query, mapUrl, leafletUrl };
+  const api = { SHOPS: ALL, norm, shopOf, matchNearby, query, mapUrl };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.KartyObchody = api;
 })(this);
