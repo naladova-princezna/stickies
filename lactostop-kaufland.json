@@ -1,0 +1,344 @@
+{
+"version": "2026-12-23",
+"store": "Kaufland",
+"items": [
+{
+"id": "p_rohlik1416278",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_rohlik1416278",
+"price": 109.9,
+"note": ""
+},
+{
+"id": "p_seed071",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed071",
+"price": 36.9,
+"note": ""
+},
+{
+"id": "p_kaufland-k-free-cerstvy-syr-se-snizenym-obsahem-laktozy-175",
+"image": null,
+"price": 36.9,
+"note": "",
+"new": {
+"name": "Čerstvý sýr se sníženým obsahem laktózy",
+"brand": "K-Free",
+"category": "syr",
+"weight": 175,
+"unit": "g"
+}
+},
+{
+"id": "p_seed049",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed049",
+"price": 51.9,
+"note": ""
+},
+{
+"id": "p_seed039",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed039",
+"price": 17.9,
+"note": ""
+},
+{
+"id": "p_seed040",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed040",
+"price": 31.9,
+"note": ""
+},
+{
+"id": "p_kaufland-ehrmann-high-protein-high-protein-napoj-cokolada-200",
+"image": null,
+"price": 53.9,
+"note": "",
+"new": {
+"name": "High Protein nápoj čokoláda",
+"brand": "Ehrmann High Protein",
+"category": "napoj",
+"weight": 200,
+"unit": "ml"
+}
+},
+{
+"id": "p_rohlik1356665",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_rohlik1356665",
+"price": 69.9,
+"note": ""
+},
+{
+"id": "p_kaufland-starbucks-ledova-kava-skinny-latte-220",
+"image": null,
+"price": 79.9,
+"note": "",
+"new": {
+"name": "Ledová káva Skinny Latte",
+"brand": "Starbucks",
+"category": "napoj",
+"weight": 220,
+"unit": "ml"
+}
+},
+{
+"id": "p_seed051",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed051",
+"price": 28.9,
+"note": ""
+},
+{
+"id": "p_seed048",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed048",
+"price": 48.9,
+"note": ""
+},
+{
+"id": "p_seed079",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed079",
+"price": 25.9,
+"note": ""
+},
+{
+"id": "p_seed061",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed061",
+"price": 59.9,
+"note": ""
+},
+{
+"id": "p_seed004",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed004",
+"price": 19.9,
+"note": ""
+},
+{
+"id": "p_seed074",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed074",
+"price": 46.9,
+"note": ""
+},
+{
+"id": "p_seed005",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed005",
+"price": 22.9,
+"note": ""
+},
+{
+"id": "p_seed070",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed070",
+"price": 54.9,
+"note": ""
+},
+{
+"id": "p_seed113",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed113",
+"price": 54.9,
+"note": ""
+},
+{
+"id": "p_seed075",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed075",
+"price": 29.9,
+"note": ""
+},
+{
+"id": "p_seed006",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed006",
+"price": 18.9,
+"note": ""
+},
+{
+"id": "p_seed082",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed082",
+"price": 53.9,
+"note": ""
+},
+{
+"id": "p_kaufland-ovsanek-zakysany-vyrobek-natural-160",
+"image": null,
+"price": 18.9,
+"note": "",
+"new": {
+"name": "Zakysaný výrobek natural",
+"brand": "Ovsánek",
+"category": "jogurt",
+"weight": 160,
+"unit": "g"
+}
+},
+{
+"id": "p_kaufland-ovsanek-zakysany-vyrobek-merunka-160",
+"image": null,
+"price": 18.9,
+"note": "",
+"new": {
+"name": "Zakysaný výrobek meruňka",
+"brand": "Ovsánek",
+"category": "jogurt",
+"weight": 160,
+"unit": "g"
+}
+},
+{
+"id": "p_rohlik1422333",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_rohlik1422333",
+"price": 16.0,
+"note": ""
+},
+{
+"id": "p_kaufland-ovsanek-zakysany-vyrobek-jahoda-160",
+"image": null,
+"price": 18.9,
+"note": "",
+"new": {
+"name": "Zakysaný výrobek jahoda",
+"brand": "Ovsánek",
+"category": "jogurt",
+"weight": 160,
+"unit": "g"
+}
+},
+{
+"id": "p_kaufland-gran-regale-tvrdy-syr-zrajici-12-mesicu-180",
+"image": null,
+"price": 109.9,
+"note": "",
+"new": {
+"name": "Tvrdý sýr zrající 12 měsíců",
+"brand": "Gran Regale",
+"category": "syr",
+"weight": 180,
+"unit": "g"
+}
+},
+{
+"id": "p_seed073",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed073",
+"price": 84.9,
+"note": ""
+},
+{
+"id": "p_seed058",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed058",
+"price": 46.9,
+"note": ""
+},
+{
+"id": "p_seed088",
+"image": null,
+"price": 53.9,
+"note": ""
+},
+{
+"id": "p_kaufland-k-free-jogurt-bily-se-snizenym-obsahem-laktozy-500",
+"image": null,
+"price": 26.9,
+"note": "",
+"new": {
+"name": "Jogurt bílý se sníženým obsahem laktózy",
+"brand": "K-Free",
+"category": "jogurt",
+"weight": 500,
+"unit": "g"
+}
+},
+{
+"id": "p_kaufland-k-free-tvarohovy-vyrobek-s-jogurtem-40-200",
+"image": null,
+"price": 29.9,
+"note": "",
+"new": {
+"name": "Tvarohový výrobek s jogurtem 40%",
+"brand": "K-Free",
+"category": "syr",
+"weight": 200,
+"unit": "g"
+}
+},
+{
+"id": "p_kaufland-k-free-kysana-smetana-24-se-snizenym-obsahem-laktozy-200",
+"image": null,
+"price": 31.9,
+"note": "",
+"new": {
+"name": "Kysaná smetana 24% se sníženým obsahem laktózy",
+"brand": "K-Free",
+"category": "smetana",
+"weight": 200,
+"unit": "g"
+}
+},
+{
+"id": "p_seed089",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed089",
+"price": 33.9,
+"note": ""
+},
+{
+"id": "p_seed090",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed090",
+"price": 52.9,
+"note": ""
+},
+{
+"id": "p_kaufland-k-free-cerstve-mleko-1-5-se-snizenym-obsahem-laktozy-1000",
+"image": null,
+"price": 31.9,
+"note": "",
+"new": {
+"name": "Čerstvé mléko 1,5% se sníženým obsahem laktózy",
+"brand": "K-Free",
+"category": "mleko",
+"weight": 1000,
+"unit": "ml"
+}
+},
+{
+"id": "p_kaufland-k-free-smetana-ke-slehani-se-snizenym-obsahem-laktozy-200",
+"image": null,
+"price": 29.9,
+"note": "",
+"new": {
+"name": "Smetana ke šlehání se sníženým obsahem laktózy",
+"brand": "K-Free",
+"category": "smetana",
+"weight": 200,
+"unit": "g"
+}
+},
+{
+"id": "p_kosik812826",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_kosik812826",
+"price": 26.9,
+"note": ""
+},
+{
+"id": "p_kosik812828",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_kosik812828",
+"price": 26.9,
+"note": ""
+},
+{
+"id": "p_kaufland-k-free-pripravek-s-tvarohem-se-snizenym-obsahem-laktozy-200",
+"image": null,
+"price": 23.9,
+"note": "",
+"new": {
+"name": "Přípravek s tvarohem se sníženým obsahem laktózy",
+"brand": "K-Free",
+"category": "syr",
+"weight": 200,
+"unit": "g"
+}
+},
+{
+"id": "p_kaufland-k-free-cottage-se-snizenym-obsahem-laktozy-200",
+"image": null,
+"price": 36.9,
+"note": "",
+"new": {
+"name": "Cottage se sníženým obsahem laktózy",
+"brand": "K-Free",
+"category": "syr",
+"weight": 200,
+"unit": "g"
+}
+}
+]
+}
