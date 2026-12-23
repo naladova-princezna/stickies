@@ -1,0 +1,216 @@
+{
+"version": "2026-12-23",
+"groups": [
+{
+"id": "hp-pudding",
+"name": "High Protein Pudding",
+"items": {
+"p_seed080": "Vanilla",
+"p_seed081": "Caramel",
+"p_seed083": "Choco",
+"p_seed085": "Double Choc"
+}
+},
+{
+"id": "hp-mousse",
+"name": "High Protein Mousse",
+"items": {
+"p_seed087": "Pistácie",
+"p_kosik412494": "Vanilka"
+}
+},
+{
+"id": "babicka-puding",
+"name": "Puding bezlaktózový",
+"items": {
+"p_rohlik1482935": "Kakaový",
+"p_rohlik1482934": "Vanilkový"
+}
+},
+{
+"id": "rohlik-nanuk",
+"name": "Rohlíkův ovocný nanuk",
+"items": {
+"p_rohlik1422476": "Duha",
+"p_rohlik1422477": "Jahoda",
+"p_rohlik1422475": "Mango maracuja"
+}
+},
+{
+"id": "boopi",
+"name": "BOOPi Jogurt",
+"items": {
+"p_kosik812828": "Broskev a meruňka",
+"p_kosik812826": "Jahoda"
+}
+},
+{
+"id": "nemcovy",
+"name": "Farmářský jogurt bez laktózy",
+"items": {
+"p_rohlik1482366": "Bílý",
+"p_rohlik1482367": "Jahoda",
+"p_rohlik1482368": "Meruňka"
+}
+},
+{
+"id": "hollandia-ovoce",
+"name": "Jogurt krémový ovocný bez laktózy",
+"items": {
+"p_seed099": "Borůvka",
+"p_seed041": "Jahoda"
+}
+},
+{
+"id": "madeta-nature",
+"name": "Jihočeský Nature jogurt bez laktózy",
+"items": {
+"p_seed102": "Bílý",
+"p_seed101": "Jahoda"
+}
+},
+{
+"id": "np-jogurt",
+"name": "Jogurt bez laktózy",
+"items": {
+"p_albert-nature-s-promise-jogurt-bily-bez-laktozy-150": "Bílý",
+"p_albert-nature-s-promise-jogurt-cokoladovy-bez-laktozy-150": "Čokoláda",
+"p_albert-nature-s-promise-jogurt-malinovy-bez-laktozy-150": "Malina",
+"p_albert-nature-s-promise-jogurt-vanilkovy-bez-laktozy-150": "Vanilka"
+}
+},
+{
+"id": "tami-smetanovy",
+"name": "Bezlaktózový smetanový jogurt",
+"items": {
+"p_seed108": "Bílý",
+"p_seed107": "Čokoláda",
+"p_seed106": "Jahoda a ananas",
+"p_rohlik1441068": "Malina"
+}
+},
+{
+"id": "wellgood-ovoce",
+"name": "Ovocný jogurt bez laktózy",
+"items": {
+"p_penny-wellgood-jogurt-boruvka-bez-laktozy-180": "Borůvka",
+"p_penny-wellgood-jogurt-jahoda-bez-laktozy-180": "Jahoda"
+}
+},
+{
+"id": "miil-ovoce",
+"name": "Krémový ovocný jogurt bez laktózy",
+"items": {
+"p_rohlik1478748": "Borůvka",
+"p_rohlik1478747": "Jahoda"
+}
+},
+{
+"id": "bgl-bio",
+"name": "BIO ochucený jogurt bez laktózy",
+"items": {
+"p_rohlik1438654": "Malina",
+"p_rohlik1438653": "Vanilka"
+}
+},
+{
+"id": "zvolensky-smetanovy",
+"name": "Smetanový jogurt",
+"items": {
+"p_globus62453": "Bílý",
+"p_globus62457": "Čokoláda",
+"p_globus62455": "Jahoda"
+}
+},
+{
+"id": "zvolensky-recky",
+"name": "Jogurt řeckého typu",
+"items": {
+"p_globus31947": "Bílý",
+"p_globus31949": "Čoko kokos"
+}
+},
+{
+"id": "zott-puding",
+"name": "Protein Puding",
+"items": {
+"p_rohlik1419658": "Čokoláda",
+"p_rohlik1419657": "Vanilka"
+}
+},
+{
+"id": "foodie",
+"name": "Foodie nápoj",
+"items": {
+"p_seed092": "Čokoláda",
+"p_seed091": "Pistácie"
+}
+},
+{
+"id": "tesco-napoj",
+"name": "Free From jogurtový nápoj bez laktózy",
+"items": {
+"p_seed023": "Broskev a mango",
+"p_seed022": "Jahoda"
+}
+},
+{
+"id": "zott-drink",
+"name": "Protein drink",
+"items": {
+"p_seed013": "Čokoláda",
+"p_rohlik1483401": "Pistácie",
+"p_rohlik1464726": "Slaný karamel",
+"p_seed014": "Vanilka"
+}
+},
+{
+"id": "almette",
+"name": "Smetanový tvarohový sýr bez laktózy",
+"items": {
+"p_seed114": "Natur",
+"p_seed059": "Bylinky"
+}
+},
+{
+"id": "arla",
+"name": "Smetanový sýr bez laktózy",
+"items": {
+"p_globus29331": "Natur",
+"p_globus29332": "Česnek a bylinky"
+}
+},
+{
+"id": "tekov",
+"name": "Tekov Sýr plátkový bezlaktózový",
+"items": {
+"p_rohlik1482940": "Uzený",
+"p_rohlik1482941": "Neuzený"
+}
+},
+{
+"id": "milsy-parenica",
+"name": "Lacti-NO Parenica",
+"items": {
+"p_seed070": "Neuzená",
+"p_seed113": "Uzená"
+}
+},
+{
+"id": "milsy-nite",
+"name": "LactiNO Bánovecké syrové nitě",
+"items": {
+"p_seed068": "Neúdené",
+"p_seed069": "Údené"
+}
+},
+{
+"id": "np-parenica",
+"name": "Parenica bez laktózy",
+"items": {
+"p_albert-nature-s-promise-parenica-prirodni-bez-laktozy-110": "Přírodní",
+"p_albert-nature-s-promise-parenica-uzena-bez-laktozy-110": "Uzená"
+}
+}
+]
+}

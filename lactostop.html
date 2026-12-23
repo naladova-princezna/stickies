@@ -101,6 +101,19 @@
     background:var(--accent-soft);display:grid;place-items:center;overflow:hidden;
   }
   .thumb svg{width:22px;height:22px;color:var(--accent);opacity:.65}
+  /* Výrobek s více příchutěmi: obrázky jako karty na sobě */
+  .stack{position:relative;width:52px;height:52px}
+  .stack .thumb{position:absolute;left:4px;top:4px;width:44px;height:44px;border:.5px solid var(--border-strong);box-shadow:0 1px 3px rgba(0,0,0,.16)}
+  .stack .thumb:nth-child(1){z-index:3}
+  .stack .thumb:nth-child(2){z-index:2;transform:translate(5px,-2px) rotate(9deg)}
+  .stack .thumb:nth-child(3){z-index:1;transform:translate(-5px,-2px) rotate(-9deg)}
+  .stack~.score-dot{z-index:4}
+  .flavors{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;margin:0 0 6px}
+  .flavor{flex:none;width:76px;display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:0;padding:0;color:var(--text-2);font-size:12px;line-height:1.25;text-align:center}
+  .flavor .thumb{width:64px;height:64px;border-radius:14px;border:2px solid transparent}
+  .flavor.on{color:var(--text);font-weight:700}
+  .flavor.on .thumb{border-color:var(--accent)}
+  .flavor .plus{width:64px;height:64px;border-radius:14px;border:1.5px dashed var(--border-strong);display:grid;place-items:center;font-size:26px;color:var(--accent)}
   .score-dot{position:absolute;right:-5px;bottom:-5px;width:22px;height:22px;border-radius:50%;color:#fff;font-weight:800;font-size:12px;font-family:var(--font-round);display:grid;place-items:center;border:2.5px solid var(--card)}
   .cardmain{min-width:0;flex:1}
   .cardname{font-weight:650;font-size:15px;letter-spacing:-.01em;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -436,6 +449,7 @@
     <div class="photopick" id="photoPick" style="margin-top:16px"><div class="ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.2"/></svg>Přidat fotku</div></div>
     <input type="file" id="photoInput" accept="image/*" class="hidden">
     <div class="field"><label for="nameInput">Název</label><input id="nameInput" type="text" placeholder="např. Rostlinný jogurt" enterkeyhint="next"></div>
+    <div class="field hidden" id="flavorField"><label for="flavorInput">Příchuť / typ</label><input id="flavorInput" type="text" placeholder="např. Jahoda" enterkeyhint="next"></div>
     <div class="field"><label for="brandInput">Výrobce</label><input id="brandInput" type="text" placeholder="např. Alpro" enterkeyhint="next"></div>
     <div class="field"><label>Kategorie</label><div class="catwrap" id="catWrap"></div></div>
     <div class="field"><label for="kindInput">Druh <span>(varianty stejného druhu se v košíku zastoupí)</span></label><input id="kindInput" type="text" list="kindList" placeholder="doplní se podle názvu, např. Tvaroh" autocomplete="off"><datalist id="kindList"></datalist></div>
@@ -585,6 +599,7 @@
   async function metaGet(k){ if(_dbFail) return memMeta[k]; try{ var r=await idb("meta","readonly",function(s){return s.get(k);}); return r?r.v:undefined; }catch(e){ return memMeta[k]; } }
 
   /* ---------- State ---------- */
+  var flavorFrom=null;
   var products=[], currentId=null, editingProduct=null, editingPrice=null, draftImage=null, draftUnit="g", draftCat=null, draftBarcode=null, query="";
   var sortKey="name", filters={scores:new Set(), cats:new Set(), store:null, brand:null};
   var basket=new Set(), prefs={};
@@ -672,17 +687,20 @@
     if(!n){ listBody.innerHTML='<div class="empty"><div class="circle">'+PLACE_ICON+'</div><h2>Zatím prázdno</h2><p>Naskenuj čárový kód produktu, nebo přidej první potravinu ručně.</p></div>'; return; }
     if(!items.length){ listBody.innerHTML='<div class="empty"><div class="circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3-3"/></svg></div><h2>Nic nenalezeno</h2><p>Zkus upravit hledání nebo filtry.</p></div>'; return; }
     var html='<div class="list">';
-    items.forEach(function(p){
-      var b=bestPrice(p), sc=scoreFor(p.lactose), cat=catOf(p.category);
-      var thumb=p.image?'<img class="thumb" loading="lazy" referrerpolicy="no-referrer" src="'+p.image+'" alt="">':'<div class="thumb letter" style="--cat:'+(cat?cat.color:'#8A8F98')+'" aria-hidden="true">'+esc((p.brand||p.name||'?').trim().charAt(0).toUpperCase())+'</div>';
+    groupByFlavor(items).forEach(function(g){
+      var p=g[0], many=g.length>1;
+      var b=null; g.forEach(function(x){ var c=bestPrice(x); if(c&&(!b||c.price<b.price)) b=c; });
+      /* u skupiny platí nejhorší skóre; když některé chybí, neukazuje se žádné */
+      var scs=g.map(function(x){ return scoreFor(x.lactose); }), sc=scs.indexOf(null)>=0?null:scs.slice().sort().pop(), cat=catOf(p.category);
+      var thumb=many?'<div class="stack">'+g.filter(function(x){return x.image;}).concat(g.filter(function(x){return !x.image;})).slice(0,3).map(thumbHtml).join('')+'</div>':thumbHtml(p);
       var scDot=sc?'<span class="score-dot" style="background:'+SCORES[sc].color+'">'+sc+'</span>':'';
       var catDot='';
-      var sub=[]; if(p.brand) sub.push('<span class="cb-brand">'+esc(p.brand)+'</span>'); if(p.desc) sub.push(esc(p.desc));
+      var sub=[]; if(p.brand) sub.push('<span class="cb-brand">'+esc(p.brand)+'</span>'); if(many) sub.push(g.length+(g.length<5?" varianty":" variant")); else if(p.desc) sub.push(esc(p.desc));
       var subHtml=sub.length?'<div class="carddesc">'+sub.join(' · ')+'</div>':'';
       var pu=b?per100Str(b.price,p.weight||null,p.unit||"g"):"";
       var price=b?('<div class="amt">'+money.format(b.price)+'</div><div class="where">'+esc(b.store)+'</div>'+(pu?'<div class="per100">'+pu+'</div>':'')):'<div class="none">— bez ceny</div>';
       html+='<button class="card" data-id="'+p.id+'"><div class="thumbwrap">'+thumb+scDot+'</div>'+
-        '<div class="cardmain"><div class="cardname">'+catDot+esc(p.name)+'</div>'+subHtml+'</div>'+
+        '<div class="cardmain"><div class="cardname">'+catDot+esc(many?(p.groupName||p.name):p.name)+'</div>'+subHtml+'</div>'+
         '<div class="cardprice">'+price+'</div></button>';
     });
     html+='</div>';
@@ -691,6 +709,37 @@
   }
 
   /* ---------- Detail ---------- */
+  /* ---------- Příchutě / typy ---------- */
+  function thumbHtml(p){
+    var cat=catOf(p.category);
+    return p.image?'<img class="thumb" loading="lazy" referrerpolicy="no-referrer" src="'+p.image+'" alt="">':'<div class="thumb letter" style="--cat:'+(cat?cat.color:'#8A8F98')+'" aria-hidden="true">'+esc((p.brand||p.name||'?').trim().charAt(0).toUpperCase())+'</div>';
+  }
+  function groupByFlavor(list){
+    var out=[], at={};
+    list.forEach(function(p){
+      var k=p.flavorGroup;
+      if(k&&at[k]!=null) out[at[k]].push(p); else { if(k) at[k]=out.length; out.push([p]); }
+    });
+    return out;
+  }
+  function siblings(p){ return p.flavorGroup?products.filter(function(x){ return x.id!==p.id&&x.flavorGroup===p.flavorGroup; }):[]; }
+  function flavorStrip(p){
+    var all=p.flavorGroup?products.filter(function(x){ return x.flavorGroup===p.flavorGroup; }).sort(function(a,b){ return (a.flavor||a.name).localeCompare(b.flavor||b.name,"cs"); }):[p];
+    return '<div class="sectionhead"><h3>Příchutě a typy</h3></div><div class="flavors">'+
+      (all.length>1?all.map(function(x){ return '<button class="flavor'+(x.id===p.id?' on':'')+'" data-fid="'+x.id+'">'+thumbHtml(x)+'<span>'+esc(x.flavor||x.name)+'</span></button>'; }).join(''):'')+
+      '<button class="flavor" id="addFlavorBtn"><span class="plus">+</span><span>Přidat</span></button></div>';
+  }
+  function openFlavorSheet(from){
+    openProductSheet(null,null);
+    flavorFrom=from;
+    $("productSheetTitle").textContent="Nová příchuť";
+    $("nameInput").value=from.groupName||from.name; $("brandInput").value=from.brand||""; $("kindInput").value=from.kind||"";
+    draftCat=from.category||null; buildCatChips($("catWrap"),function(k){return draftCat===k;},function(k){ draftCat=(draftCat===k)?null:k; });
+    setUnit(from.unit||"g"); $("weightInput").value=from.weight?from.weight.toLocaleString("cs-CZ"):"";
+    $("flavorField").classList.remove("hidden");
+    setTimeout(function(){ $("flavorInput").focus(); },330);
+  }
+
   function renderDetail(){
     var p=byId(currentId); if(!p){ closeDetail(); return; }
     var w=p.weight||null, unit=p.unit||"g", cat=catOf(p.category);
@@ -711,9 +760,11 @@
       priceHtml+='<button class="pricerow'+(isBest?' best':'')+'" data-pid="'+pr.id+'"><div class="pr-main"><div class="pr-store">'+esc(pr.store)+(isBest?'<span class="tag">nejlevnější</span>':'')+'</div>'+(pr.note?'<div class="pr-note">'+esc(pr.note)+'</div>':'')+'</div><div class="pr-right"><div class="pr-amt">'+money.format(pr.price)+'</div>'+(pu?'<div class="per100">'+pu+'</div>':'')+'</div></button>';
     }); priceHtml+='</div>'; }
 
-    $("detailBody").innerHTML=hero+'<div class="dname">'+esc(p.name)+'</div>'+(p.brand?'<div class="dbrand">'+esc(p.brand)+'</div>':'')+chipsHtml+scoreCard+(p.desc?'<div class="ddesc">'+esc(p.desc)+'</div>':'')+
+    $("detailBody").innerHTML=hero+flavorStrip(p)+'<div class="dname">'+esc(p.name)+'</div>'+(p.brand?'<div class="dbrand">'+esc(p.brand)+'</div>':'')+chipsHtml+scoreCard+(p.desc?'<div class="ddesc">'+esc(p.desc)+'</div>':'')+
       '<button class="btn" id="laFromDetail" style="margin-top:14px">Spočítat dávku laktázy pro tuto porci</button>'+
       '<div class="sectionhead"><h3>Ceny v obchodech</h3><button class="addlink" id="addPriceBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Přidat</button></div>'+priceHtml;
+    $("addFlavorBtn").addEventListener("click",function(){ openFlavorSheet(p); });
+    Array.prototype.forEach.call($("detailBody").querySelectorAll(".flavor[data-fid]"),function(el){ el.addEventListener("click",function(){ currentId=el.getAttribute("data-fid"); renderDetail(); }); });
     $("laFromDetail").addEventListener("click",function(){ openLactase(currentId); });
     $("addPriceBtn").addEventListener("click",function(){ openPriceSheet(null); });
     Array.prototype.forEach.call($("detailBody").querySelectorAll(".pricerow"),function(el){ el.addEventListener("click",function(){ openPriceSheet(el.getAttribute("data-pid")); }); });
@@ -746,7 +797,9 @@
     else { pp.innerHTML='<div class="ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.2"/></svg>Přidat fotku</div>'; }
   }
   function openProductSheet(product,prefill){
-    editingProduct=product||null;
+    editingProduct=product||null; flavorFrom=null;
+    $("flavorField").classList.toggle("hidden",!(product&&product.flavorGroup));
+    $("flavorInput").value=(product&&product.flavor)||"";
     $("productSheetTitle").textContent=product?"Upravit produkt":"Nový produkt";
     var src=product||prefill||{};
     $("nameInput").value=src.name||"";
@@ -779,13 +832,23 @@
     var brand=$("brandInput").value.trim(), desc=$("descInput").value.trim();
     var parsed=parseAmount($("weightInput").value,draftUnit); var weight=parsed?parsed.amount:null; var unit=parsed?parsed.unit:draftUnit;
     var lactose=parseLactose($("lactoseInput").value);
-    var kind=$("kindInput").value.trim();
+    var kind=$("kindInput").value.trim(), flavor=$("flavorInput").value.trim();
+    if(flavorFrom&&!flavor){ toast("Zadej příchuť nebo typ"); $("flavorInput").focus(); return; }
     try{
       if(editingProduct){
         var p=editingProduct; p.name=name; p.kind=kind; p.brand=brand; p.category=draftCat; p.desc=desc; p.weight=weight; p.unit=unit; p.lactose=lactose; p.image=draftImage||null; p.barcode=draftBarcode||p.barcode||null;
+        if(p.flavorGroup){ p.flavor=flavor; if(!flavor) p.flavorGroup=""; }
         await storeSet(p.id,p);
       } else {
         var np={ id:uid("p_"), name:name, kind:kind, brand:brand, category:draftCat, desc:desc, weight:weight, unit:unit, lactose:lactose, image:draftImage||null, barcode:draftBarcode||null, created:Date.now(), prices:[] };
+        if(flavorFrom){
+          var f=flavorFrom;
+          if(!f.flavorGroup){ f.flavorGroup=uid("g_"); f.groupName=f.name; f.flavor=f.name; await storeSet(f.id,f); }
+          if(np.name===(f.groupName||f.name)) np.name=np.name+" "+flavor;
+          np.flavorGroup=f.flavorGroup; np.groupName=f.groupName; np.flavor=flavor;
+          np.prices=(f.prices||[]).map(function(pr){ return {id:uid("pr_"),store:pr.store,price:pr.price,note:pr.note,ts:pr.ts}; });
+          flavorFrom=null; currentId=np.id;
+        }
         products.push(np); await storeSet(np.id,np);
       }
       closeSheet($("productSheet")); renderList(); if(currentId) renderDetail(); toast(editingProduct?"Uloženo":"Produkt přidán");
@@ -793,7 +856,7 @@
   }
   async function duplicateProduct(){
     var p=byId(currentId); if(!p) return;
-    var copy=JSON.parse(JSON.stringify(p)); copy.id=uid("p_"); copy.name=p.name+" (kopie)"; copy.created=Date.now();
+    var copy=JSON.parse(JSON.stringify(p)); copy.id=uid("p_"); copy.name=p.name+" (kopie)"; copy.created=Date.now(); delete copy.flavorGroup; delete copy.flavor; delete copy.groupName;
     copy.prices=(copy.prices||[]).map(function(pr){ pr.id=uid("pr_"); return pr; });
     try{ await storeSet(copy.id,copy); products.push(copy); closeDetail(); renderList(); openProductSheet(copy); toast("Duplikováno – uprav variantu"); }
     catch(e){ banner("Duplikace selhala."); }
@@ -818,15 +881,28 @@
     if(!store){ toast("Zadej obchod"); $("storeInput").focus(); return; }
     if(val===null){ toast("Zadej platnou cenu"); $("priceInput").focus(); return; }
     var note=$("priceNote").value.trim(); if(!p.prices) p.prices=[];
+    var oldStore=editingPrice?editingPrice.store:store;
     if(editingPrice){ editingPrice.store=store; editingPrice.price=val; editingPrice.note=note; }
     else { p.prices.push({id:uid("pr_"),store:store,price:val,note:note,ts:Date.now()}); }
-    try{ await storeSet(p.id,p); closeSheet($("priceSheet")); renderDetail(); renderList(); toast(editingPrice?"Cena upravena":"Cena přidána"); }
+    try{
+      await storeSet(p.id,p);
+      /* příchutě mají stejnou cenu, takže se změna propíše i do nich */
+      var sib=siblings(p);
+      for(var i=0;i<sib.length;i++){ var q=sib[i]; if(!q.prices) q.prices=[];
+        var o=q.prices.filter(function(x){ return x.store===oldStore; })[0];
+        if(o){ o.store=store; o.price=val; o.note=note; o.ts=Date.now(); } else q.prices.push({id:uid("pr_"),store:store,price:val,note:note,ts:Date.now()});
+        await storeSet(q.id,q); }
+      closeSheet($("priceSheet")); renderDetail(); renderList(); toast(editingPrice?"Cena upravena":"Cena přidána"); }
     catch(e){ banner("Nepodařilo se uložit cenu."); }
   }
   async function deletePrice(){
     var p=byId(currentId); if(!p||!editingPrice) return;
+    var gone=editingPrice.store;
     p.prices=p.prices.filter(function(x){return x.id!==editingPrice.id;});
-    try{ await storeSet(p.id,p); closeSheet($("priceSheet")); renderDetail(); renderList(); toast("Cena smazána"); }
+    try{ await storeSet(p.id,p);
+      var sib=siblings(p);
+      for(var i=0;i<sib.length;i++){ sib[i].prices=(sib[i].prices||[]).filter(function(x){ return x.store!==gone; }); await storeSet(sib[i].id,sib[i]); }
+      closeSheet($("priceSheet")); renderDetail(); renderList(); toast("Cena smazána"); }
     catch(e){ banner("Nepodařilo se smazat."); }
   }
   function deleteProduct(){
@@ -1200,6 +1276,18 @@
     }catch(e){}
   }
 
+  /* Sloučení příchutí do jedné karty; ručně zrušenou nebo vlastní skupinu nepřepíše. */
+  async function applyPrichute(){
+    try{
+      var r=await fetch("lactostop-prichute.json",{cache:"no-cache"}); if(!r.ok) return;
+      var data=await r.json(); if(await metaGet("prichute")===data.version) return;
+      for(var i=0;i<data.groups.length;i++){ var g=data.groups[i];
+        for(var id in g.items){ var p=byId(id);
+          if(p&&p.flavorGroup===undefined){ p.flavorGroup=g.id; p.groupName=g.name; p.flavor=g.items[id]; await storeSet(p.id,p); } } }
+      await metaSet("prichute",data.version);
+    }catch(e){}
+  }
+
   /* ---------- Lactase assistant ---------- */
   var laState={productId:null, unit:"g"};
   function laUnitLabel(){ return laState.unit==="ml"?"(g na 100 ml)":"(g na 100 g)"; }
@@ -1321,6 +1409,7 @@
     await applyCeny("lactostop-kaufland.json","kaufland");
     await applyCeny("lactostop-penny.json","penny");
     await applyLaktoza();
+    await applyPrichute();
     await moveImages();
     $("sortLabel").textContent=sortShortLabel(sortKey);
     paintScoreChips(); updateBasketBadge();
