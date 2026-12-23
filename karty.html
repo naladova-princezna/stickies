@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="karty.css?v=18">
+<link rel="stylesheet" href="karty.css?v=19">
 </head>
 <body>
 <header class="top">
@@ -33,11 +33,6 @@
   <div id="list" hidden>
     <div id="cardsView">
     <input id="q" class="search" type="search" hidden placeholder="Hledat kartu…" autocomplete="off" aria-label="Hledat kartu">
-    <div id="here">
-      <button id="hereBtn" class="btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5a7 7 0 1 0-14 0C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg>Jsem v obchodě</button>
-      <p id="hereMsg" role="status">Podle polohy otevřu správnou kartu.</p>
-      <div id="hereList"></div>
-    </div>
     <div id="grid" class="grid"></div>
     <div id="empty" class="empty" hidden>Zatím žádná karta.<br><button id="emptyAdd" class="btn" type="button">Přidat první kartu</button></div>
     </div>
@@ -62,7 +57,7 @@
       </div>
     </div>
     <div class="note" id="showNote"></div>
-    <div class="shoplinks"><a id="linkMap" target="_blank" rel="noopener">Najít prodejnu</a><button type="button" id="btnShare">Poslat kartu</button></div>
+    <div class="shoplinks"><button type="button" id="btnShare">Poslat kartu</button></div>
     <div id="fmtSeg" class="fmtseg" role="group" aria-label="Zobrazení karty"><button type="button" data-k="BAR">Čárový kód</button><button type="button" data-k="QR">QR kód</button><button type="button" data-k="NONE">Číslo</button></div>
   </div>
 </div>
@@ -96,8 +91,8 @@
 <script src="vendor/qrcode.js"></script>
 <script src="cloud.js?v=5"></script>
 <script src="vendor/zxing.min.js"></script>
-<script src="karty-obchody.js?v=18"></script>
-<script src="karty.js?v=18"></script>
+<script src="karty-obchody.js?v=19"></script>
+<script src="karty.js?v=19"></script>
 <script>if("serviceWorker" in navigator&&location.protocol.startsWith("http")){navigator.serviceWorker.register("sw.js").then(function(r){r.update()}).catch(function(){})}</script>
 </body>
 </html>
