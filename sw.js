@@ -3,7 +3,7 @@
    Písma: z cache, na pozadí se obnovují.
    Požadavky na Supabase (jiný původ) se nezasahují. */
 
-const VERSION = "stickies-v107";
+const VERSION = "stickies-v108";
 const SHELL = [
   "./", "index.html", "style.css", "board.css", "plan.js", "stats.js", "cloud.js", "app.js", "studium.html", "studium.css", "apple.css", "dark.css", "apple-studium.css", "studium.js", "diplomka.js", "karty.html", "karty.css", "karty.js", "karty-obchody.js", "satnik.html", "satnik.css", "satnik.js", "satnik-logic.js", "lactostop.html", "lactostop-rohlik.json", "lactostop-kosik.json", "lactostop-globus.json", "lactostop-tesco.json", "lactostop-albert.json", "lactostop-billa.json", "lactostop-kaufland.json", "lactostop-penny.json", "vendor/jsbarcode.min.js", "vendor/qrcode.js", "vendor/zxing.min.js", "manifest.webmanifest",
   "logos/a3sport.png","logos/alpinepro.png","logos/billa.png","logos/ccc.png","logos/decathlon.png","logos/dracik.png","logos/drmax.png","logos/esprit.png","logos/fruitisimo.png","logos/globus.png","logos/hervis.png","logos/ikea.png","logos/intersport.png","logos/knihydobrovsky.png","logos/lidl.png","logos/makro.png","logos/mobelix.png","logos/ms.png","logos/muziker.png","logos/orsay.png","logos/penny.png","logos/petcenter.png","logos/sazka.png","logos/superzoo.png","logos/terranova.png","logos/teta.png","logos/timeout.png","logos/triola.png","logos/triumph.png","logos/yvesrocher.png",

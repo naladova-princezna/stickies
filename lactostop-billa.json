@@ -1,10 +1,10 @@
 {
-"version": "2026-12-23",
+"version": "2026-12-23.2",
 "store": "Billa",
 "items": [
 {
 "id": "p_billa-alpro-kokosovy-napoj-1000",
-"image": null,
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_billa-alpro-kokosovy-napoj-1000",
 "price": 86.9,
 "note": "",
 "new": {
@@ -17,7 +17,7 @@
 },
 {
 "id": "p_billa-alpro-ryzova-alternativa-smetany-na-vareni-250",
-"image": null,
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_billa-alpro-ryzova-alternativa-smetany-na-vareni-250",
 "price": 52.9,
 "note": "",
 "new": {
@@ -66,7 +66,7 @@
 },
 {
 "id": "p_tesco220334341",
-"image": null,
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_tesco220334341",
 "price": 64.9,
 "note": "akce"
 },
@@ -78,7 +78,7 @@
 },
 {
 "id": "p_billa-meggle-vegansky-krem-na-vareni-250",
-"image": null,
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_billa-meggle-vegansky-krem-na-vareni-250",
 "price": 29.9,
 "note": "akce",
 "new": {
@@ -91,25 +91,25 @@
 },
 {
 "id": "p_seed043",
-"image": null,
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed043",
 "price": 17.9,
 "note": ""
 },
 {
 "id": "p_seed010",
-"image": null,
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed010",
 "price": 24.9,
 "note": ""
 },
 {
 "id": "p_seed011",
-"image": null,
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed011",
 "price": 29.9,
 "note": ""
 },
 {
 "id": "p_seed077",
-"image": null,
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed077",
 "price": 69.9,
 "note": ""
 },
@@ -127,7 +127,7 @@
 },
 {
 "id": "p_billa-alpro-kokosovy-pudink-cokolada-135",
-"image": null,
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_billa-alpro-kokosovy-pudink-cokolada-135",
 "price": 43.9,
 "note": "",
 "new": {
