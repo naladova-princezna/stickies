@@ -363,6 +363,17 @@
   .advanced{margin-top:24px}
   .advanced summary{min-height:44px;display:flex;align-items:center;color:var(--accent-ink);font-size:17px;cursor:pointer}
   :root[data-theme="dark"] .sheet{--card:#2C2C2E;background:#1C1C1E}
+  .bk-pick{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-top:8px;line-height:1.35}
+  .bk-pick .p{white-space:nowrap;font-weight:600}
+  .bk-search{width:100%;min-height:44px;margin:14px 0 10px;border:0;border-radius:12px;padding:8px 14px;background:var(--fill);color:var(--text);outline:none}
+  #basketBody .bk-list{overflow:hidden}
+  .bk-group+.bk-group{border-top:.5px solid var(--border-strong)}
+  .bk-kind{display:flex;align-items:center;gap:10px;width:100%;min-height:60px;padding:10px 14px;text-align:left}
+  .bk-on{color:var(--accent-ink);font-weight:700;font-size:18px}
+  .bk-arr{color:var(--text-3);font-size:22px;transition:transform .15s}
+  .bk-kind[aria-expanded="true"] .bk-arr{transform:rotate(90deg)}
+  .bk-vars{padding:0 14px 6px 24px}
+  .bk-all{min-height:44px;color:var(--accent-ink);font-size:15px}
   @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 
@@ -427,6 +438,7 @@
     <div class="field"><label for="nameInput">Název</label><input id="nameInput" type="text" placeholder="např. Rostlinný jogurt" enterkeyhint="next"></div>
     <div class="field"><label for="brandInput">Výrobce</label><input id="brandInput" type="text" placeholder="např. Alpro" enterkeyhint="next"></div>
     <div class="field"><label>Kategorie</label><div class="catwrap" id="catWrap"></div></div>
+    <div class="field"><label for="kindInput">Druh <span>(varianty stejného druhu se v košíku zastoupí)</span></label><input id="kindInput" type="text" list="kindList" placeholder="doplní se podle názvu, např. Tvaroh" autocomplete="off"><datalist id="kindList"></datalist></div>
     <div class="field"><label for="weightInput">Množství balení <span style="text-transform:none;font-weight:500;color:var(--text-3)">(pro cenu za 100 g / 100 ml)</span></label>
       <div class="amountrow"><input id="weightInput" type="text" inputmode="decimal" placeholder="např. 500" enterkeyhint="next"><div class="seg" id="unitSeg"><button type="button" data-u="g" class="on">g</button><button type="button" data-u="ml">ml</button></div></div>
     </div>
@@ -739,6 +751,8 @@
     var src=product||prefill||{};
     $("nameInput").value=src.name||"";
     $("brandInput").value=src.brand||"";
+    $("kindInput").value=src.kind||"";
+    $("kindList").innerHTML=groupByKind(products).map(function(g){ return '<option value="'+esc(g.kind)+'">'; }).join("");
     draftCat=src.category||null;
     buildCatChips($("catWrap"),function(k){return draftCat===k;},function(k){ draftCat=(draftCat===k)?null:k; });
     var u=src.unit||"g"; setUnit(u);
@@ -765,12 +779,13 @@
     var brand=$("brandInput").value.trim(), desc=$("descInput").value.trim();
     var parsed=parseAmount($("weightInput").value,draftUnit); var weight=parsed?parsed.amount:null; var unit=parsed?parsed.unit:draftUnit;
     var lactose=parseLactose($("lactoseInput").value);
+    var kind=$("kindInput").value.trim();
     try{
       if(editingProduct){
-        var p=editingProduct; p.name=name; p.brand=brand; p.category=draftCat; p.desc=desc; p.weight=weight; p.unit=unit; p.lactose=lactose; p.image=draftImage||null; p.barcode=draftBarcode||p.barcode||null;
+        var p=editingProduct; p.name=name; p.kind=kind; p.brand=brand; p.category=draftCat; p.desc=desc; p.weight=weight; p.unit=unit; p.lactose=lactose; p.image=draftImage||null; p.barcode=draftBarcode||p.barcode||null;
         await storeSet(p.id,p);
       } else {
-        var np={ id:uid("p_"), name:name, brand:brand, category:draftCat, desc:desc, weight:weight, unit:unit, lactose:lactose, image:draftImage||null, barcode:draftBarcode||null, created:Date.now(), prices:[] };
+        var np={ id:uid("p_"), name:name, kind:kind, brand:brand, category:draftCat, desc:desc, weight:weight, unit:unit, lactose:lactose, image:draftImage||null, barcode:draftBarcode||null, created:Date.now(), prices:[] };
         products.push(np); await storeSet(np.id,np);
       }
       closeSheet($("productSheet")); renderList(); if(currentId) renderDetail(); toast(editingProduct?"Uloženo":"Produkt přidán");
@@ -1000,45 +1015,91 @@
 
   /* ---------- Basket ---------- */
   function persistBasket(){ metaSet("basket",Array.from(basket)); }
-  function updateBasketBadge(){ var b=$("basketBadge"); if(basket.size){ b.textContent=basket.size; b.classList.remove("hidden"); } else b.classList.add("hidden"); }
+  function updateBasketBadge(){ var b=$("basketBadge"); var n=groupByKind(Array.from(basket).map(byId).filter(Boolean)).length; if(n){ b.textContent=n; b.classList.remove("hidden"); } else b.classList.add("hidden"); }
+  /* Druh výrobku: ručně zadaný (p.kind), jinak odhad z názvu. V košíku se z každého druhu kupuje jen jedna varianta. */
+  var KIND_RULES=[
+    [/rostlinn.*másla/,"Rostlinné máslo"],[/máslo/,"Máslo"],
+    [/tvarohový sýr|smetanový sýr|almette|nadýchaná|pomazánk/,"Pomazánkový sýr"],[/tvaroh/,"Tvaroh"],[/cottage/,"Cottage"],
+    [/mozzarella/,"Mozzarella"],[/mascarpone/,"Mascarpone"],[/gouda/,"Gouda"],[/eidam/,"Eidam"],[/ement|emment/,"Ementál"],[/tilsit/,"Tilsit"],
+    [/taven|babybel/,"Tavený a mini sýr"],[/camembert|hermelín/,"Hermelín a camembert"],[/niva/,"Niva"],[/parenica|nitě/,"Pařený sýr"],[/feta|bryndza/,"Feta a bryndza"],
+    [/šleh/,"Smetana ke šlehání"],[/zakysan/,"Zakysaná smetana"],[/smetana (na vaření|10)/,"Smetana na vaření"],
+    [/pudd|puding|mousse|lipánek|dráčik/,"Dezert"],
+    [/jogurtový nápoj/,"Jogurtový nápoj"],[/protein|nutričně/,"Proteinový nápoj"],[/ovesn/,"Ovesný nápoj"],[/sójov/,"Sójový nápoj"],[/mandlov/,"Mandlový nápoj"],[/kokosov/,"Kokosový nápoj"],[/latte/,"Ledová káva"],
+    [/(jogurt|joghurt|skyr|bílá).*(jahod|borůvk|ovoc|čokol|stracc|příchut|ananas)|(jahod|borůvk).*jogurt/,"Ochucený jogurt"],[/jogurt|joghurt|skyr|bílá bez/,"Bílý jogurt"]
+  ];
+  function autoKind(p){
+    var n=(p.name||"").toLowerCase();
+    for(var i=0;i<KIND_RULES.length;i++) if(KIND_RULES[i][0].test(n)) return KIND_RULES[i][1];
+    if(p.category==="mleko"||/mléko|lehké ráno/.test(n)) return "Mléko";
+    if(p.category==="napoj") return "Ochucený nápoj";
+    var c=catOf(p.category); return c?c.label:"Ostatní";
+  }
+  function kindOf(p){ return (p.kind||"").trim()||autoKind(p); }
+  function groupByKind(list){
+    var m=new Map();
+    list.forEach(function(p){ var k=kindOf(p); if(!m.has(k)) m.set(k,[]); m.get(k).push(p); });
+    return Array.from(m,function(e){ return {kind:e[0],items:e[1]}; }).sort(function(a,b){ return a.kind.localeCompare(b.kind,"cs"); });
+  }
+  function cheapestAt(items,store){ var best=null; items.forEach(function(p){ (p.prices||[]).forEach(function(pr){ if((store==null||pr.store===store)&&(!best||pr.price<best.price)) best={p:p,price:pr.price,store:pr.store}; }); }); return best; }
   function computeBasket(){
-    var sel=Array.from(basket).map(byId).filter(Boolean);
-    var storesSet={}; sel.forEach(function(p){ (p.prices||[]).forEach(function(pr){ storesSet[pr.store]=1; }); });
-    var stores=Object.keys(storesSet);
-    var rows=stores.map(function(s){ var total=0,covered=0; sel.forEach(function(p){ var here=null; (p.prices||[]).forEach(function(pr){ if(pr.store===s&&(here==null||pr.price<here)) here=pr.price; }); if(here!=null){ total+=here; covered++; } }); return {store:s,total:total,covered:covered}; });
-    rows.sort(function(a,b){ var fa=a.covered===sel.length?0:1, fb=b.covered===sel.length?0:1; if(fa!==fb) return fa-fb; if(b.covered!==a.covered) return b.covered-a.covered; return a.total-b.total; });
-    var cherry=0,priced=0,noprice=0;
-    sel.forEach(function(p){ var b=bestPrice(p); if(b){ cherry+=b.price; priced++; } else noprice++; });
-    return {sel:sel,rows:rows,cherry:cherry,priced:priced,noprice:noprice};
+    var sel=Array.from(basket).map(byId).filter(Boolean), groups=groupByKind(sel);
+    var stores={}; sel.forEach(function(p){ (p.prices||[]).forEach(function(pr){ stores[pr.store]=1; }); });
+    var rows=Object.keys(stores).map(function(s){ var total=0,picks=[]; groups.forEach(function(g){ var b=cheapestAt(g.items,s); if(b){ total+=b.price; picks.push(b); } }); return {store:s,total:total,covered:picks.length,picks:picks}; });
+    rows.sort(function(a,b){ return (b.covered-a.covered)||(a.total-b.total); });
+    var cherry=0,noprice=0; groups.forEach(function(g){ var b=cheapestAt(g.items,null); if(b) cherry+=b.price; else noprice++; });
+    return {groups:groups,rows:rows,cherry:cherry,noprice:noprice};
+  }
+  var bkOpen=new Set(), bkQuery="";
+  var CHECK='<span class="bkcheck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>';
+  function fold(t){ return (t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""); }
+  function summaryHtml(){
+    var r=computeBasket(), n=r.groups.length, html="";
+    if(!n) return '<p class="hint" style="margin-top:2px">Otevři druh (třeba Tvaroh) a zaškrtni varianty, které ti vyhovují. Do košíku se z nich počítá jen jedna, ta nejlevnější.</p>';
+    var full=r.rows.filter(function(x){return x.covered===n;}), best=full[0]||r.rows[0];
+    html+='<div class="bk-sum">';
+    if(best){
+      html+='<div class="bk-best"><span class="s">'+(full.length?'Nejlevnější: ':'Nejvíc najdeš: ')+esc(best.store)+(full.length?'':' ('+best.covered+'/'+n+')')+'</span><span class="p">'+money.format(best.total)+'</span></div>';
+      best.picks.forEach(function(x){ html+='<div class="bk-pick"><span><b>'+esc(kindOf(x.p))+':</b> '+esc(x.p.name)+(x.p.brand?' · '+esc(x.p.brand):'')+'</span><span class="p">'+money.format(x.price)+'</span></div>'; });
+      r.rows.filter(function(x){return x!==best;}).slice(0,3).forEach(function(x){ html+='<div class="bk-line"><span>'+esc(x.store)+(x.covered<n?' <span style="color:var(--text-3)">('+x.covered+'/'+n+')</span>':'')+'</span><span class="p">'+money.format(x.total)+'</span></div>'; });
+      html+='<div class="bk-line" style="margin-top:12px;border-top:1px solid var(--border);padding-top:10px"><span>Když nakoupíš všude nejlevněji</span><span class="p">'+money.format(r.cherry)+'</span></div>';
+    }
+    if(r.noprice) html+='<div class="bk-note">U '+r.noprice+' druhů chybí cena, do součtů se nezapočítávají.</div>';
+    return html+'</div>';
+  }
+  function groupsHtml(){
+    var q=fold(bkQuery.trim()), html="";
+    groupByKind(products).forEach(function(g){
+      var hit=!q||fold(g.kind).indexOf(q)>=0;
+      var items=hit?g.items:g.items.filter(function(p){ return fold(p.name+" "+(p.brand||"")).indexOf(q)>=0; });
+      if(!items.length) return;
+      var on=g.items.filter(function(p){return basket.has(p.id);}).length, open=bkOpen.has(g.kind)||!!q, all=on===g.items.length;
+      html+='<div class="bk-group"><button class="bk-kind" data-kind="'+esc(g.kind)+'" aria-expanded="'+open+'"><span class="bk-main"><span class="bk-nm">'+esc(g.kind)+'</span><span class="bk-sub">'+(on?'vybráno '+on+' z '+g.items.length:'variant: '+g.items.length)+'</span></span>'+(on?'<span class="bk-on" aria-hidden="true">✓</span>':'')+'<span class="bk-arr" aria-hidden="true">›</span></button>';
+      if(open){
+        html+='<div class="bk-vars"><button class="bk-all" data-all="'+esc(g.kind)+'">'+(all?'Zrušit výběr':'Vybrat všechny')+'</button>';
+        items.slice().sort(function(a,b){ var x=bestPrice(a),y=bestPrice(b); return (x?x.price:1e9)-(y?y.price:1e9); }).forEach(function(p){
+          var sel=basket.has(p.id), b=bestPrice(p);
+          html+='<button class="bkrow'+(sel?' on':'')+'" data-id="'+p.id+'" role="checkbox" aria-checked="'+sel+'">'+CHECK+'<span class="bk-main"><span class="bk-nm">'+esc(p.name)+'</span><span class="bk-sub">'+(p.brand?esc(p.brand)+' · ':'')+(p.weight?fmtAmount(p.weight,p.unit)+' · ':'')+(b?money.format(b.price)+' ('+esc(b.store)+')':'bez ceny')+'</span></span></button>';
+        });
+        html+='</div>';
+      }
+      html+='</div>';
+    });
+    return html||'<p class="hint">Nic nenalezeno.</p>';
+  }
+  function changeBasket(){ persistBasket(); updateBasketBadge(); $("bkSummary").innerHTML=summaryHtml(); paintGroups(); }
+  function paintGroups(){
+    var box=$("bkGroups"); box.innerHTML=groupsHtml();
+    box.querySelectorAll(".bk-kind").forEach(function(el){ el.addEventListener("click",function(){ var k=el.getAttribute("data-kind"); if(bkOpen.has(k)) bkOpen.delete(k); else bkOpen.add(k); paintGroups(); }); });
+    box.querySelectorAll(".bk-all").forEach(function(el){ el.addEventListener("click",function(){ var items=products.filter(function(p){return kindOf(p)===el.getAttribute("data-all");}); var all=items.every(function(p){return basket.has(p.id);}); items.forEach(function(p){ if(all) basket.delete(p.id); else basket.add(p.id); }); changeBasket(); }); });
+    box.querySelectorAll(".bkrow").forEach(function(el){ el.addEventListener("click",function(){ var id=el.getAttribute("data-id"); if(basket.has(id)) basket.delete(id); else basket.add(id); changeBasket(); }); });
   }
   function renderBasket(){
-    var body=$("basketBody"), r=computeBasket(), html="";
-    if(r.sel.length){
-      var full=r.rows.filter(function(x){return x.covered===r.sel.length;});
-      html+='<div class="bk-sum">';
-      if(full.length){ var best=full[0]; html+='<div class="bk-best"><span class="s">Nejlevnější: '+esc(best.store)+'</span><span class="p">'+money.format(best.total)+'</span></div>';
-        full.slice(1,4).forEach(function(x){ html+='<div class="bk-line"><span>'+esc(x.store)+'</span><span class="p">'+money.format(x.total)+'</span></div>'; });
-      } else { html+='<div class="bk-best"><span class="s">Žádný obchod nemá vše</span><span class="p"></span></div>'; }
-      // partial coverage stores
-      var partial=r.rows.filter(function(x){return x.covered<r.sel.length;});
-      partial.slice(0,3).forEach(function(x){ html+='<div class="bk-line"><span>'+esc(x.store)+' <span style="color:var(--text-3)">('+x.covered+'/'+r.sel.length+')</span></span><span class="p">'+money.format(x.total)+'</span></div>'; });
-      html+='<div class="bk-line" style="margin-top:12px;border-top:1px solid var(--border);padding-top:10px"><span>Když nakoupíš všude nejlevněji</span><span class="p">'+money.format(r.cherry)+'</span></div>';
-      if(r.noprice) html+='<div class="bk-note">'+r.noprice+' vybraných položek nemá zadanou cenu — do součtů se nezapočítávají.</div>';
-      html+='</div>';
-    } else {
-      html+='<p class="hint" style="margin-top:2px">Zaškrtni produkty, které chceš nakoupit, a spočítám, kde vyjde košík nejlevněji.</p>';
-    }
-    // product picker
-    var list=products.slice().sort(function(a,b){return a.name.localeCompare(b.name,"cs");});
-    html+='<div style="margin-top:16px">';
-    list.forEach(function(p){
-      var on=basket.has(p.id), b=bestPrice(p);
-      html+='<button class="bkrow'+(on?' on':'')+'" data-id="'+p.id+'"><span class="bkcheck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span class="bk-main"><span class="bk-nm">'+esc(p.name)+'</span><span class="bk-sub">'+(p.brand?esc(p.brand)+' · ':'')+(b?money.format(b.price)+' ('+esc(b.store)+')':'bez ceny')+'</span></span></button>';
-    });
-    html+='</div>';
-    if(!list.length) html='<p class="hint">Zatím nemáš žádné produkty.</p>';
-    body.innerHTML=html;
-    Array.prototype.forEach.call(body.querySelectorAll(".bkrow"),function(el){ el.addEventListener("click",function(){ var id=el.getAttribute("data-id"); if(basket.has(id)) basket.delete(id); else basket.add(id); persistBasket(); updateBasketBadge(); renderBasket(); }); });
+    var body=$("basketBody");
+    if(!products.length){ body.innerHTML='<p class="hint">Zatím nemáš žádné produkty.</p>'; return; }
+    body.innerHTML='<div id="bkSummary">'+summaryHtml()+'</div><input id="bkSearch" class="bk-search" type="search" placeholder="Hledat druh nebo značku" aria-label="Hledat v košíku" autocomplete="off"><div id="bkGroups" class="bk-list"></div>';
+    $("bkSearch").value=bkQuery;
+    $("bkSearch").addEventListener("input",function(){ bkQuery=this.value; paintGroups(); });
+    paintGroups();
   }
 
   /* ---------- Backup (file) ---------- */
