@@ -175,7 +175,7 @@
     editing = c; lastFocus = from || null;
     $("showTitle").textContent = c.name; paintFav(c);
     const shop = O.shopOf(c.name);
-    $("linkLeaf").hidden = !shop; if (shop) $("linkLeaf").href = O.leafletUrl(shop.name);
+    paintLeafLink(c);
     $("linkMap").href = O.mapUrl(shop ? shop.name : c.name);
     $("passCard").style.setProperty("--c", c.color);
     $("showName").textContent = c.name; setLogo($("showLogo"), c);
@@ -215,7 +215,7 @@
   });
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
-    if (!$("show").hidden) closeShow(); else if (!$("sheet").hidden) closeForm();
+    if (!$("leafSheet").hidden) closeLink(); else if (!$("show").hidden) closeShow(); else if (!$("sheet").hidden) closeForm();
   });
 
   /* ---------- jsem v obchodě ---------- */
@@ -404,13 +404,68 @@
     } catch (e) { if (e.name !== "AbortError") $("showNote").textContent = "Obrázek se nepodařilo poslat."; }
   });
 
-  /* ---------- letáky ---------- */
-  function paintLeaflets() {
-    const mine = new Set(cards.map((c) => O.shopOf(c.name)).filter(Boolean));
-    const list = O.SHOPS.filter((s) => s.leaflet).sort((a, b) => mine.has(b) - mine.has(a));
-    $("leaflets").replaceChildren(...list.map((s) => el("a", { href: O.leafletUrl(s.name), target: "_blank", rel: "noopener", style: "--c:" + s.color },
-      el("b", {}, s.name), el("small", {}, mine.has(s) ? "Máš kartu" : ""))));
+  /* ---------- letáky (vlastní odkazy v tabulce public.leaflet_links, klíč = obchod) ---------- */
+  const LINKS = "/rest/v1/leaflet_links", LK = "stickies:letaky";
+  let links = {}, linkShop = null, linkFrom = null;
+  function linksSave() { try { localStorage.setItem(LK, JSON.stringify({ u: uid(), links })); } catch { /* plné úložiště */ } }
+  function linksCache() { try { const c = JSON.parse(localStorage.getItem(LK)); return c && c.u === uid() ? c.links : {}; } catch { return {}; } }
+  async function loadLinks() {
+    try {
+      const rows = await StickiesCloud.rest(LINKS + "?select=shop,url");
+      links = Object.fromEntries(rows.map((r) => [r.shop, r.url])); linksSave();
+      if (!$("leaflets").hidden) paintLeaflets();
+      if (!$("show").hidden && editing) paintLeafLink(editing);
+    } catch { /* offline: zůstane poslední uložená podoba */ }
   }
+  const shopName = (c) => { const s = O.shopOf(c.name); return s ? s.name : c.name; };
+  const leafHref = (name) => links[O.norm(name)] || O.leafletUrl(name);
+  function paintLeafLink(c) { $("linkLeaf").href = leafHref(shopName(c)); }
+  function paintLeaflets() {
+    const mine = new Set(cards.map((c) => O.norm(shopName(c))));
+    const all = new Map(O.SHOPS.filter((s) => s.leaflet || mine.has(O.norm(s.name)) || links[O.norm(s.name)]).map((s) => [O.norm(s.name), s]));
+    for (const c of cards) { const n = shopName(c), k = O.norm(n); if (k && !all.has(k)) all.set(k, { name: n, color: c.color }); }
+    const list = [...all].sort((a, b) => mine.has(b[0]) - mine.has(a[0]));
+    $("leaflets").replaceChildren(...list.map(([k, s]) => {
+      const edit = el("button", { type: "button", "aria-label": "Upravit odkaz na leták " + s.name }, "✎");
+      edit.addEventListener("click", () => openLink(s.name, edit));
+      const note = [mine.has(k) ? "Máš kartu" : "", links[k] ? "vlastní odkaz" : ""].filter(Boolean).join(" · ");
+      return el("div", { class: "leaf", style: "--c:" + s.color },
+        el("a", { href: leafHref(s.name), target: "_blank", rel: "noopener" }, el("b", {}, s.name), el("small", {}, note)), edit);
+    }));
+  }
+  function openLink(name, from) {
+    linkShop = name; linkFrom = from;
+    $("leafTitle").textContent = "Leták " + name;
+    $("fLink").value = links[O.norm(name)] || "";
+    $("leafErr").textContent = ""; $("leafReset").hidden = !links[O.norm(name)];
+    $("leafSheet").hidden = false; $("fLink").focus();
+  }
+  function closeLink() { $("leafSheet").hidden = true; if (linkFrom && linkFrom.isConnected) linkFrom.focus(); }
+  async function saveLink(url) {
+    const k = O.norm(linkShop);
+    $("leafErr").textContent = ""; $("leafSave").disabled = $("leafReset").disabled = true;
+    try {
+      if (url) await StickiesCloud.rest(LINKS + "?on_conflict=user_id,shop", { method: "POST", body: { shop: k, url }, headers: { Prefer: "resolution=merge-duplicates" } });
+      else await StickiesCloud.rest(LINKS + "?shop=eq." + encodeURIComponent(k), { method: "DELETE" });
+      if (url) links[k] = url; else delete links[k];
+      linksSave();
+      if (!$("leaflets").hidden) { paintLeaflets(); linkFrom = $("leaflets").querySelector(`[aria-label="${CSS.escape("Upravit odkaz na leták " + linkShop)}"]`); }
+      if (!$("show").hidden && editing) paintLeafLink(editing);
+      closeLink();
+    } catch (e) { $("leafErr").textContent = "Nepovedlo se uložit: " + e.message; }
+    $("leafSave").disabled = $("leafReset").disabled = false;
+  }
+  $("leafForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    let url = $("fLink").value.trim();
+    if (url && !/^[a-z][a-z0-9+.-]*:/i.test(url)) url = "https://" + url;
+    if (url && (!/^https?:\/\/[^\s/]+\.[^\s]+$/i.test(url) || url.length > 1000)) { $("leafErr").textContent = "Tohle nevypadá jako webová adresa."; return; }
+    saveLink(url);
+  });
+  $("leafReset").addEventListener("click", () => saveLink(""));
+  $("leafCancel").addEventListener("click", closeLink);
+  $("leafSheet").addEventListener("click", (e) => { if (e.target === $("leafSheet")) closeLink(); });
+  $("linkEdit").addEventListener("click", () => { if (editing) openLink(shopName(editing), $("linkEdit")); });
   $("tabs").addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return;
     const leaf = b.dataset.t === "leaf";
@@ -420,10 +475,11 @@
   });
 
   /* ---------- start ---------- */
-  addEventListener("online", () => { if (uid()) load(); });
+  addEventListener("online", () => { if (uid()) { load(); loadLinks(); } });
   addEventListener("offline", () => setStatus("offline"));
   if (!StickiesCloud.session()) { showLogin(); return; }
   $("list").hidden = false;
   const c = cacheLoad(); if (c) { cards = c; render(); }
-  load();
+  links = linksCache(); paintLeafLink({ name: "" });
+  load(); loadLinks();
 })();
