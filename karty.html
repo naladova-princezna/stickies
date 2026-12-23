@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="karty.css?v=14">
+<link rel="stylesheet" href="karty.css?v=15">
 </head>
 <body>
 <header class="top">
@@ -31,6 +31,9 @@
 <main id="main">
   <p id="login" class="empty" hidden>Karty jsou součástí tvého účtu ve Stickies.<br><a class="btn" href="index.html">Přihlásit se</a></p>
   <div id="list" hidden>
+    <div id="tabs" class="fmtseg tabs" role="group" aria-label="Zobrazení"><button type="button" data-t="cards" aria-pressed="true">Karty</button><button type="button" data-t="leaf" aria-pressed="false">Letáky</button></div>
+    <div id="leaflets" class="leaflets" hidden></div>
+    <div id="cardsView">
     <input id="q" class="search" type="search" hidden placeholder="Hledat kartu…" autocomplete="off" aria-label="Hledat kartu">
     <div id="here">
       <button id="hereBtn" class="btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5a7 7 0 1 0-14 0C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg>Jsem v obchodě</button>
@@ -39,6 +42,7 @@
     </div>
     <div id="grid" class="grid"></div>
     <div id="empty" class="empty" hidden>Zatím žádná karta.<br><button id="emptyAdd" class="btn" type="button">Přidat první kartu</button></div>
+    </div>
   </div>
 </main>
 
@@ -60,7 +64,7 @@
       </div>
     </div>
     <div class="note" id="showNote"></div>
-    <div class="shoplinks"><a id="linkLeaf" target="_blank" rel="noopener">Akční leták</a><a id="linkMap" target="_blank" rel="noopener">Najít prodejnu</a></div>
+    <div class="shoplinks"><a id="linkLeaf" target="_blank" rel="noopener">Akční leták</a><a id="linkMap" target="_blank" rel="noopener">Najít prodejnu</a><button type="button" id="btnShare">Poslat kartu</button></div>
     <div id="fmtSeg" class="fmtseg" role="group" aria-label="Zobrazení karty"><button type="button" data-k="BAR">Čárový kód</button><button type="button" data-k="QR">QR kód</button><button type="button" data-k="NONE">Číslo</button></div>
   </div>
 </div>
@@ -75,8 +79,8 @@
     <label for="fCode">Číslo karty</label>
     <div class="row">
       <input id="fCode" maxlength="200" autocomplete="off">
-      <button class="btn sec fit" type="button" id="btnScan" hidden>Skenovat</button>
-    </div>
+      </div>
+    <div class="row scanrow"><button class="btn sec" type="button" id="btnScan">Vyfotit kód</button><button class="btn sec" type="button" id="btnPhoto">Z fotky</button><input type="file" id="fPhoto" accept="image/*" hidden></div>
     <div id="scanBox" hidden><video id="vid" playsinline muted></video><button type="button" class="btn sec" id="scanStop">Zavřít kameru</button></div>
     <input id="fFormat" type="hidden" value="AUTO">
     <details id="more">
@@ -93,8 +97,9 @@
 <script src="vendor/jsbarcode.min.js"></script>
 <script src="vendor/qrcode.js"></script>
 <script src="cloud.js?v=5"></script>
-<script src="karty-obchody.js?v=14"></script>
-<script src="karty.js?v=14"></script>
+<script src="vendor/zxing.min.js"></script>
+<script src="karty-obchody.js?v=15"></script>
+<script src="karty.js?v=15"></script>
 <script>if("serviceWorker" in navigator&&location.protocol.startsWith("http")){navigator.serviceWorker.register("sw.js").then(function(r){r.update()}).catch(function(){})}</script>
 </body>
 </html>

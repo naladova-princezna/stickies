@@ -154,3 +154,12 @@ details .sw button{width:100%;max-width:36px;height:auto;aspect-ratio:1;padding:
 .shops button{flex:0 0 auto;min-height:44px;padding:0 16px;border:0;border-radius:99px;background:var(--c);color:#fff;font-weight:600;cursor:pointer}
 .shoplinks{display:flex;gap:10px;margin-top:14px}
 .shoplinks a{flex:1;min-height:48px;display:flex;align-items:center;justify-content:center;border-radius:14px;background:var(--btn);color:var(--text);text-decoration:none;font-weight:600}
+
+.tabs{margin:0 auto 16px;max-width:none}
+.leaflets{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.leaflets a{min-height:84px;display:flex;flex-direction:column;justify-content:space-between;padding:12px 14px;border-radius:16px;background:var(--c);color:#fff;text-decoration:none}
+.leaflets small{opacity:.9;font-size:12px}
+.scanrow{margin-top:8px}
+.scanrow .btn{flex:1;min-height:46px}
+.shoplinks{flex-wrap:wrap}
+.shoplinks a,.shoplinks button{flex:1 1 40%;min-height:48px;display:flex;align-items:center;justify-content:center;border:0;border-radius:14px;background:var(--btn);color:var(--text);font-weight:600;cursor:pointer}
