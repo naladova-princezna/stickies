@@ -5,6 +5,7 @@
   "use strict";
   const $ = (id) => document.getElementById(id);
   const API = "/rest/v1/loyalty_cards";
+  const O = window.KartyObchody;
   const COLORS = ["#2563eb", "#0e7490", "#dc2626", "#b45309", "#7e22ce", "#be185d", "#3d6b59", "#475569"];
   const CK = "stickies:karty";
   let logo = null, cards = [], editing = null, color = COLORS[0], wake = null, stream = null, scanTimer = null, lastFocus = null;
@@ -90,14 +91,20 @@
   }
   function render() {
     const grid = $("grid"); grid.replaceChildren();
-    for (const c of sorted()) {
+    const list = sorted();
+    for (const [i, c] of list.entries()) {
       const logo = el("span", { class: "logo", "aria-hidden": "true" }); setLogo(logo, c);
       const strip = el("span", { class: "strip" }, logo, el("b", {}, c.name), el("em", {}, c.favorite ? "★" : ""));
-      const b = el("button", { class: "card", type: "button", "data-id": c.id, style: "--c:" + c.color, "aria-label": c.name },
-        strip, el("small", {}, fmtCode(c.code)));
+      // První (oblíbená nebo naposledy použitá) je celá karta, ostatní jsou proužky v balíčku.
+      const top = i === 0;
+      const b = el("button", { class: top ? "card top" : "card", type: "button", "data-id": c.id, style: "--c:" + c.color, "aria-label": c.name }, strip);
+      if (top) b.append(el("small", {}, "Klepni a ukaž u pokladny"));
       grid.append(b);
     }
     $("empty").hidden = cards.length > 0;
+    $("here").hidden = !cards.length || !navigator.geolocation;
+    $("dock").hidden = !uid() || !cards.length;
+    $("goSearch").hidden = cards.length <= 5 && $("q").hidden;
   }
   async function load() {
     try {
@@ -153,9 +160,23 @@
   });
 
   /* ---------- karta u pokladny ---------- */
+  function paintFav(c) {
+    $("showFav").textContent = c.favorite ? "★" : "☆";
+    $("showFav").setAttribute("aria-pressed", String(Boolean(c.favorite)));
+  }
+  $("showFav").addEventListener("click", () => {
+    const c = editing; if (!c) return;
+    const set = (v) => { const x = cards.find((y) => y.id === c.id) || c; x.favorite = c.favorite = v; paintFav(c); cacheSave(); render(); };
+    const was = Boolean(c.favorite); set(!was);
+    StickiesCloud.rest(API + "?id=eq." + encodeURIComponent(c.id), { method: "PATCH", body: { favorite: !was } }).catch(() => set(was));
+  });
   async function openShow(id, from) {
     const c = cards.find((x) => x.id === id); if (!c) return;
     editing = c; lastFocus = from || null;
+    $("showTitle").textContent = c.name; paintFav(c);
+    const shop = O.shopOf(c.name);
+    $("linkLeaf").hidden = !shop; if (shop) $("linkLeaf").href = O.leafletUrl(shop.name);
+    $("linkMap").href = O.mapUrl(shop ? shop.name : c.name);
     $("passCard").style.setProperty("--c", c.color);
     $("showName").textContent = c.name; setLogo($("showLogo"), c);
     $("showNum").textContent = fmtCode(c.code); $("showNumF").textContent = fmtCode(c.code);
@@ -163,7 +184,7 @@
     $("passCard").classList.remove("is-back");
     $("showNote").textContent = c.note || "";
     paintCode(c);
-    const reveal = () => { if (from) from.style.viewTransitionName = ""; $("passCard").style.viewTransitionName = "pass"; $("show").hidden = false; $("show").scrollTop = 0; setTimeout(() => $("passCard").classList.add("is-back"), reduceMotion ? 0 : 380); };
+    const reveal = () => { if (from) from.style.viewTransitionName = ""; $("passCard").style.viewTransitionName = "pass"; $("show").hidden = false; $("show").scrollTop = 0; setTimeout(() => $("passCard").classList.add("is-back"), reduceMotion ? 0 : 120); };
     if (from && document.startViewTransition) { from.style.viewTransitionName = "pass"; document.startViewTransition(reveal); } else reveal();
     $("showClose").focus();
     try { wake = await navigator.wakeLock?.request("screen"); } catch { /* bez zámku displeje */ }
@@ -197,7 +218,53 @@
     if (!$("show").hidden) closeShow(); else if (!$("sheet").hidden) closeForm();
   });
 
+  /* ---------- jsem v obchodě ---------- */
+  const RADIUS = 250;
+  const position = () => new Promise((ok, no) => navigator.geolocation.getCurrentPosition(ok, no, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }));
+  async function findHere() {
+    const btn = $("hereBtn"), msg = $("hereMsg"), list = $("hereList");
+    btn.disabled = true; list.replaceChildren(); msg.textContent = "Zjišťuju, kde jsi…";
+    try {
+      const p = (await position()).coords, lat = +p.latitude.toFixed(4), lon = +p.longitude.toFixed(4);
+      msg.textContent = "Hledám obchody v okolí…";
+      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 12000);
+      let data;
+      try {
+        const res = await fetch("https://overpass-api.de/api/interpreter", { method: "POST", body: new URLSearchParams({ data: O.query(lat, lon, RADIUS) }), signal: ctl.signal });
+        if (!res.ok) throw new Error("server");
+        data = await res.json();
+      } finally { clearTimeout(t); }
+      const found = O.matchNearby(cards, data.elements, lat, lon);
+      if (!found.length) { msg.textContent = `Do ${RADIUS} m jsem nenašel obchod, ke kterému máš kartu. Vyber ji ze seznamu.`; return; }
+      msg.textContent = found.length === 1 ? `${found[0].place}, asi ${found[0].dist} m` : "Víc obchodů poblíž:";
+      if (found.length === 1) openShow(found[0].card.id, null);
+      else for (const f of found.slice(0, 4)) {
+        const b = el("button", { type: "button", class: "btn sec" }, `${f.card.name} · ${f.dist} m`);
+        b.addEventListener("click", () => openShow(f.card.id, null));
+        list.append(b);
+      }
+    } catch (e) {
+      msg.textContent = e && e.code === 1 ? "Poloha je zakázaná. Povol ji v nastavení prohlížeče."
+        : e && (e.code === 2 || e.code === 3) ? "Polohu se nepodařilo zjistit." : "Mapa teď neodpovídá. Vyber kartu ze seznamu.";
+    } finally { btn.disabled = false; }
+  }
+  $("hereBtn").addEventListener("click", findHere);
+
+  /* ---------- výběr obchodu u nové karty ---------- */
+  function paintShops(on) {
+    const box = $("shops"); box.replaceChildren(); box.hidden = !on;
+    if (!on) return;
+    const have = new Set(cards.map((c) => O.shopOf(c.name)).filter(Boolean));
+    const q = O.norm($("fName").value);
+    for (const s of O.SHOPS.filter((x) => !have.has(x) && (!q || x.keys.some((k) => k.includes(q))))) {
+      const b = el("button", { type: "button", style: "--c:" + s.color }, s.name);
+      b.addEventListener("click", () => { $("fName").value = s.name; color = s.color; swatches(); $("fCode").focus(); });
+      box.append(b);
+    }
+  }
+
   /* ---------- formulář ---------- */
+  $("fName").addEventListener("input", () => { if (!editing) paintShops(true); });
   function swatches() {
     const sw = $("sw"); sw.replaceChildren();
     for (const c of COLORS) sw.append(el("button", { type: "button", "data-c": c, style: "background:" + c, "aria-label": "Barva " + c, "aria-pressed": String(c === color) }));
@@ -209,8 +276,10 @@
     $("fName").value = c ? c.name : ""; $("fCode").value = c ? c.code : "";
     logo = c && c.logo ? c.logo : null; paintLogoPrev(); $("fFormat").value = c ? c.format : "AUTO"; $("fNote").value = c && c.note ? c.note : "";
     color = c ? c.color : COLORS[cards.length % COLORS.length]; swatches();
+    $("more").open = false;
+    paintShops(!c);
     $("formErr").textContent = ""; $("btnDel").hidden = !c;
-    $("sheet").hidden = false; $("fName").focus();
+    $("sheet").hidden = false; if (c) $("sheetTitle").setAttribute("tabindex", "-1"), $("sheetTitle").focus(); else $("sheetTitle").setAttribute("tabindex", "-1"), $("sheetTitle").focus();
   }
   function paintLogoPrev() {
     const p = $("logoPrev"); p.replaceChildren();
@@ -226,6 +295,7 @@
   });
   function closeForm() { stopScan(); $("sheet").hidden = true; editing = null; $("fab").focus(); }
   $("fab").addEventListener("click", () => openForm());
+  $("emptyAdd").addEventListener("click", () => openForm());
   $("btnCancel").addEventListener("click", closeForm);
   $("sheet").addEventListener("click", (e) => { if (e.target === $("sheet")) closeForm(); });
   $("form").addEventListener("submit", async (e) => {
@@ -247,24 +317,38 @@
     catch (err) { $("formErr").textContent = err.message; }
   });
 
-  /* ---------- skenování kamerou (Chrome/Android, Safari 17+) ---------- */
-  async function startScan() {
-    if (!("BarcodeDetector" in window)) { $("formErr").textContent = "Tenhle prohlížeč skenovat neumí. Zadej číslo ručně."; return; }
+  /* ---------- čtení kódu z kamery nebo z fotky (ZXing, funguje i na iPhonu a offline) ---------- */
+  const reader = () => { const r = new ZXing.MultiFormatReader(); r.setHints(new Map([[ZXing.DecodeHintType.TRY_HARDER, true]])); return r; };
+  const frame = document.createElement("canvas");
+  function decode(source, w, h, turn) {
+    const k = Math.min(1, 1400 / Math.max(w, h)), sw = Math.round(w * k), sh = Math.round(h * k);
+    frame.width = turn ? sh : sw; frame.height = turn ? sw : sh;
+    const g = frame.getContext("2d", { willReadFrequently: true });
+    g.fillStyle = "#fff"; g.fillRect(0, 0, frame.width, frame.height);
+    if (turn) { g.translate(sh, 0); g.rotate(Math.PI / 2); }
+    g.drawImage(source, 0, 0, sw, sh);
     try {
-      const det = new BarcodeDetector();
-      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
-      const v = $("vid"); v.srcObject = stream; await v.play(); $("scanBox").hidden = false;
-      scanTimer = setInterval(async () => {
-        try {
-          const r = await det.detect(v);
-          if (!r.length) return;
-          $("fCode").value = r[0].rawValue;
-          const m = { ean_13: "EAN13", ean_8: "EAN8", upc_a: "UPCA", code_128: "CODE128", code_39: "CODE39", itf: "ITF", qr_code: "QR" }[r[0].format];
-          if (m) $("fFormat").value = m === "QR" ? "QR" : "AUTO";
-          stopScan();
-        } catch { /* další pokus */ }
-      }, 350);
-    } catch (err) { $("formErr").textContent = "Kamera není dostupná: " + err.message; }
+      const res = reader().decode(new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(new ZXing.HTMLCanvasElementLuminanceSource(frame))));
+      return { text: res.getText(), format: ZXing.BarcodeFormat[res.getBarcodeFormat()] };
+    } catch { return null; }
+  }
+  function useCode(r) {
+    $("fCode").value = r.text;
+    $("fFormat").value = r.format === "QR_CODE" ? "QR" : "AUTO";
+    $("formErr").textContent = "";
+  }
+  async function startScan() {
+    stopScan();
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: { ideal: 1280 } } });
+      const v = $("vid"); v.srcObject = stream; await v.play(); $("scanBox").hidden = false; $("scanBox").scrollIntoView({ block: "nearest" });
+      let turn = false;
+      scanTimer = setInterval(() => {
+        if (!v.videoWidth) return;
+        const r = decode(v, v.videoWidth, v.videoHeight, (turn = !turn));
+        if (r) { useCode(r); stopScan(); }
+      }, 250);
+    } catch { $("formErr").textContent = "Kamera není dostupná. Povol ji, nebo použij „Z fotky“."; }
   }
   function stopScan() {
     clearInterval(scanTimer); scanTimer = null;
@@ -273,12 +357,73 @@
   }
   $("btnScan").addEventListener("click", startScan);
   $("scanStop").addEventListener("click", stopScan);
+  $("btnPhoto").addEventListener("click", () => $("fPhoto").click());
+  $("fPhoto").addEventListener("change", () => {
+    const f = $("fPhoto").files[0]; $("fPhoto").value = ""; if (!f) return;
+    const url = URL.createObjectURL(f), img = new Image();
+    img.onload = () => {
+      const r = decode(img, img.naturalWidth, img.naturalHeight, false) || decode(img, img.naturalWidth, img.naturalHeight, true);
+      URL.revokeObjectURL(url);
+      if (r) useCode(r); else $("formErr").textContent = "Na fotce jsem kód nenašel. Vyfoť ho zblízka a rovně.";
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); $("formErr").textContent = "Obrázek se nepodařilo načíst."; };
+    img.src = url;
+  });
+
+  /* ---------- poslat kartu jako obrázek (druhý si ji načte přes „Z fotky“) ---------- */
+  async function cardImage(c) {
+    const cv = document.createElement("canvas"); cv.width = 1000; cv.height = 700;
+    const g = cv.getContext("2d");
+    g.fillStyle = "#fff"; g.fillRect(0, 0, 1000, 700);
+    g.fillStyle = c.color; g.fillRect(0, 0, 1000, 130);
+    g.fillStyle = "#fff"; g.font = "700 52px system-ui, sans-serif"; g.textBaseline = "middle"; g.fillText(c.name, 50, 68, 900);
+    const src = $("bc").querySelector("svg");
+    if (src) {
+      const svg = src.cloneNode(true), box = src.viewBox.baseVal, qr = c.format === "QR";
+      const h = 420, w = qr ? h : Math.min(900, box && box.height ? h * box.width / box.height : 900);
+      svg.removeAttribute("style"); svg.setAttribute("width", w); svg.setAttribute("height", h);
+      svg.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+      const img = new Image();
+      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(svg));
+      await img.decode();
+      g.drawImage(img, (1000 - w) / 2, 165, w, h);
+    }
+    g.fillStyle = "#111"; g.textAlign = "center"; g.font = "600 44px ui-monospace, monospace";
+    g.fillText(fmtCode(c.code), 500, src ? 645 : 400, 940);
+    return new Promise((ok) => cv.toBlob(ok, "image/png"));
+  }
+  $("btnShare").addEventListener("click", async () => {
+    const c = editing; if (!c) return;
+    try {
+      const file = new File([await cardImage(c)], "karta.png", { type: "image/png" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: c.name });
+      else {
+        const a = el("a", { href: URL.createObjectURL(file), download: "karta.png" });
+        document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+      }
+    } catch (e) { if (e.name !== "AbortError") $("showNote").textContent = "Obrázek se nepodařilo poslat."; }
+  });
+
+  /* ---------- letáky ---------- */
+  function paintLeaflets() {
+    const mine = new Set(cards.map((c) => O.shopOf(c.name)).filter(Boolean));
+    const list = O.SHOPS.filter((s) => s.leaflet).sort((a, b) => mine.has(b) - mine.has(a));
+    $("leaflets").replaceChildren(...list.map((s) => el("a", { href: O.leafletUrl(s.name), target: "_blank", rel: "noopener", style: "--c:" + s.color },
+      el("b", {}, s.name), el("small", {}, mine.has(s) ? "Máš kartu" : ""))));
+  }
+  $("tabs").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    const leaf = b.dataset.t === "leaf";
+    for (const x of $("tabs").children) x.setAttribute("aria-pressed", String(x === b));
+    $("leaflets").hidden = !leaf; $("cardsView").hidden = leaf;
+    if (leaf) paintLeaflets();
+  });
 
   /* ---------- start ---------- */
   addEventListener("online", () => { if (uid()) load(); });
   addEventListener("offline", () => setStatus("offline"));
   if (!StickiesCloud.session()) { showLogin(); return; }
-  $("list").hidden = false; $("dock").hidden = false;
+  $("list").hidden = false;
   const c = cacheLoad(); if (c) { cards = c; render(); }
   load();
 })();

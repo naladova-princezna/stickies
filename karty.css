@@ -3,11 +3,11 @@
 :root{
   color-scheme:dark;--ov:255,255,255;--sf:28,28,30;--sb:28,28,30;--surface:#1c1c1e;--surface-3:#1c1c1e;
   --bg:#000;--glass:#1c1c1e;--field:#151517;--line:#38383a;--text:#fff;--muted:#9a9aa1;--btn:#2c2c2e;
-  --g1:#e6d93a;--g2:#5fb58c;--grad:linear-gradient(100deg,var(--g1),var(--g2));--on-grad:#10151c;
+  --accent:#008575;
   --danger:#ff8a9a;--font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Inter","Segoe UI",Roboto,system-ui,sans-serif
 }
 html[data-theme="light"]{
-  color-scheme:light;--ov:29,29,31;--sf:255,255,255;--sb:246,246,248;--surface:#fff;--surface-3:#ececf0;--bg:#efeee9;--glass:#fff;--field:#f7f6f2;--line:#d6d4cb;--text:#1c1c1e;--muted:#6c6b66;--btn:#e2e0d8;--danger:#c0273f
+  color-scheme:light;--ov:29,29,31;--sf:255,255,255;--sb:246,246,248;--surface:#fff;--surface-3:#ececf0;--bg:#f2f2f7;--glass:#fff;--field:#f2f2f7;--line:#d1d1d6;--text:#1c1c1e;--muted:#6c6b66;--btn:#e5e5ea;--danger:#c0273f
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -28,7 +28,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 main{max-width:460px;margin:0 auto;padding:12px 20px}
 .search{width:100%;min-height:46px;border-radius:14px;border:0;background:var(--btn);padding:0 16px;margin-bottom:16px}
 .search::placeholder{color:var(--muted)}
-.btn{background:var(--grad);color:var(--on-grad);border:0;border-radius:14px;min-height:50px;padding:0 24px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:14px;min-height:50px;padding:0 24px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 .btn.sec{background:var(--btn);color:var(--text)}
 .btn.danger{background:transparent;color:var(--danger);border:1px solid color-mix(in srgb,var(--danger),transparent 55%);width:100%;margin-top:12px}
 .btn.fit{flex:0 0 auto}
@@ -40,10 +40,13 @@ main{max-width:460px;margin:0 auto;padding:12px 20px}
 .grid{display:flex;flex-direction:column;padding:6px 0 24px}
 .card,.pass{--c:#2563eb;color:#fff;
   background:linear-gradient(160deg,color-mix(in srgb,var(--c),#fff 14%) 0,var(--c) 55%,color-mix(in srgb,var(--c),#000 22%) 100%)}
-.card{position:relative;display:flex;flex-direction:column;justify-content:space-between;text-align:left;border:0;cursor:pointer;width:100%;
-  aspect-ratio:1.586;padding:12px 14px;border-radius:16px;flex:0 0 auto;
+.card{position:relative;display:flex;flex-direction:column;justify-content:flex-start;text-align:left;border:0;cursor:pointer;width:100%;
+  height:76px;padding:12px 14px;border-radius:16px;flex:0 0 auto;
   box-shadow:inset 0 1px 0 #ffffff3d,0 -3px 10px #0000004d;transition:transform .2s ease}
-.card+.card{margin-top:calc(-63.05% + 52px)}
+.card+.card{margin-top:-14px}
+.card.top{height:auto;aspect-ratio:1.586;justify-content:space-between;margin-bottom:28px}
+.card.top+.card{margin-top:0}
+.card.top .strip b{font-size:22px}
 .card:active{transform:scale(.985)}
 @media(hover:hover){.card:hover{transform:translateY(-4px)}}
 .strip{display:flex;align-items:center;gap:10px;min-height:28px}
@@ -75,7 +78,7 @@ video{width:100%;max-height:45dvh;background:#000;border-radius:12px;margin-top:
 #show .wrap{width:100%;max-width:440px;margin:0 auto;padding:0 20px 28px}
 /* karta se otočí: vepředu logo a název, vzadu kód na bílém */
 .flip{--c:#2563eb;position:relative;width:100%;aspect-ratio:1.3;perspective:1400px;cursor:pointer;-webkit-tap-highlight-color:transparent;z-index:2}
-.flip-in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.flip-in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
 .flip.is-back .flip-in{transform:rotateY(180deg)}
 .face{position:absolute;inset:0;border-radius:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 10px 28px #0006;overflow:hidden;display:flex;flex-direction:column}
 .face.front{color:#fff;padding:14px 16px;justify-content:space-between;
@@ -114,3 +117,49 @@ html[data-theme="dark"] .fmtseg button[aria-pressed="true"]{background:#3a3a3c}
 .logo.has-img{display:flex;align-items:center;justify-content:center;width:auto;height:36px;min-width:36px;max-width:84px;padding:3px 5px;border-radius:9px}
 .logo.has-img img{width:auto;height:100%;max-width:100%;object-fit:contain}
 .strip{min-height:36px}
+
+/* detail: vždy je vidět, o kterou kartu jde */
+#show .bar{align-items:center}
+#showTitle{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:20px}
+#showFav{font-size:22px;line-height:1}
+/* formulář: akce nahoře, vždy na dosah i s klávesnicí */
+.sheet form{padding-top:0}
+.fhead{position:sticky;top:0;z-index:1;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;background:var(--glass);margin:0 -22px;padding:10px 14px}
+.fhead h2{font-size:17px;margin:0;outline:none}
+.link{min-height:44px;padding:0 8px;border:0;background:none;color:var(--accent);cursor:pointer;justify-self:start}
+.link.strong{font-weight:700;justify-self:end}
+.link:disabled{opacity:.5}
+html[data-theme="dark"] .link{color:#3fc9b4}
+.err{min-height:0}
+.err:empty{display:none}
+details{margin-top:16px;border-top:1px solid var(--line)}
+summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;color:var(--muted);list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:22px}
+details[open] summary::after{content:"−"}
+details .sw{margin:14px 0}
+.sw button{width:36px;height:36px}
+details .sw{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;justify-items:center}
+details .sw button{width:100%;max-width:36px;height:auto;aspect-ratio:1;padding:0}
+
+/* obchody */
+#here{margin:0 0 16px;text-align:center}
+#hereBtn{width:100%;gap:8px}
+#hereBtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+#hereMsg{margin:8px 0 0;font-size:13px;color:var(--muted)}
+#hereList{display:grid;gap:8px}
+#hereList:not(:empty){margin-top:10px}
+.shops{display:flex;gap:8px;overflow-x:auto;margin:6px -22px 0;padding:4px 22px;scrollbar-width:none}
+.shops::-webkit-scrollbar{display:none}
+.shops button{flex:0 0 auto;min-height:44px;padding:0 16px;border:0;border-radius:99px;background:var(--c);color:#fff;font-weight:600;cursor:pointer}
+.shoplinks{display:flex;gap:10px;margin-top:14px}
+.shoplinks a{flex:1;min-height:48px;display:flex;align-items:center;justify-content:center;border-radius:14px;background:var(--btn);color:var(--text);text-decoration:none;font-weight:600}
+
+.tabs{margin:0 auto 16px;max-width:none}
+.leaflets{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.leaflets a{min-height:84px;display:flex;flex-direction:column;justify-content:space-between;padding:12px 14px;border-radius:16px;background:var(--c);color:#fff;text-decoration:none}
+.leaflets small{opacity:.9;font-size:12px}
+.scanrow{margin-top:8px}
+.scanrow .btn{flex:1;min-height:46px}
+.shoplinks{flex-wrap:wrap}
+.shoplinks a,.shoplinks button{flex:1 1 40%;min-height:48px;display:flex;align-items:center;justify-content:center;border:0;border-radius:14px;background:var(--btn);color:var(--text);font-weight:600;cursor:pointer}
