@@ -3059,49 +3059,39 @@
   const VISION_LIMIT = 30;
   const VISION_ROT = [-1.6, 1.1, -0.7, 1.8, -1.2, 0.8];
   const VISION_TINTS = [["#564ade", "#6155f5"], ["#008932", "#34c759"], ["#c55300", "#ff8d28"], ["#008198", "#00c3d0"], ["#e9152d", "#ff3838"], ["#008575", "#0088ff"]];
-  const visionUi = { layout: store.get("stickies:visionlayout", "collage") === "grid" ? "grid" : "collage", editId: null, img: "" };
+  const visionUi = { editId: null, img: "" };
   const visions = () => liveMind().filter((x) => x.kind === "vision").sort((a, b) => b.pos - a.pos);
   const tintOf = (id) => VISION_TINTS[[...String(id)].reduce((a, c) => a + c.charCodeAt(0), 0) % VISION_TINTS.length];
 
-  function visionTile(v, main) {
+  function visionTile(v) {
     const [c1, c2] = tintOf(v.id);
+    const img = v.img ? h("img", { src: v.img, alt: "", draggable: "false" }) : null;
+    const media = h("span", { class: "vmedia" }, img, v.done ? h("span", { class: "vstamp" }, icon("tick"), "Splněno") : null);
     const el = h("button", {
-      type: "button", class: `vtile${main ? " is-main" : ""}${v.done ? " is-done" : ""}${v.img ? "" : " no-img"}`, "data-id": v.id, "data-k": "vision:" + v.id,
-      "aria-label": `${main ? "Hlavní sen" : "Sen"}: ${v.text}${v.done ? ", splněno" : ""}`, style: `--t1:${c1};--t2:${c2}`,
-    },
-      v.img ? h("img", { src: v.img, alt: "", draggable: "false" }) : null,
-      h("span", { class: "vcap" }, h("strong", null, v.text)),
-      v.done ? h("span", { class: "vstamp" }, icon("tick"), "Splněno") : null);
+      type: "button", class: `vtile${v.done ? " is-done" : ""}${v.img ? "" : " no-img"}`, "data-id": v.id, "data-k": "vision:" + v.id,
+      "aria-label": `Sen: ${v.text}${v.done ? ", splněno" : ""}`, style: `--t1:${c1};--t2:${c2}`,
+    }, media, h("span", { class: "vcap" }, h("strong", null, v.text)));
     el.addEventListener("click", () => openVisionView(v.id));
+    if (img) img.decode().then(() => fitVision(img, media)).catch(() => {});
     return el;
   }
 
-  /** Koláž: skutečné sloupce bez děr. Každá karta jde do právě nejkratšího, takže pořadí zůstává shora zleva. */
-  const visionCols = () => (matchMedia("(min-width: 700px)").matches ? 3 : 2);
-  function visionColumns(list) {
-    const cols = Array.from({ length: visionCols() }, () => ({ el: h("div", { class: "vcol" }), tall: 0 }));
-    const nodes = list.map((v) => {
-      const node = visionTile(v), img = node.querySelector("img");
-      return { node, img };
-    });
-    const place = () => {
-      cols.forEach((c) => { c.tall = 0; c.el.replaceChildren(); });
-      nodes.forEach(({ node, img }) => {
-        const col = cols.reduce((a, b) => (b.tall < a.tall ? b : a));
-        col.el.append(node);
-        col.tall += img && img.naturalWidth ? img.naturalHeight / img.naturalWidth : 0.75;
-      });
-    };
-    place();
-    Promise.all(nodes.filter((n) => n.img).map((n) => n.img.decode().catch(() => {}))).then(() => { if (cols[0].el.isConnected) place(); });
-    return h("div", { class: "vcols" }, ...cols.map((c) => c.el));
+  /** Logo nebo grafika (rohy mají stejnou barvu) se ukáže celé na své barvě, fotka vyplní okno. */
+  function fitVision(img, media) {
+    const c = document.createElement("canvas"); c.width = c.height = 24;
+    const g = c.getContext("2d", { willReadFrequently: true });
+    g.drawImage(img, 0, 0, 24, 24);
+    const corners = [[0, 0], [23, 0], [0, 23], [23, 23]].map(([x, y]) => g.getImageData(x, y, 1, 1).data);
+    const flat = corners.every((p) => [0, 1, 2].every((i) => Math.abs(p[i] - corners[0][i]) < 14));
+    if (!flat) return;
+    media.classList.add("is-logo");
+    media.style.background = `rgb(${corners[0][0]},${corners[0][1]},${corners[0][2]})`;
   }
 
   function renderVision() {
     const list = visions(), open = list.filter((v) => !v.done), done = list.filter((v) => v.done);
-    qa("#vision-layout button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === visionUi.layout)));
     const board = $("vision-board");
-    board.className = `vision-board is-${visionUi.layout}${list.length ? "" : " is-empty"}`;
+    board.className = `vision-board${list.length ? "" : " is-empty"}`;
     $("vision-more").hidden = $("vision-add").hidden = !list.length;
     if (!list.length) {
       board.replaceChildren(h("div", { class: "vision-empty" },
@@ -3110,15 +3100,13 @@
         h("button", { class: "btn btn-primary", type: "button", on: { click: () => openVision() } }, icon("plus"), "Přidat první sen")));
       return;
     }
-    const layout = (items) => (visionUi.layout === "grid" ? h("div", { class: "vgrid" }, ...items.map((v) => visionTile(v))) : visionColumns(items));
+    const grid = (items) => h("div", { class: "vgrid" }, ...items.map(visionTile));
     board.replaceChildren(...[
-      open.length ? visionTile(open[0], true) : null,
-      open.length > 1 ? layout(open.slice(1)) : null,
+      open.length ? grid(open) : null,
       done.length ? h("h2", { class: "vsec" }, `Splněno (${done.length})`) : null,
-      done.length ? layout(done) : null,
+      done.length ? grid(done) : null,
     ].filter(Boolean));
   }
-  matchMedia("(min-width: 700px)").addEventListener("change", () => { if (ROUTE.name === "vize") renderVision(); });
 
   /* Detail snu: nejdřív si ho prohlédnout, úpravy až na vyžádání. */
   let viewId = null;
@@ -3214,7 +3202,6 @@
     const f = [...((e.clipboardData && e.clipboardData.files) || [])].find((x) => /^image\//.test(x.type));
     if (f) { e.preventDefault(); takeVisionFile(f); }
   });
-  qa("#vision-layout button").forEach((b) => b.addEventListener("click", () => { visionUi.layout = b.dataset.v; store.set("stickies:visionlayout", visionUi.layout); renderVision(); }));
 
   $("vision-more").addEventListener("click", () => $("vision-menu").showModal());
   $("vision-text").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("vision-form").requestSubmit(); } });
