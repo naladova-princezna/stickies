@@ -25,11 +25,21 @@
     for (const k of kids) e.append(k);
     return e;
   }
+  /* Vestavěná loga (složka logos/): soubor podle názvu karty, hodnota je barva pozadí loga. Vlastní nahrané logo má přednost. */
+  const LOGOS = {a3sport:"#000000",alpinepro:"#ffffff",billa:"#f7d448",ccc:"#000000",decathlon:"#ffffff",dracik:"#42934a",drmax:"#88bc41",esprit:"#ffffff",fruitisimo:"#000000",globus:"#e7ac3b",hervis:"#ffffff",ikea:"#2456a5",intersport:"#ffffff",knihydobrovsky:"#ffffff",lidl:"#204fa4",makro:"#192b63",mobelix:"#ffffff",ms:"#000000",muziker:"#ffffff",orsay:"#ffffff",penny:"#bc2d25",petcenter:"#ffffff",sportisimo:"#ffffff",superzoo:"#ffffff",terranova:"#ffffff",teta:"#ffffff",timeout:"#ffffff",triola:"#ffffff",triumph:"#f8f4f4",yvesrocher:"#254b2f"};
+  const ALIAS = { sphere: "sportisimo" };
+  function logoOf(c) {
+    if (!c) return null;
+    if (c.logo) return { src: c.logo, bg: "#fff" };
+    let k = String(c.name || "").normalize("NFD").toLowerCase().replace(/[^a-z0-9]/g, "");
+    k = ALIAS[k] || k;
+    return Object.prototype.hasOwnProperty.call(LOGOS, k) ? { src: "logos/" + k + ".png", bg: LOGOS[k] } : null;
+  }
   function setLogo(node, c) {
     node.replaceChildren(); node.hidden = false;
-    if (c && c.logo) { const im = document.createElement("img"); im.src = c.logo; im.alt = ""; node.append(im); node.classList.add("has-img"); }
-    else { node.classList.remove("has-img"); node.hidden = true; return; }
-    node.hidden = false;
+    const l = logoOf(c);
+    node.classList.toggle("has-img", Boolean(l)); node.hidden = !l; node.style.background = l ? l.bg : "";
+    if (l) { const im = document.createElement("img"); im.src = l.src; im.alt = ""; node.append(im); }
   }
   /* logo: zmenšit, uložit jako PNG a z dominantní barvy odvodit barvu karty */
   function readLogo(file) {
@@ -176,7 +186,7 @@
     $("passCard").style.setProperty("--c", c.color);
     $("showName").textContent = c.name; setLogo($("showLogo"), c);
     $("showNum").textContent = fmtCode(c.code); $("showNumF").textContent = fmtCode(c.code);
-    $("showPlate").hidden = !c.logo; if (c.logo) $("showBig").src = c.logo;
+    const big = logoOf(c); $("showPlate").hidden = !big; if (big) { $("showBig").src = big.src; $("showPlate").style.background = big.bg; }
     $("passCard").classList.remove("is-back");
     $("showNote").textContent = c.note || "";
     paintCode(c);
