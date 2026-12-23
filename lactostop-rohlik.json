@@ -1,0 +1,1162 @@
+{
+"version": "2026-12-23",
+"store": "Rohlík",
+"items": [
+{
+"id": "p_seed071",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1292909/1292909-1699880642362.jpeg",
+"price": 40.5,
+"note": ""
+},
+{
+"id": "p_seed000",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1300317/1300317-1699880687655.jpeg",
+"price": 49.9,
+"note": ""
+},
+{
+"id": "p_seed072",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1300321/1300321-1699880665104.jpeg",
+"price": 50.9,
+"note": ""
+},
+{
+"id": "p_seed052",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1310073/1310073-1694778694537.jpg",
+"price": 50.9,
+"note": ""
+},
+{
+"id": "p_seed047",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1316905/1316905-1627632947491.jpg",
+"price": 50.9,
+"note": ""
+},
+{
+"id": "p_seed001",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1323761/1323761-1699880617630.jpeg",
+"price": 52.9,
+"note": ""
+},
+{
+"id": "p_seed049",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1324045/1324045-1781860983130379596.png",
+"price": 55.9,
+"note": ""
+},
+{
+"id": "p_seed063",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1324167/1324167-1761039343596.jpeg",
+"price": 42.9,
+"note": ""
+},
+{
+"id": "p_seed101",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1324171/1324171-1704267470696.jpeg",
+"price": 18.5,
+"note": ""
+},
+{
+"id": "p_seed075",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1324173/1324173-1609769546197.jpg",
+"price": 33.5,
+"note": ""
+},
+{
+"id": "p_seed076",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1325317/1325317-1609172414286.jpg",
+"price": 53.5,
+"note": ""
+},
+{
+"id": "p_seed039",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1325323/1325323-1742448883774.jpg",
+"price": 21.5,
+"note": ""
+},
+{
+"id": "p_seed040",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1325325/1325325-1743744655838.jpg",
+"price": 35.5,
+"note": ""
+},
+{
+"id": "p_seed048",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1327655/1327655-1500541403.jpg",
+"price": 50.9,
+"note": ""
+},
+{
+"id": "p_seed096",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1328851/1328851-1504189792.jpg",
+"price": 71.5,
+"note": ""
+},
+{
+"id": "p_seed095",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1328857/1328857-1504191456.jpg",
+"price": 71.5,
+"note": ""
+},
+{
+"id": "p_seed050",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1331703/1331703-1653159548766.jpg",
+"price": 63.9,
+"note": ""
+},
+{
+"id": "p_rohlik1342513",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1342513/1342513-1532701552.jpg",
+"price": 89.9,
+"note": "",
+"new": {
+"name": "Brie \"Minus L\" se sníženým obsahem laktózy",
+"brand": "Coburger",
+"category": "syr",
+"weight": 200,
+"unit": "g"
+}
+},
+{
+"id": "p_seed099",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1343541/1343541-1743744683663.jpg",
+"price": 20.5,
+"note": ""
+},
+{
+"id": "p_seed041",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1343547/1343547-1743744669946.jpg",
+"price": 20.5,
+"note": ""
+},
+{
+"id": "p_seed079",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1343557/1343557-1588761997.jpg",
+"price": 25.5,
+"note": ""
+},
+{
+"id": "p_seed061",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1355119/1355119-1776424956764558929.png",
+"price": 54.9,
+"note": ""
+},
+{
+"id": "p_rohlik1356665",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1356665/1356665-1785415728975373211.png",
+"price": 71.5,
+"note": "",
+"new": {
+"name": "Original",
+"brand": "Mini Babybel",
+"category": "syr",
+"weight": 100,
+"unit": "g"
+}
+},
+{
+"id": "p_rohlik1377563",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1377563/1377563-1588611627.jpg",
+"price": 25.9,
+"note": "",
+"new": {
+"name": "Vanilkový kornout s jahodovým toppingem bez lepku a laktózy",
+"brand": "PINKO",
+"category": "dezert",
+"weight": 120,
+"unit": "ml"
+}
+},
+{
+"id": "p_rohlik1416278",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1416278/1416278-1730981933338.jpg",
+"price": 84.9,
+"note": "akce",
+"new": {
+"name": "Mild tvrdý sýr zrající 12 měsíců",
+"brand": "Džiugas",
+"category": "syr",
+"weight": 180,
+"unit": "g"
+}
+},
+{
+"id": "p_rohlik1416280",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1416280/1416280-1637841075854.jpg",
+"price": 94.9,
+"note": "akce",
+"new": {
+"name": "Delicate tvrdý sýr zrající 24 měsíců",
+"brand": "Džiugas",
+"category": "syr",
+"weight": 180,
+"unit": "g"
+}
+},
+{
+"id": "p_rohlik1419657",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1419657/1419657-1776070533755.jpg",
+"price": 39.5,
+"note": "",
+"new": {
+"name": "Protein Puding vanilka",
+"brand": "Zott",
+"category": "dezert",
+"weight": 200,
+"unit": "g"
+}
+},
+{
+"id": "p_rohlik1419658",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1419658/1419658-1776070541606.jpg",
+"price": 39.5,
+"note": "",
+"new": {
+"name": "Protein Puding čokoláda",
+"brand": "Zott",
+"category": "dezert",
+"weight": 200,
+"unit": "g"
+}
+},
+{
+"id": "p_rohlik1420831",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1420831/1420831-1649787939696.jpg",
+"price": 75.9,
+"note": "akce",
+"new": {
+"name": "Mascarpone bez laktózy",
+"brand": "Sterilgarda",
+"category": "syr",
+"weight": 250,
+"unit": "g"
+}
+},
+{
+"id": "p_seed070",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1421989/1421989-1652808430950.jpg",
+"price": 62.5,
+"note": ""
+},
+{
+"id": "p_seed113",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1421990/1421990-1652808883836.jpg",
+"price": 62.5,
+"note": ""
+},
+{
+"id": "p_seed059",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1422151/1422151-1653162134480.jpg",
+"price": 50.9,
+"note": ""
+},
+{
+"id": "p_seed005",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1422152/1422152-1653162347896.jpg",
+"price": 23.9,
+"note": ""
+},
+{
+"id": "p_seed062",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1422331/1422331-1653722456919.jpg",
+"price": 40.5,
+"note": ""
+},
+{
+"id": "p_seed051",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1422332/1422332-1782473938565.jpeg",
+"price": 34.9,
+"note": ""
+},
+{
+"id": "p_rohlik1422333",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1422333/1422333-1653722980941.jpg",
+"price": 19.9,
+"note": "",
+"new": {
+"name": "Zakysaná smetana s jahodami bez laktózy",
+"brand": "Madeta",
+"category": "smetana",
+"weight": 130,
+"unit": "g"
+}
+},
+{
+"id": "p_rohlik1422475",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1422475/1422475-1655738602618.jpg",
+"price": 19.9,
+"note": "akce",
+"new": {
+"name": "Rohlíkův ovocný nanuk Mango maracuja",
+"brand": "Rohlíkova zmrzlina",
+"category": "dezert",
+"weight": 65,
+"unit": "g"
+}
+},
+{
+"id": "p_rohlik1422476",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1422476/1422476-1655738626774.jpg",
+"price": 19.9,
+"note": "akce",
+"new": {
+"name": "Rohlíkův ovocný nanuk Duha",
+"brand": "Rohlíkova zmrzlina",
+"category": "dezert",
+"weight": 66,
+"unit": "g"
+}
+},
+{
+"id": "p_rohlik1422477",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1422477/1422477-1655738549090.jpg",
+"price": 19.9,
+"note": "akce",
+"new": {
+"name": "Rohlíkův ovocný nanuk Jahoda",
+"brand": "Rohlíkova zmrzlina",
+"category": "dezert",
+"weight": 65,
+"unit": "g"
+}
+},
+{
+"id": "p_rohlik1423863",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1423863/1423863-1658819827071.jpg",
+"price": 59.9,
+"note": "akce",
+"new": {
+"name": "Choco coco rýžová kaše s kokosovým mlékem a kakaem",
+"brand": "Kasha",
+"category": "dezert",
+"weight": 200,
+"unit": "g"
+}
+},
+{
+"id": "p_rohlik1423866",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1423866/1423866-1658825393803.jpg",
+"price": 59.9,
+"note": "akce",
+"new": {
+"name": "Merry berry rýžová kaše s lesními plody",
+"brand": "Kasha",
+"category": "dezert",
+"weight": 200,
+"unit": "g"
+}
+},
+{
+"id": "p_seed073",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1425333/1425333-1788438514102109225.jpg",
+"price": 86.5,
+"note": ""
+},
+{
+"id": "p_seed058",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1426190/1426190-1707379919577.jpg",
+"price": 50.9,
+"note": ""
+},
+{
+"id": "p_rohlik1436234",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1436234/1436234-1672332027606.jpg",
+"price": 64.9,
+"note": "akce",
+"new": {
+"name": "Protein rýžová kaše s čokoládou a banánem",
+"brand": "Kasha",
+"category": "dezert",
+"weight": 200,
+"unit": "g"
+}
+},
+{
+"id": "p_rohlik1436235",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1436235/1436235-1672332510770.jpg",
+"price": 64.9,
+"note": "akce",
+"new": {
+"name": "Protein rýžová kaše s lesním ovocem",
+"brand": "Kasha",
+"category": "dezert",
+"weight": 200,
+"unit": "g"
+}
+},
+{
+"id": "p_seed111",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1436521/1436521-1673479050386.jpg",
+"price": 68.5,
+"note": ""
+},
+{
+"id": "p_seed057",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1436522/1436522-1673479565356.jpg",
+"price": 50.9,
+"note": ""
+},
+{
+"id": "p_seed009",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1438650/1438650-1678396169919.jpg",
+"price": 71.5,
+"note": ""
+},
+{
+"id": "p_seed008",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1438651/1438651-1678397496226.jpg",
+"price": 67.9,
+"note": ""
+},
+{
+"id": "p_seed112",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1438652/1438652-1678397834088.jpg",
+"price": 55.9,
+"note": ""
+},
+{
+"id": "p_rohlik1438653",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1438653/1438653-1678398990151.jpg",
+"price": 29.9,
+"note": "",
+"new": {
+"name": "BIO Vanilkový jogurt bez laktózy",
+"brand": "Berchtesgadener Land",
+"category": "jogurt",
+"weight": 150,
+"unit": "g"
+}
+},
+{
+"id": "p_rohlik1438654",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1438654/1438654-1678399513071.jpg",
+"price": 29.9,
+"note": "",
+"new": {
+"name": "BIO Malinový jogurt bez laktózy",
+"brand": "Berchtesgadener Land",
+"category": "jogurt",
+"weight": 150,
+"unit": "g"
+}
+},
+{
+"id": "p_rohlik1438655",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1438655/1438655-1678400091099.jpg",
+"price": 21.9,
+"note": "",
+"new": {
+"name": "BIO Bílý jogurt bez laktózy",
+"brand": "Berchtesgadener Land",
+"category": "jogurt",
+"weight": 150,
+"unit": "g"
+}
+},
+{
+"id": "p_rohlik1438656",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1438656/1438656-1678400426102.jpg",
+"price": 55.5,
+"note": "",
+"new": {
+"name": "BIO Bílý jogurt bez laktózy",
+"brand": "Berchtesgadener Land",
+"category": "jogurt",
+"weight": 400,
+"unit": "g"
+}
+},
+{
+"id": "p_rohlik1439152",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1439152/1439152-1679491158019.jpg",
+"price": 28.36,
+"note": "akce",
+"new": {
+"name": "Čerstvé mléko plnotučné bez laktózy",
+"brand": "Farma Babina",
+"category": "mleko",
+"weight": 1000,
+"unit": "ml"
+}
+},
+{
+"id": "p_seed056",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1441064/1441064-1684426099159.jpg",
+"price": 40.5,
+"note": ""
+},
+{
+"id": "p_seed104",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1441065/1441065-1684426577826.jpg",
+"price": 20.5,
+"note": ""
+},
+{
+"id": "p_rohlik1441068",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1441068/1441068-1684428086811.jpg",
+"price": 20.5,
+"note": "",
+"new": {
+"name": "Bezlaktózový smetanový jogurt malina",
+"brand": "Tami",
+"category": "jogurt",
+"weight": 150,
+"unit": "g"
+}
+},
+{
+"id": "p_seed107",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1441069/1441069-1684428394764.jpg",
+"price": 20.5,
+"note": ""
+},
+{
+"id": "p_rohlik1442120",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1442120/1442120-1687879530968.jpeg",
+"price": 59.9,
+"note": "akce",
+"new": {
+"name": "Bananaple rýžová kaše s banány a jablky pro děti",
+"brand": "Kasha",
+"category": "dezert",
+"weight": 200,
+"unit": "g"
+}
+},
+{
+"id": "p_seed014",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1443102/1443102-1745480579726.jpg",
+"price": 35.9,
+"note": ""
+},
+{
+"id": "p_seed013",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1443105/1443105-1745480561985.jpg",
+"price": 35.9,
+"note": ""
+},
+{
+"id": "p_rohlik1443106",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1443106/1443106-1776070524908.jpg",
+"price": 39.9,
+"note": "",
+"new": {
+"name": "Protein puding karamel",
+"brand": "Zott",
+"category": "dezert",
+"weight": 200,
+"unit": "g"
+}
+},
+{
+"id": "p_rohlik1458841",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1458841/1458841-1709757524100.jpg",
+"price": 77.9,
+"note": "",
+"new": {
+"name": "UHT Bezlaktózová smetana na vaření 20% (3×100 ml)",
+"brand": "Granarolo",
+"category": "smetana",
+"weight": 300,
+"unit": "g"
+}
+},
+{
+"id": "p_seed002",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1459355/1459355-1710785854605.jpg",
+"price": 24.5,
+"note": ""
+},
+{
+"id": "p_seed003",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1459356/1459356-1710786527732.jpg",
+"price": 47.9,
+"note": ""
+},
+{
+"id": "p_rohlik1460831",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1460831/1460831-1713774315102.jpeg",
+"price": 92.9,
+"note": "",
+"new": {
+"name": "Feta P.D.O. bez laktózy",
+"brand": "Kolios",
+"category": "syr",
+"weight": 150,
+"unit": "g"
+}
+},
+{
+"id": "p_seed089",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1461953/1461953-1717441822724.jpg",
+"price": 55.9,
+"note": ""
+},
+{
+"id": "p_seed090",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1461954/1461954-1717442513099.jpg",
+"price": 55.9,
+"note": ""
+},
+{
+"id": "p_rohlik1462847",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1462847/1462847-1720703337885.jpg",
+"price": 17.9,
+"note": "",
+"new": {
+"name": "Krémový jogurt bílý bez laktózy 3,5%",
+"brand": "Miil",
+"category": "jogurt",
+"weight": 180,
+"unit": "g"
+}
+},
+{
+"id": "p_seed105",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1463333/1463333-1722837798352.jpg",
+"price": 40.5,
+"note": ""
+},
+{
+"id": "p_rohlik1464726",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1464726/1464726-1727003761462.jpg",
+"price": 35.9,
+"note": "",
+"new": {
+"name": "Protein drink slaný karamel",
+"brand": "Zott",
+"category": "napoj",
+"weight": 250,
+"unit": "ml"
+}
+},
+{
+"id": "p_rohlik1465124",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1465124/1465124-1727698468767.jpg",
+"price": 81.9,
+"note": "",
+"new": {
+"name": "Salko zahuštěné mléko slazené bez laktózy 8 %",
+"brand": "Tatra",
+"category": "mleko",
+"weight": 397,
+"unit": "g"
+}
+},
+{
+"id": "p_rohlik1465877",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1465877/1465877-1729521005009.jpg",
+"price": 32.9,
+"note": "",
+"new": {
+"name": "Termizovaný odtučněný tvaroh bezlaktózový",
+"brand": "Tami",
+"category": "syr",
+"weight": 250,
+"unit": "g"
+}
+},
+{
+"id": "p_rohlik1468527",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1468527/1468527-1739902513351.jpg",
+"price": 40.9,
+"note": "",
+"new": {
+"name": "High protein řecký jogurt 0 % tuku bez laktózy",
+"brand": "Neogal",
+"category": "jogurt",
+"weight": 150,
+"unit": "g"
+}
+},
+{
+"id": "p_rohlik1468769",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1468769/1468769-1739202449377.jpg",
+"price": 124.9,
+"note": "",
+"new": {
+"name": "Jogurt řecký originál bez laktózy",
+"brand": "Kri-Kri",
+"category": "jogurt",
+"weight": 400,
+"unit": "g"
+}
+},
+{
+"id": "p_rohlik1471529",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1471529/1471529-1746646074.jpg",
+"price": 49.5,
+"note": "",
+"new": {
+"name": "High Protein jogurt Chocballs",
+"brand": "Ehrmann",
+"category": "jogurt",
+"weight": 200,
+"unit": "g"
+}
+},
+{
+"id": "p_rohlik1471931",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1471931/1471931-1748238598188016230.png",
+"price": 39.9,
+"note": "",
+"new": {
+"name": "Rostlinný dezert černý rybíz",
+"brand": "Deary",
+"category": "dezert",
+"weight": 150,
+"unit": "g"
+}
+},
+{
+"id": "p_rohlik1471935",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1471935/1471935-1748238598563485941.png",
+"price": 23.9,
+"note": "",
+"new": {
+"name": "Glazovaný čokoládový tofu snack",
+"brand": "Deary",
+"category": "dezert",
+"weight": 40,
+"unit": "g"
+}
+},
+{
+"id": "p_rohlik1472999",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1472999/1472999-1750626550312578235.png",
+"price": 42.9,
+"note": "",
+"new": {
+"name": "Slaný karamel bez laktózy",
+"brand": "Hell Ice Coffee",
+"category": "napoj",
+"weight": 250,
+"unit": "ml"
+}
+},
+{
+"id": "p_seed054",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1473367/1473367-1752658098093.jpg",
+"price": 36.78,
+"note": ""
+},
+{
+"id": "p_seed053",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1473368/1473368-1751965064608.jpg",
+"price": 33.9,
+"note": ""
+},
+{
+"id": "p_rohlik1474644",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1474644/1474644-1756795455772060259.jpg",
+"price": 63.9,
+"note": "",
+"new": {
+"name": "Protein mléčný nápoj s kávovým extraktem (4×100 ml)",
+"brand": "Zott",
+"category": "napoj",
+"weight": 400,
+"unit": "ml"
+}
+},
+{
+"id": "p_seed019",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1474993/1474993-1757869587324596692.jpeg",
+"price": 124.9,
+"note": ""
+},
+{
+"id": "p_seed020",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1474994/1474994-175787094125116805.jpeg",
+"price": 124.9,
+"note": ""
+},
+{
+"id": "p_seed021",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1474995/1474995-1757871524132973349.jpeg",
+"price": 124.9,
+"note": ""
+},
+{
+"id": "p_rohlik1475338",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1475338/1475338-1758570552207871522.png",
+"price": 23.9,
+"note": "",
+"new": {
+"name": "Glazovaný vanilkový tofu snack",
+"brand": "Deary",
+"category": "dezert",
+"weight": 40,
+"unit": "g"
+}
+},
+{
+"id": "p_rohlik1477776",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1477776/1477776-1762549618805789019.png",
+"price": 34.9,
+"note": "",
+"new": {
+"name": "Originál 80% s máslovou příchutí",
+"brand": "Stella",
+"category": "maslo",
+"weight": 250,
+"unit": "g"
+}
+},
+{
+"id": "p_rohlik1477777",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1477777/1477777-1762769065057.jpg",
+"price": 34.9,
+"note": "",
+"new": {
+"name": "Extra 80% bez laktózy",
+"brand": "Stella",
+"category": "maslo",
+"weight": 250,
+"unit": "g"
+}
+},
+{
+"id": "p_rohlik1478122",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1478122/1478122-1764003667007.jpg",
+"price": 79.9,
+"note": "",
+"new": {
+"name": "Řecký Jogurt bez laktózy 0 % tuku",
+"brand": "Neogal",
+"category": "jogurt",
+"weight": 500,
+"unit": "g"
+}
+},
+{
+"id": "p_rohlik1478747",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1478747/1478747-1768316782240401244.jpg",
+"price": 13.5,
+"note": "",
+"new": {
+"name": "Krémový jogurt jahoda bez laktózy",
+"brand": "Miil",
+"category": "jogurt",
+"weight": 180,
+"unit": "g"
+}
+},
+{
+"id": "p_rohlik1478748",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1478748/1478748-1768316782718856368.jpg",
+"price": 13.5,
+"note": "",
+"new": {
+"name": "Krémový jogurt borůvka bez laktózy",
+"brand": "Miil",
+"category": "jogurt",
+"weight": 180,
+"unit": "g"
+}
+},
+{
+"id": "p_seed093",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1478936/1478936-1769007306132659626.jpg",
+"price": 23.5,
+"note": ""
+},
+{
+"id": "p_seed055",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1479063/1479063-1769447728813640192.jpg",
+"price": 40.5,
+"note": ""
+},
+{
+"id": "p_seed069",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1480463/1480463-1774979807357920375.png",
+"price": 56.9,
+"note": ""
+},
+{
+"id": "p_seed068",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1480465/1480465-1774980880384221603.png",
+"price": 56.9,
+"note": ""
+},
+{
+"id": "p_rohlik1480886",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1480886/1480886-177642381856178744.png",
+"price": 114.9,
+"note": "",
+"new": {
+"name": "L'Ortolan Léger zrající sýr",
+"brand": "Milleret",
+"category": "syr",
+"weight": 250,
+"unit": "g"
+}
+},
+{
+"id": "p_rohlik1481149",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1481149/1481149-1777307384751517469.png",
+"price": 50.9,
+"note": "",
+"new": {
+"name": "Tatranské máslo bezlaktózové",
+"brand": "Tami",
+"category": "maslo",
+"weight": 125,
+"unit": "g"
+}
+},
+{
+"id": "p_seed007",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1481947/1481947-1780058592632105767.jpg",
+"price": 19.9,
+"note": ""
+},
+{
+"id": "p_rohlik1482366",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1482366/1482366-1781782401879263709.png",
+"price": 59.9,
+"note": "",
+"new": {
+"name": "Farmářský jogurt bílý bez laktózy",
+"brand": "Farma rodiny Němcovy",
+"category": "jogurt",
+"weight": 320,
+"unit": "g"
+}
+},
+{
+"id": "p_rohlik1482367",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1482367/1482367-1781782402314114163.png",
+"price": 59.9,
+"note": "",
+"new": {
+"name": "Farmářský jogurt s jahodami bez laktózy",
+"brand": "Farma rodiny Němcovy",
+"category": "jogurt",
+"weight": 320,
+"unit": "g"
+}
+},
+{
+"id": "p_rohlik1482368",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1482368/1482368-1781782402639180122.png",
+"price": 59.9,
+"note": "",
+"new": {
+"name": "Farmářský jogurt s meruňkami bez laktózy",
+"brand": "Farma rodiny Němcovy",
+"category": "jogurt",
+"weight": 320,
+"unit": "g"
+}
+},
+{
+"id": "p_rohlik1482442",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1482442/1482442-1782205639228979980.png",
+"price": 42.99,
+"note": "",
+"new": {
+"name": "Gouda 48% bez laktózy",
+"brand": "Rohlík Delikatesy",
+"category": "syr",
+"weight": 110,
+"unit": "g"
+}
+},
+{
+"id": "p_rohlik1482934",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1482934/1482934-1788431154630743254.png",
+"price": 23.9,
+"note": "",
+"new": {
+"name": "Puding vanilkový bezlaktózový",
+"brand": "Babička",
+"category": "dezert",
+"weight": 100,
+"unit": "g"
+}
+},
+{
+"id": "p_rohlik1482935",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1482935/1482935-178843115522353226.png",
+"price": 23.9,
+"note": "",
+"new": {
+"name": "Puding kakaový bezlaktózový",
+"brand": "Babička",
+"category": "dezert",
+"weight": 100,
+"unit": "g"
+}
+},
+{
+"id": "p_rohlik1482936",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1482936/1482936-178843115297042525.png",
+"price": 56.9,
+"note": "",
+"new": {
+"name": "Kefír 1,1% bezlaktózový velké balení",
+"brand": "Babička",
+"category": "napoj",
+"weight": 950,
+"unit": "g"
+}
+},
+{
+"id": "p_rohlik1482937",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1482937/1482937-1788431153249985036.png",
+"price": 33.9,
+"note": "",
+"new": {
+"name": "Kefír 1,1% bezlaktózový",
+"brand": "Babička",
+"category": "napoj",
+"weight": 450,
+"unit": "g"
+}
+},
+{
+"id": "p_rohlik1482938",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1482938/1482938-1788431151694961399.png",
+"price": 79.9,
+"note": "akce",
+"new": {
+"name": "Máslo 82% bezlaktózové",
+"brand": "Babička",
+"category": "maslo",
+"weight": 250,
+"unit": "g"
+}
+},
+{
+"id": "p_rohlik1482939",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1482939/1482939-17884311547797010.png",
+"price": 39.9,
+"note": "",
+"new": {
+"name": "Tvaroh měkký bezlaktózový",
+"brand": "Babička",
+"category": "syr",
+"weight": 250,
+"unit": "g"
+}
+},
+{
+"id": "p_rohlik1482940",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1482940/1482940-1784809139173169930.png",
+"price": 50.9,
+"note": "",
+"new": {
+"name": "Tekov Sýr plátkový uzený bezlaktózový",
+"brand": "Babička",
+"category": "syr",
+"weight": 100,
+"unit": "g"
+}
+},
+{
+"id": "p_rohlik1482941",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1482941/1482941-1788431151293826132.png",
+"price": 50.9,
+"note": "",
+"new": {
+"name": "Tekov Sýr plátkový neuzený bezlaktózový",
+"brand": "Babička",
+"category": "syr",
+"weight": 100,
+"unit": "g"
+}
+},
+{
+"id": "p_rohlik1482942",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1482942/1482942-1788431150684880442.png",
+"price": 9.22,
+"note": "akce",
+"new": {
+"name": "Zakysaná smetana 14% bezlaktózová",
+"brand": "Babička",
+"category": "smetana",
+"weight": 200,
+"unit": "g"
+}
+},
+{
+"id": "p_rohlik1483359",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1483359/1483359-1787037492901348246.png",
+"price": 83.9,
+"note": "",
+"new": {
+"name": "Krémový jogurt bílý bez laktózy",
+"brand": "Hollandia",
+"category": "jogurt",
+"weight": 1000,
+"unit": "g"
+}
+},
+{
+"id": "p_rohlik1483401",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1483401/1483401-1787300106367764041.png",
+"price": 35.9,
+"note": "",
+"new": {
+"name": "Protein drink pistácie",
+"brand": "Zott",
+"category": "napoj",
+"weight": 250,
+"unit": "ml"
+}
+},
+{
+"id": "p_rohlik1483450",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1483450/1483450-1787633136300654635.png",
+"price": 38.9,
+"note": "",
+"new": {
+"name": "LactoZero bezlaktózový jogurt mix",
+"brand": "Ehrmann",
+"category": "jogurt",
+"weight": 170,
+"unit": "g"
+}
+},
+{
+"id": "p_rohlik1485316",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1485316/1485316-1793814261236717079.png",
+"price": 44.9,
+"note": "",
+"new": {
+"name": "Plátky bez laktózy",
+"brand": "El Pastor",
+"category": "syr",
+"weight": 70,
+"unit": "g"
+}
+},
+{
+"id": "p_rohlik1485320",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1485320/1485320-179381426333046616.png",
+"price": 119.9,
+"note": "",
+"new": {
+"name": "Iberico tapas bez laktózy",
+"brand": "El Pastor",
+"category": "syr",
+"weight": 150,
+"unit": "g"
+}
+},
+{
+"id": "p_rohlik1485321",
+"image": "https://www.rohlik.cz/cdn-cgi/image/f=auto,w=500,h=500/https://cdn.rohlik.cz/images/grocery/products/1485321/1485321-1793814263541503338.jpg",
+"price": 99.9,
+"note": "",
+"new": {
+"name": "Bloček bez laktózy",
+"brand": "El Pastor",
+"category": "syr",
+"weight": 175,
+"unit": "g"
+}
+}
+]
+}
