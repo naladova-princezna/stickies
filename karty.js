@@ -26,8 +26,8 @@
     return e;
   }
   /* Vestavěná loga (složka logos/): soubor podle názvu karty, hodnota je barva pozadí loga. Vlastní nahrané logo má přednost. */
-  const LOGOS = {a3sport:"#000000",alpinepro:"#ffffff",billa:"#f7d448",ccc:"#000000",decathlon:"#ffffff",dracik:"#42934a",drmax:"#88bc41",esprit:"#ffffff",fruitisimo:"#000000",globus:"#e7ac3b",hervis:"#ffffff",ikea:"#2456a5",intersport:"#ffffff",knihydobrovsky:"#ffffff",lidl:"#204fa4",makro:"#192b63",mobelix:"#ffffff",ms:"#000000",muziker:"#ffffff",orsay:"#ffffff",penny:"#bc2d25",petcenter:"#ffffff",sportisimo:"#ffffff",superzoo:"#ffffff",terranova:"#ffffff",teta:"#ffffff",timeout:"#ffffff",triola:"#ffffff",triumph:"#f8f4f4",yvesrocher:"#254b2f"};
-  const ALIAS = { sphere: "sportisimo" };
+  const LOGOS = {a3sport:"#000000",alpinepro:"#ffffff",billa:"#f7d448",ccc:"#000000",decathlon:"#ffffff",dracik:"#42934a",drmax:"#88bc41",esprit:"#ffffff",fruitisimo:"#000000",globus:"#e7ac3b",hervis:"#ffffff",ikea:"#2456a5",intersport:"#ffffff",knihydobrovsky:"#ffffff",lidl:"#204fa4",makro:"#192b63",mobelix:"#ffffff",ms:"#000000",muziker:"#ffffff",orsay:"#ffffff",penny:"#bc2d25",petcenter:"#ffffff",sazka:"#ffffff",superzoo:"#ffffff",terranova:"#ffffff",teta:"#ffffff",timeout:"#ffffff",triola:"#ffffff",triumph:"#f8f4f4",yvesrocher:"#254b2f"};
+  const ALIAS = { sphere: "sazka", sazkaklub: "sazka" };
   function logoOf(c) {
     if (!c) return null;
     if (c.logo) return { src: c.logo, bg: "#fff" };
