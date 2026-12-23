@@ -3063,35 +3063,90 @@
   const visions = () => liveMind().filter((x) => x.kind === "vision").sort((a, b) => b.pos - a.pos);
   const tintOf = (id) => VISION_TINTS[[...String(id)].reduce((a, c) => a + c.charCodeAt(0), 0) % VISION_TINTS.length];
 
-  function visionTile(v, i) {
+  function visionTile(v, main) {
     const [c1, c2] = tintOf(v.id);
-    const el = h("article", {
-      class: `vtile${v.done ? " is-done" : ""}${v.img ? "" : " no-img"}`, tabindex: "0", role: "button", "data-id": v.id, "data-k": "vision:" + v.id,
-      "aria-label": `Sen: ${v.text}${v.done ? ", splněno" : ""}. Upravit.`, style: `--rot:${VISION_ROT[i % VISION_ROT.length]}deg;--t1:${c1};--t2:${c2}`,
+    const el = h("button", {
+      type: "button", class: `vtile${main ? " is-main" : ""}${v.done ? " is-done" : ""}${v.img ? "" : " no-img"}`, "data-id": v.id, "data-k": "vision:" + v.id,
+      "aria-label": `${main ? "Hlavní sen" : "Sen"}: ${v.text}${v.done ? ", splněno" : ""}`, style: `--t1:${c1};--t2:${c2}`,
     },
       v.img ? h("img", { src: v.img, alt: "", draggable: "false" }) : null,
-      h("div", { class: "vcap" }, h("strong", null, v.text)),
+      h("span", { class: "vcap" }, h("strong", null, v.text)),
       v.done ? h("span", { class: "vstamp" }, icon("tick"), "Splněno") : null);
-    el.addEventListener("click", () => openVision(v.id));
-    el.addEventListener("keydown", (e) => { if (e.target === el && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openVision(v.id); } });
+    el.addEventListener("click", () => openVisionView(v.id));
     return el;
   }
 
+  /** Koláž: skutečné sloupce bez děr. Každá karta jde do právě nejkratšího, takže pořadí zůstává shora zleva. */
+  const visionCols = () => (matchMedia("(min-width: 700px)").matches ? 3 : 2);
+  function visionColumns(list) {
+    const cols = Array.from({ length: visionCols() }, () => ({ el: h("div", { class: "vcol" }), tall: 0 }));
+    const nodes = list.map((v) => {
+      const node = visionTile(v), img = node.querySelector("img");
+      return { node, img };
+    });
+    const place = () => {
+      cols.forEach((c) => { c.tall = 0; c.el.replaceChildren(); });
+      nodes.forEach(({ node, img }) => {
+        const col = cols.reduce((a, b) => (b.tall < a.tall ? b : a));
+        col.el.append(node);
+        col.tall += img && img.naturalWidth ? img.naturalHeight / img.naturalWidth : 0.75;
+      });
+    };
+    place();
+    Promise.all(nodes.filter((n) => n.img).map((n) => n.img.decode().catch(() => {}))).then(() => { if (cols[0].el.isConnected) place(); });
+    return h("div", { class: "vcols" }, ...cols.map((c) => c.el));
+  }
+
   function renderVision() {
-    const list = visions();
+    const list = visions(), open = list.filter((v) => !v.done), done = list.filter((v) => v.done);
     qa("#vision-layout button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === visionUi.layout)));
     const board = $("vision-board");
     board.className = `vision-board is-${visionUi.layout}${list.length ? "" : " is-empty"}`;
-    $("vision-export").disabled = !list.length;
+    $("vision-more").hidden = $("vision-add").hidden = !list.length;
     if (!list.length) {
       board.replaceChildren(h("div", { class: "vision-empty" },
         h("strong", null, "Tady bude tvoje vize"),
-        h("p", null, "Přidej první sen a k němu fotku. Piš ho jako konkrétní akci, třeba „Uběhnout půlmaraton“."),
+        h("p", null, "Začni jedním snem a fotkou, u které si ho hned představíš."),
         h("button", { class: "btn btn-primary", type: "button", on: { click: () => openVision() } }, icon("plus"), "Přidat první sen")));
       return;
     }
-    board.replaceChildren(...list.map(visionTile));
+    const layout = (items) => (visionUi.layout === "grid" ? h("div", { class: "vgrid" }, ...items.map((v) => visionTile(v))) : visionColumns(items));
+    board.replaceChildren(...[
+      open.length ? visionTile(open[0], true) : null,
+      open.length > 1 ? layout(open.slice(1)) : null,
+      done.length ? h("h2", { class: "vsec" }, `Splněno (${done.length})`) : null,
+      done.length ? layout(done) : null,
+    ].filter(Boolean));
   }
+  matchMedia("(min-width: 700px)").addEventListener("change", () => { if (ROUTE.name === "vize") renderVision(); });
+
+  /* Detail snu: nejdřív si ho prohlédnout, úpravy až na vyžádání. */
+  let viewId = null;
+  function openVisionView(id) {
+    const list = visions(), v = list.find((x) => x.id === id);
+    if (!v) return;
+    viewId = id;
+    const [c1, c2] = tintOf(id), media = $("vview-media");
+    media.className = `vview-media${v.img ? "" : " no-img"}`;
+    media.style.cssText = `--t1:${c1};--t2:${c2}`;
+    media.replaceChildren(...(v.img ? [h("img", { src: v.img, alt: "" })] : []));
+    $("vview-title").textContent = v.text;
+    $("vview-done").textContent = v.done ? "Vrátit mezi aktivní" : "Splněno";
+    const main = list.find((x) => !x.done);
+    $("vview-top").hidden = Boolean(v.done) || (main && main.id === id);
+    $("vision-view").showModal();
+  }
+  $("vview-done").addEventListener("click", () => {
+    const v = visions().find((x) => x.id === viewId);
+    $("vision-view").close();
+    if (v) editMind(v.id, (x) => { if (v.done) delete x.done; else x.done = true; }, v.done ? "Vráceno mezi aktivní." : "Splněno. Gratuluju.");
+  });
+  $("vview-top").addEventListener("click", () => {
+    const top = Math.max(Date.now(), ...visions().map((x) => x.pos + 1));
+    $("vision-view").close();
+    editMind(viewId, (x) => { x.pos = top; }, "Teď je nahoře.");
+  });
+  $("vview-edit").addEventListener("click", () => { $("vision-view").close(); openVision(viewId); });
 
   /** Zmenší fotku a uloží ji jako JPEG, aby se vešla do dat a synchronizace zůstala rychlá. */
   function readVisionImage(file) {
@@ -3133,13 +3188,11 @@
     visionUi.img = v && v.img ? v.img : "";
     $("vision-title").textContent = v ? "Upravit sen" : "Nový sen";
     $("vision-text").value = v ? v.text : "";
-    $("vision-done").checked = Boolean(v && v.done);
-    $("vision-done-row").hidden = !v;
     $("vision-delete").hidden = !v;
     paintVisionPreview();
     const dlg = $("vision-dialog");
     if (!dlg.open) dlg.showModal();
-    $("vision-text").focus();
+    if (!v) $("vision-text").focus(); else document.activeElement.blur();
   }
 
   async function takeVisionFile(file) {
@@ -3163,17 +3216,19 @@
   });
   qa("#vision-layout button").forEach((b) => b.addEventListener("click", () => { visionUi.layout = b.dataset.v; store.set("stickies:visionlayout", visionUi.layout); renderVision(); }));
 
+  $("vision-more").addEventListener("click", () => $("vision-menu").showModal());
+  $("vision-text").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("vision-form").requestSubmit(); } });
   $("vision-form").addEventListener("submit", (e) => {
     e.preventDefault();
     const text = $("vision-text").value.trim().slice(0, 200);
     if (!text) { $("vision-text").focus(); return; }
     const img = visionUi.img, id = visionUi.editId;
     if (id) {
-      const wasDone = Boolean((visions().find((x) => x.id === id) || {}).done), done = $("vision-done").checked;
-      editMind(id, (x) => { x.text = text; x.done = done; if (img) x.img = img; else delete x.img; if (!done) delete x.done; },
-        done && !wasDone ? "Splněno. Gratuluju." : "Sen uložen.");
+      editMind(id, (x) => { x.text = text; if (img) x.img = img; else delete x.img; }, "Sen uložen.");
     } else {
-      commit((s) => { s.mind = s.mind || []; const x = { id: uuid(), kind: "vision", text, pos: Date.now(), updated_at: nowIso() }; if (img) x.img = img; s.mind.push(x); }, "Sen přidán na board.");
+      // Nový sen se řadí na konec, aby nepřebil ten hlavní.
+      const pos = Math.min(Date.now(), ...visions().map((x) => x.pos - 1));
+      commit((s) => { s.mind = s.mind || []; const x = { id: uuid(), kind: "vision", text, pos, updated_at: nowIso() }; if (img) x.img = img; s.mind.push(x); }, "Sen přidán na board.");
     }
     $("vision-dialog").close();
   });
@@ -3203,7 +3258,7 @@
   const loadImg = (src) => new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
 
   async function exportVision(kind) {
-    const spec = VISION_SIZES[kind], list = visions();
+    const spec = VISION_SIZES[kind], all = visions(), active = all.filter((v) => !v.done), list = active.length ? active : all;
     if (!spec || !list.length) return;
     const [W, H, label] = spec;
     const imgs = await Promise.all(list.map((v) => (v.img ? loadImg(v.img) : null)));
@@ -3213,12 +3268,14 @@
     g.fillStyle = bg; g.fillRect(0, 0, W, H);
     const M = Math.round(Math.min(W, H) * 0.05), titleH = Math.round(Math.min(W, H) * 0.1), gap = Math.round(Math.min(W, H) * 0.014);
     g.fillStyle = "#fff"; g.textBaseline = "middle"; g.font = `800 ${Math.round(titleH * 0.5)}px system-ui, sans-serif`;
-    g.fillText("Moje vize", M, M + titleH / 2);
-    const ax = M, ay = M + titleH, aw = W - 2 * M, ah = H - ay - M, n = list.length;
+    const phone = kind === "phone";
+    if (!phone) g.fillText("Moje vize", M, M + titleH / 2);
+    const ax = M, ay = phone ? Math.round(H * 0.28) : M + titleH, aw = W - 2 * M, ah = H - ay - (phone ? Math.round(H * 0.11) : M), n = list.length;
     let best = { cols: 1, area: 0 };
     for (let cols = 1; cols <= n; cols++) {
       const rows = Math.ceil(n / cols), cw = (aw - (cols - 1) * gap) / cols, ch = (ah - (rows - 1) * gap) / rows;
-      if (cw > 0 && ch > 0 && cw * ch > best.area) best = { cols, area: cw * ch };
+      const score = cw * ch * Math.min(cw / ch, ch / cw) ** 2 * (n / (cols * rows));
+      if (cw > 0 && ch > 0 && score > best.area) best = { cols, area: score };
     }
     const cols = best.cols, rows = Math.ceil(n / cols), cw = (aw - (cols - 1) * gap) / cols, ch = (ah - (rows - 1) * gap) / rows;
     list.forEach((v, i) => {
@@ -3255,7 +3312,7 @@
       toast("Vision board je stažený.");
     }, "image/png");
   }
-  $("vision-export").addEventListener("change", (e) => { const k = e.target.value; e.target.value = ""; if (k) exportVision(k); });
+  qa("#vision-export button").forEach((b) => b.addEventListener("click", () => { $("vision-menu").close(); exportVision(b.dataset.size); }));
 
   /* ---------- Kam mířím ---------- */
   const GOAL_LIMIT = 3;

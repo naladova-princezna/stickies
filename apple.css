@@ -92,13 +92,10 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 .note.is-done { border-left-width: 0; border: 0; }
 .ph.is-today .ph-d { background: var(--accent); }
 
-/* Vision board: světlý prázdný stav, přepínač zobrazení jako segmentový ovladač */
-.vision-empty { color: var(--text); background: var(--surface); border-radius: 16px; }
+/* Přepínač zobrazení jako segmentový ovladač */
 .vision-empty .btn { background: var(--accent); color: #fff; }
 .board-chip { height: 32px; padding: 0 14px; border: 0; border-radius: 980px; background: var(--fill); color: var(--text); font: inherit; font-weight: 500; font-size: calc(13.5px * var(--fs, 1)); }
 .board-chip[aria-pressed="true"] { background: var(--text); color: #fff; }
-.vision-board { background: var(--surface); box-shadow: none; border-radius: 16px; }
-.vision-empty { background: none; }
 
 /* ==========================================================
    Úpravy podle Apple HIG (Accessibility, Typography, Buttons, Motion, Feedback)
@@ -171,7 +168,7 @@ html[data-still="1"] *, html[data-still="1"] *::before, html[data-still="1"] *::
 /* ---------- Režim aplikace (jako Karty): celá obrazovka, bez bočního panelu, velký nadpis, kulatá tlačítka ---------- */
 body[data-view="vize"] .layout { display: block; }
 body[data-view="vize"] .sidebar, body[data-view="vize"] .topbar, body[data-view="vize"] .tabbar, body[data-view="vize"] .fab, body[data-view="vize"] .composer, body[data-view="vize"] .scrim { display: none !important; }
-body[data-view="vize"] .content { max-width: 980px; padding: calc(14px + env(safe-area-inset-top)) 20px 48px; }
+body[data-view="vize"] .content { max-width: 980px; padding: calc(14px + env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom)); }
 .app-top { margin-bottom: 14px; }
 .app-back { display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); text-decoration: none; font-size: calc(15px * var(--fs, 1)); }
 .app-headrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
@@ -185,7 +182,12 @@ html[data-theme="dark"] .app-seg .board-chip[aria-pressed="true"] { background: 
 .round-btn .i, .round-sel .i { width: 22px; height: 22px; stroke-width: 2; pointer-events: none; }
 .round-sel select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
 .round-btn:active, .round-sel:active { transform: scale(.94); }
-body[data-view="vize"] .vision-board { margin-top: 10px; border-radius: 24px; }
+#vision-more { font-size: 22px; font-weight: 700; line-height: 1; cursor: pointer; }
+.vision-add { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 20px; border: 0; border-radius: 99px; background: var(--accent); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.vision-add[hidden], #vision-more[hidden] { display: none; }
+/* Na telefonu je hlavní akce dole, v dosahu palce. */
+@media (max-width: 699px) { .vision-add { position: fixed; z-index: 30; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); min-height: 52px; padding: 0 28px; white-space: nowrap; box-shadow: 0 8px 24px rgba(0,0,0,.28); }
+  body[data-view="vize"] .toast { bottom: calc(84px + env(safe-area-inset-bottom)); } }
 
 /* Aplikace: bez rámu, velký nadpis jako jinde v systému, ikony přímo na pozadí */
 .apps-panel { padding: 0; border: 0; background: none; border-radius: 0; }
