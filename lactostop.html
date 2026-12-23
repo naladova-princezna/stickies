@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Stickies">
@@ -284,6 +284,86 @@
   .spin{width:26px;height:26px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;margin:0 auto 12px;animation:sp .7s linear infinite}
   @keyframes sp{to{transform:rotate(360deg)}}
   .app-back{display:inline-block;padding:4px 4px 2px;color:var(--text-2);text-decoration:none;font-size:15px}
+
+  /* ===== úpravy podle Apple HIG ===== */
+  :root{--bg:#F2F2F7;--text:#000;--text-2:#55555A;--text-3:#6C6C70;--accent:#0064D2;--accent-ink:#0057B8;--accent-soft:rgba(0,100,210,.11);--fill:rgba(118,118,128,.14);--radius:14px;--radius-sm:12px}
+  :root[data-theme="dark"]{--text:#fff;--text-2:#C7C7CC;--text-3:#98989F;--accent:#0A6CD6;--accent-ink:#5EB0FF;--accent-soft:rgba(64,156,255,.18);--fill:rgba(118,118,128,.26)}
+  button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--accent-ink);outline-offset:2px}
+  #listScreen{max-width:680px;margin:0 auto;padding-bottom:calc(var(--safe-b) + 110px)}
+  .app-back{min-height:32px;color:var(--accent-ink);font-size:17px}
+  h1.big{font-family:var(--font);font-size:34px;font-weight:700}
+  h1.big small{font-size:13px;font-weight:400}
+  .iconbtn{width:44px;height:44px;border:0;box-shadow:none;background:var(--fill)}
+  .iconbtn svg{width:21px;height:21px}
+  .search{min-height:44px;border:0;box-shadow:none;background:var(--fill);padding:8px 12px}
+  .search svg{color:var(--text-2)} .search input::placeholder{color:var(--text-2)}
+  .scores{display:flex;align-items:center;gap:6px;padding:10px 4px 0}
+  .scores>span{font-size:15px;color:var(--text-2);margin-right:4px}
+  .schip{flex:1;height:40px;border-radius:10px;opacity:1;font-family:var(--font);font-size:17px;position:relative}
+  .schip:not(.on){background:var(--card)!important;color:var(--text)!important}
+  .schip:not(.on)::after{content:"";position:absolute;left:30%;right:30%;bottom:5px;height:3px;border-radius:2px;background:var(--sc)}
+  .schip[data-sc="A"]{--sc:#2E8B70}.schip[data-sc="B"]{--sc:#6E9A3F}.schip[data-sc="C"]{--sc:#B8901E}.schip[data-sc="D"]{--sc:#CE7A45}.schip[data-sc="E"]{--sc:#C1495A}
+  .schip.on{transform:none;background:var(--sc)}
+  .ctl{min-height:40px;border:0;box-shadow:none;background:var(--card);color:var(--text);font-weight:500;font-size:15px;padding:0 14px}
+  .list{gap:0;margin:8px 16px 0;padding:0;background:var(--card);border-radius:var(--radius);overflow:hidden}
+  .card{border:0;border-radius:0;box-shadow:none;animation:none;padding:10px 14px;min-height:76px;position:relative;content-visibility:auto;contain-intrinsic-size:auto 76px}
+  .card+.card::before{content:"";position:absolute;left:78px;right:0;top:0;border-top:.5px solid var(--border-strong)}
+  .card:active{transform:none;background:var(--fill)}
+  .thumb{width:52px;height:52px;border-radius:10px}
+  img.thumb{background:#fff;object-fit:contain}
+  .thumb.letter{background:color-mix(in srgb,var(--cat) 18%,var(--card));color:color-mix(in srgb,var(--cat) 65%,var(--text));font-size:22px;font-weight:700}
+  .cardname{font-size:16px;font-weight:600} .carddesc{font-size:13px}
+  .cb-brand{color:var(--text-2);font-weight:400}
+  .cardprice .amt{font-family:var(--font);font-size:16px;font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}
+  .cardprice .where,.cardprice .per100{font-size:12px}
+  .toolbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--safe-b) + 10px);z-index:6;width:min(440px,calc(100% - 24px));display:flex;padding:6px;border-radius:30px;background:color-mix(in srgb,var(--card) 80%,transparent);backdrop-filter:saturate(180%) blur(24px);-webkit-backdrop-filter:saturate(180%) blur(24px);box-shadow:0 8px 30px rgba(0,0,0,.18);border:.5px solid var(--border-strong)}
+  .tool{flex:1;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:500;color:var(--text);position:relative;border-radius:24px}
+  .tool svg{width:23px;height:23px;color:var(--accent-ink)}
+  .tool:active{background:var(--fill)}
+  .tool .badge{top:2px;right:18%;border:0}
+  #toast{bottom:calc(var(--safe-b) + 92px)}
+  #detailScreen{visibility:hidden;transition:transform .28s cubic-bezier(.3,.7,.2,1),visibility .28s}
+  #detailScreen.show{visibility:visible}
+  .dheader,.dbody,.ddelete{max-width:680px;margin:0 auto}
+  .backbtn{min-height:44px;font-weight:400}
+  .textbtn{min-height:44px;padding:0 16px;border-radius:22px;background:var(--fill);color:var(--accent-ink);font-size:17px;font-weight:600}
+  .hero{aspect-ratio:auto;height:240px;object-fit:contain;background:#fff;border:0;border-radius:var(--radius)}
+  div.hero{background:var(--accent-soft)}
+  .dname{font-family:var(--font);font-size:28px;font-weight:700}
+  .dbody{padding-bottom:4px}
+  .ddelete{padding:12px 20px calc(var(--safe-b) + 40px)}
+  .delrow{min-height:50px;background:var(--card);font-weight:400;font-size:17px;color:var(--danger)}
+  .scorecard,.pricelist{border:0;box-shadow:none}
+  .sectionhead h3{text-transform:none;letter-spacing:0;font-size:20px;color:var(--text)}
+  .addlink{min-height:44px;font-size:17px}
+  .pr-amt{font-family:var(--font);font-weight:600}
+  .tag{font-size:12px;text-transform:none}
+  .sheet{background:var(--bg);visibility:hidden;transition:transform .3s cubic-bezier(.3,.75,.2,1),visibility .3s;max-width:600px;margin:0 auto}
+  .sheet.show{visibility:visible}
+  .sheethead button{min-height:44px;min-width:44px;font-weight:400}
+  .sheethead button.primary{font-weight:600}
+  .field label{text-transform:none;letter-spacing:0;font-size:15px;font-weight:600;color:var(--text)}
+  .field label span{color:var(--text-2)!important}
+  .field input,.field textarea,.manual-ean input,.selectrow{background:var(--card);border:1px solid transparent;min-height:48px}
+  .seg{background:var(--fill);border:0} .seg button{min-height:42px}
+  .catchip{min-height:40px;border:0;background:var(--card);color:var(--text);font-weight:500;font-size:15px}
+  .catchip.on{color:#fff}
+  .btn,.scanbtn{min-height:50px;box-shadow:none;font-weight:600;font-size:17px;border-radius:14px}
+  .btn svg{width:20px;height:20px;vertical-align:-4px;margin-right:6px}
+  .photopick{aspect-ratio:auto;height:150px}
+  .photo-remove{width:44px;height:44px}
+  #sortBody,#basketBody .bk-list{background:var(--card);border-radius:var(--radius)}
+  .opt{width:100%;min-height:50px;padding:12px 14px}
+  .hint{font-size:13px;color:var(--text-2)}
+  .bkrow{min-height:60px;padding:10px 2px}
+  .bk-main,.bk-nm,.bk-sub{display:block;min-width:0}
+  .bk-main{flex:1;overflow:hidden}
+  .bk-nm{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.3}
+  .bk-sub{color:var(--text-2);margin-top:2px}
+  .advanced{margin-top:24px}
+  .advanced summary{min-height:44px;display:flex;align-items:center;color:var(--accent-ink);font-size:17px;cursor:pointer}
+  :root[data-theme="dark"] .sheet{--card:#2C2C2E;background:#1C1C1E}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 
 <div id="banner"></div>
@@ -294,16 +374,6 @@
     <div class="titlerow">
       <h1 class="big">LactoSTOP<small id="counter"></small></h1>
       <div class="topbtns">
-        <button class="iconbtn" id="scanTopBtn" aria-label="Skenovat kód">
-          <svg viewBox="-2 -2 28 28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 8v8M11 8v8M15 8v8"/></svg>
-        </button>
-        <button class="iconbtn" id="basketBtn" aria-label="Košík">
-          <svg viewBox="-2 -2 28 28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-          <span class="badge hidden" id="basketBadge">0</span>
-        </button>
-        <button class="iconbtn" id="lactaseBtn" aria-label="Laktáza asistent">
-          <svg viewBox="-2 -2 28 28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>
-        </button>
         <button class="iconbtn" id="settingsBtn" aria-label="Nastavení a záloha">
           <svg viewBox="-2 -2 28 28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         </button>
@@ -313,23 +383,22 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3-3"/></svg>
       <input id="searchInput" type="search" placeholder="Hledat produkt, výrobce, obchod" autocomplete="off" enterkeyhint="search">
     </div>
+    <div class="scores" role="group" aria-label="Filtr podle skóre laktózy"><span>Skóre</span><button class="schip" data-sc="A">A</button><button class="schip" data-sc="B">B</button><button class="schip" data-sc="C">C</button><button class="schip" data-sc="D">D</button><button class="schip" data-sc="E">E</button></div>
     <div class="controls" id="controls">
       <button class="ctl" id="sortBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h13M3 12h9M3 18h5M17 8V4m0 0-3 3m3-3 3 3"/></svg><span id="sortLabel">Název</span></button>
       <button class="ctl" id="filterBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8v6l-4-2v-4Z"/></svg>Filtry<span class="dotmark hidden" id="filterDot"></span></button>
-      <div class="chip-sep"></div>
-      <button class="schip" data-sc="A">A</button>
-      <button class="schip" data-sc="B">B</button>
-      <button class="schip" data-sc="C">C</button>
-      <button class="schip" data-sc="D">D</button>
-      <button class="schip" data-sc="E">E</button>
     </div>
   </div>
   <div id="listBody"><div class="loading"><div class="spin"></div>Načítám…</div></div>
 </div>
 
-<button class="fab" id="addBtn">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Přidat
-</button>
+
+<nav class="toolbar" aria-label="Akce">
+  <button class="tool" id="scanTopBtn"><svg viewBox="-2 -2 28 28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 8v8M11 8v8M15 8v8"/></svg><span>Skenovat</span></button>
+  <button class="tool" id="basketBtn"><svg viewBox="-2 -2 28 28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span>Košík</span><span class="badge hidden" id="basketBadge">0</span></button>
+  <button class="tool" id="lactaseBtn"><svg viewBox="-2 -2 28 28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg><span>Laktáza</span></button>
+  <button class="tool" id="addBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>Přidat</span></button>
+</nav>
 
 <!-- Detail -->
 <div id="detailScreen">
@@ -337,11 +406,11 @@
     <button class="backbtn" id="detailBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Zpět</button>
     <div class="dactions">
       <button class="iconbtn" id="dupProductBtn" aria-label="Duplikovat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg></button>
-      <button class="iconbtn" id="editProductBtn" aria-label="Upravit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
-      <button class="iconbtn del" id="deleteProductBtn" aria-label="Smazat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button>
+      <button class="textbtn" id="editProductBtn">Upravit</button>
     </div>
   </div>
   <div class="dbody" id="detailBody"></div>
+  <div class="ddelete"><button class="delrow" id="deleteProductBtn">Smazat produkt</button></div>
 </div>
 
 <div class="scrim" id="scrim"></div>
@@ -415,12 +484,11 @@
       <button class="btn" id="uploadBackup" style="margin-top:10px">Nahrát zálohu ze souboru</button>
       <input type="file" id="backupFile" accept="application/json,.json" class="hidden">
     </div>
-    <p class="hint">Data jsou uložená jen v tomto zařízení. Zálohu si občas stáhni. Produkty můžeš zadat i na počítači (stejná adresa v prohlížeči), stáhnout zálohu a nahrát ji tady v telefonu — telefon zůstává hlavní, nahrání jen doplní/aktualizuje.</p>
-    <div class="field"><label>Základ aplikace (GitHub)</label>
-      <button class="btn solid" id="downloadSeed" style="margin-top:2px">Stáhnout data.json pro repozitář</button>
-      <button class="btn" id="pullRepo" style="margin-top:10px">Načíst data z repozitáře</button>
-    </div>
-    <p class="hint">„Stáhnout data.json" uloží celý tvůj katalog jako soubor <b>data.json</b>. Když ho nahraješ do kořene GitHub repozitáře (vedle index.html) a aktualizuješ appku, každá <b>nová</b> instalace odstartuje s tímhle katalogem. „Načíst data z repozitáře" stáhne data.json z repozitáře a doplní ho do tohoto zařízení.</p>
+    <p class="hint">Produkty jsou uložené jen v tomto zařízení. Do jiného je přeneseš zálohou: tady ji stáhni a tam nahraj.</p>
+    <details class="advanced"><summary>Pokročilé</summary>
+      <button class="btn solid" id="downloadSeed" style="margin-top:2px">Stáhnout výchozí katalog</button>
+      <button class="btn" id="pullRepo" style="margin-top:10px">Doplnit z výchozího katalogu</button>
+    <p class="hint">Výchozí katalog je soubor lactostop-data.json, se kterým aplikace začíná na novém zařízení. Doplnění z něj nic nemaže.</p></details>
   </div>
 </div>
 
@@ -594,11 +662,11 @@
     var html='<div class="list">';
     items.forEach(function(p){
       var b=bestPrice(p), sc=scoreFor(p.lactose), cat=catOf(p.category);
-      var thumb=p.image?'<img class="thumb" src="'+p.image+'" alt="">':'<div class="thumb">'+PLACE_ICON+'</div>';
+      var thumb=p.image?'<img class="thumb" loading="lazy" src="'+p.image+'" alt="">':'<div class="thumb letter" style="--cat:'+(cat?cat.color:'#8A8F98')+'" aria-hidden="true">'+esc((p.brand||p.name||'?').trim().charAt(0).toUpperCase())+'</div>';
       var scDot=sc?'<span class="score-dot" style="background:'+SCORES[sc].color+'">'+sc+'</span>':'';
-      var catDot=cat?'<span class="catdot" style="background:'+cat.color+'"></span>':'';
+      var catDot='';
       var sub=[]; if(p.brand) sub.push('<span class="cb-brand">'+esc(p.brand)+'</span>'); if(p.desc) sub.push(esc(p.desc));
-      var subHtml=sub.length?'<div class="carddesc">'+sub.join(' · ')+'</div>':'<div class="carddesc" style="color:var(--text-3)">bez popisu</div>';
+      var subHtml=sub.length?'<div class="carddesc">'+sub.join(' · ')+'</div>':'';
       var pu=b?per100Str(b.price,p.weight||null,p.unit||"g"):"";
       var price=b?('<div class="amt">'+money.format(b.price)+'</div><div class="where">'+esc(b.store)+'</div>'+(pu?'<div class="per100">'+pu+'</div>':'')):'<div class="none">— bez ceny</div>';
       html+='<button class="card" data-id="'+p.id+'"><div class="thumbwrap">'+thumb+scDot+'</div>'+
