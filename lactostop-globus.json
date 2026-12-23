@@ -1,0 +1,620 @@
+{
+"version": "2026-12-23",
+"store": "Globus",
+"items": [
+{
+"id": "p_seed004",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed004",
+"price": 19.9,
+"note": ""
+},
+{
+"id": "p_seed005",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed005",
+"price": 22.9,
+"note": ""
+},
+{
+"id": "p_seed076",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed076",
+"price": 49.9,
+"note": ""
+},
+{
+"id": "p_seed039",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed039",
+"price": 17.9,
+"note": ""
+},
+{
+"id": "p_seed075",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed075",
+"price": 32.9,
+"note": ""
+},
+{
+"id": "p_seed063",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed063",
+"price": 38.9,
+"note": ""
+},
+{
+"id": "p_seed062",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed062",
+"price": 34.9,
+"note": ""
+},
+{
+"id": "p_seed072",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed072",
+"price": 49.9,
+"note": ""
+},
+{
+"id": "p_seed040",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed040",
+"price": 31.9,
+"note": ""
+},
+{
+"id": "p_seed002",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed002",
+"price": 21.9,
+"note": ""
+},
+{
+"id": "p_seed093",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed093",
+"price": 19.9,
+"note": ""
+},
+{
+"id": "p_seed042",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed042",
+"price": 17.9,
+"note": ""
+},
+{
+"id": "p_seed071",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed071",
+"price": 36.9,
+"note": ""
+},
+{
+"id": "p_seed079",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed079",
+"price": 24.9,
+"note": ""
+},
+{
+"id": "p_seed074",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed074",
+"price": 44.9,
+"note": ""
+},
+{
+"id": "p_seed006",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed006",
+"price": 18.9,
+"note": ""
+},
+{
+"id": "p_seed047",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed047",
+"price": 42.9,
+"note": ""
+},
+{
+"id": "p_seed051",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed051",
+"price": 32.9,
+"note": ""
+},
+{
+"id": "p_globus31947",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_globus31947",
+"price": 16.9,
+"note": "",
+"new": {
+"name": "Jogurt řeckého typu bílý",
+"brand": "Zvolenský",
+"category": "jogurt",
+"weight": 125,
+"unit": "g"
+}
+},
+{
+"id": "p_kosik812078",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_kosik812078",
+"price": 19.9,
+"note": ""
+},
+{
+"id": "p_globus30369",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_globus30369",
+"price": 47.9,
+"note": "",
+"new": {
+"name": "Gouda 48% plátky bez laktózy",
+"brand": "Hochland",
+"category": "syr",
+"weight": 135,
+"unit": "g"
+}
+},
+{
+"id": "p_seed058",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed058",
+"price": 49.9,
+"note": ""
+},
+{
+"id": "p_seed061",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed061",
+"price": 59.9,
+"note": ""
+},
+{
+"id": "p_seed099",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed099",
+"price": 18.9,
+"note": ""
+},
+{
+"id": "p_globus64899",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_globus64899",
+"price": 46.9,
+"note": "",
+"new": {
+"name": "Radamer plátky",
+"brand": "Milkpol",
+"category": "syr",
+"weight": 135,
+"unit": "g"
+}
+},
+{
+"id": "p_seed003",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed003",
+"price": 36.9,
+"note": ""
+},
+{
+"id": "p_seed041",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed041",
+"price": 18.9,
+"note": ""
+},
+{
+"id": "p_rohlik1483450",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_rohlik1483450",
+"price": 34.9,
+"note": ""
+},
+{
+"id": "p_seed060",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed060",
+"price": 40.9,
+"note": ""
+},
+{
+"id": "p_rohlik1465124",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_rohlik1465124",
+"price": 79.9,
+"note": ""
+},
+{
+"id": "p_seed000",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed000",
+"price": 44.9,
+"note": ""
+},
+{
+"id": "p_globus29331",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_globus29331",
+"price": 54.9,
+"note": "",
+"new": {
+"name": "Smetanový sýr natur bez laktózy",
+"brand": "Arla",
+"category": "syr",
+"weight": 200,
+"unit": "g"
+}
+},
+{
+"id": "p_globus31922",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_globus31922",
+"price": 29.9,
+"note": "",
+"new": {
+"name": "JOP nápoj broskev a mango",
+"brand": "Zvolenský",
+"category": "napoj",
+"weight": 300,
+"unit": "g"
+}
+},
+{
+"id": "p_seed073",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed073",
+"price": 79.9,
+"note": ""
+},
+{
+"id": "p_seed048",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed048",
+"price": 51.9,
+"note": ""
+},
+{
+"id": "p_seed056",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed056",
+"price": 40.9,
+"note": ""
+},
+{
+"id": "p_globus78335",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_globus78335",
+"price": 36.9,
+"note": "",
+"new": {
+"name": "Smetana 30% bez laktózy trvanlivá",
+"brand": "Jeden Tag",
+"category": "smetana",
+"weight": 200,
+"unit": "g"
+}
+},
+{
+"id": "p_seed001",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed001",
+"price": 49.9,
+"note": ""
+},
+{
+"id": "p_rohlik1443106",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_rohlik1443106",
+"price": 35.9,
+"note": ""
+},
+{
+"id": "p_globus82793",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_globus82793",
+"price": 34.9,
+"note": "",
+"new": {
+"name": "Mozzarella bez laktózy",
+"brand": "Tami",
+"category": "syr",
+"weight": 120,
+"unit": "g"
+}
+},
+{
+"id": "p_seed050",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed050",
+"price": 69.9,
+"note": ""
+},
+{
+"id": "p_rohlik1460831",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_rohlik1460831",
+"price": 92.9,
+"note": ""
+},
+{
+"id": "p_globus79546",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_globus79546",
+"price": 59.9,
+"note": "akce",
+"new": {
+"name": "Rostlinné plátky s příchutí eidamu",
+"brand": "Violife",
+"category": "syr",
+"weight": 100,
+"unit": "g"
+}
+},
+{
+"id": "p_rohlik1465877",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_rohlik1465877",
+"price": 32.9,
+"note": ""
+},
+{
+"id": "p_rohlik1483359",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_rohlik1483359",
+"price": 72.9,
+"note": ""
+},
+{
+"id": "p_globus56343",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_globus56343",
+"price": 399.9,
+"note": "",
+"new": {
+"name": "Ghí XXL",
+"brand": "Váš Výběr",
+"category": "maslo",
+"weight": 1000,
+"unit": "ml"
+}
+},
+{
+"id": "p_seed068",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed068",
+"price": 42.9,
+"note": ""
+},
+{
+"id": "p_seed113",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed113",
+"price": 49.9,
+"note": ""
+},
+{
+"id": "p_globus29332",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_globus29332",
+"price": 54.9,
+"note": "",
+"new": {
+"name": "Smetanový sýr česnek a bylinky bez laktózy",
+"brand": "Arla",
+"category": "syr",
+"weight": 200,
+"unit": "g"
+}
+},
+{
+"id": "p_globus75826",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_globus75826",
+"price": 34.9,
+"note": "",
+"new": {
+"name": "Smetana do kávy 10%",
+"brand": "MinusL",
+"category": "smetana",
+"weight": 165,
+"unit": "g"
+}
+},
+{
+"id": "p_globus58583",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_globus58583",
+"price": 44.9,
+"note": "",
+"new": {
+"name": "Maasdamer 48% plátky bez laktózy",
+"brand": "Hochland",
+"category": "syr",
+"weight": 135,
+"unit": "g"
+}
+},
+{
+"id": "p_globus52903",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_globus52903",
+"price": 199.9,
+"note": "",
+"new": {
+"name": "Ghí",
+"brand": "Váš Výběr",
+"category": "maslo",
+"weight": 450,
+"unit": "ml"
+}
+},
+{
+"id": "p_seed059",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed059",
+"price": 44.9,
+"note": ""
+},
+{
+"id": "p_globus30396",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_globus30396",
+"price": 79.9,
+"note": "akce",
+"new": {
+"name": "Rostlinný blok řeckého typu",
+"brand": "Violife",
+"category": "syr",
+"weight": 200,
+"unit": "g"
+}
+},
+{
+"id": "p_seed114",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed114",
+"price": 44.9,
+"note": ""
+},
+{
+"id": "p_globus82784",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_globus82784",
+"price": 89.9,
+"note": "",
+"new": {
+"name": "Mascarpone",
+"brand": "MinusL",
+"category": "syr",
+"weight": 250,
+"unit": "g"
+}
+},
+{
+"id": "p_globus77697",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_globus77697",
+"price": 119.9,
+"note": "",
+"new": {
+"name": "BIO kokosové mléko sušené",
+"brand": "Allnature",
+"category": "ostatni",
+"weight": 200,
+"unit": "g"
+}
+},
+{
+"id": "p_globus75995",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_globus75995",
+"price": 17.9,
+"note": "",
+"new": {
+"name": "Almighurt Zero Mix",
+"brand": "Ehrmann",
+"category": "jogurt",
+"weight": 150,
+"unit": "g"
+}
+},
+{
+"id": "p_seed070",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed070",
+"price": 49.9,
+"note": ""
+},
+{
+"id": "p_seed069",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed069",
+"price": 42.9,
+"note": ""
+},
+{
+"id": "p_globus31949",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_globus31949",
+"price": 16.9,
+"note": "",
+"new": {
+"name": "Jogurt řeckého typu čoko kokos",
+"brand": "Zvolenský",
+"category": "jogurt",
+"weight": 125,
+"unit": "g"
+}
+},
+{
+"id": "p_seed049",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed049",
+"price": 56.9,
+"note": ""
+},
+{
+"id": "p_seed055",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed055",
+"price": 38.9,
+"note": ""
+},
+{
+"id": "p_rohlik1422333",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_rohlik1422333",
+"price": 21.9,
+"note": ""
+},
+{
+"id": "p_globus51080",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_globus51080",
+"price": 49.9,
+"note": "",
+"new": {
+"name": "Tvaroh jemný",
+"brand": "Moravia DeLacto",
+"category": "syr",
+"weight": 200,
+"unit": "g"
+}
+},
+{
+"id": "p_globus39484",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_globus39484",
+"price": 59.9,
+"note": "",
+"new": {
+"name": "Drink This vanilka",
+"brand": "Hungry",
+"category": "napoj",
+"weight": 500,
+"unit": "ml"
+}
+},
+{
+"id": "p_globus39485",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_globus39485",
+"price": 59.9,
+"note": "",
+"new": {
+"name": "Drink This jahoda",
+"brand": "Hungry",
+"category": "napoj",
+"weight": 500,
+"unit": "ml"
+}
+},
+{
+"id": "p_globus61153",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_globus61153",
+"price": 24.9,
+"note": "",
+"new": {
+"name": "Mléko bez laktózy trvanlivé 1,5%",
+"brand": "Jeden Tag",
+"category": "mleko",
+"weight": 1000,
+"unit": "ml"
+}
+},
+{
+"id": "p_globus61149",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_globus61149",
+"price": 29.9,
+"note": "",
+"new": {
+"name": "Mléko bez laktózy trvanlivé 3,5%",
+"brand": "Jeden Tag",
+"category": "mleko",
+"weight": 1000,
+"unit": "ml"
+}
+},
+{
+"id": "p_globus62453",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_globus62453",
+"price": 18.9,
+"note": "",
+"new": {
+"name": "Smetanový jogurt bílý",
+"brand": "Zvolenský",
+"category": "jogurt",
+"weight": 145,
+"unit": "g"
+}
+},
+{
+"id": "p_globus62457",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_globus62457",
+"price": 18.9,
+"note": "",
+"new": {
+"name": "Smetanový jogurt čokoláda",
+"brand": "Zvolenský",
+"category": "jogurt",
+"weight": 145,
+"unit": "g"
+}
+},
+{
+"id": "p_globus62455",
+"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_globus62455",
+"price": 18.9,
+"note": "",
+"new": {
+"name": "Smetanový jogurt jahoda",
+"brand": "Zvolenský",
+"category": "jogurt",
+"weight": 145,
+"unit": "g"
+}
+}
+]
+}

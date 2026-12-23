@@ -1147,6 +1147,13 @@
     catch(e){ banner("Načtení z repozitáře se nepodařilo."); }
   }
 
+  /* Obrázky z e-shopů jsou uložené v Supabase; starší odkazy na e-shop se přepíšou. */
+  async function moveImages(){
+    var base="https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/";
+    for(var i=0;i<products.length;i++){ var p=products[i];
+      if(p.image&&/^https:\/\/(www\.rohlik\.cz|static-new\.kosik\.cz)\//.test(p.image)){ p.image=base+p.id; try{ await storeSet(p.id,p); }catch(e){} } }
+  }
+
   /* Ceny a obrázky z e-shopů: doplní se jednou na každém zařízení. Vlastní fotky ani novější ceny nepřepíše. */
   async function applyCeny(file,key){
     try{
@@ -1286,6 +1293,8 @@
     await loadSeedIfEmpty();
     await applyCeny("lactostop-rohlik.json","rohlik");
     await applyCeny("lactostop-kosik.json","kosik");
+    await applyCeny("lactostop-globus.json","globus");
+    await moveImages();
     $("sortLabel").textContent=sortShortLabel(sortKey);
     paintScoreChips(); updateBasketBadge();
     if(_dbFail) banner("Ukládání v prohlížeči teď nejde — data se po zavření neuloží. Vypni anonymní režim nebo zkus jiný prohlížeč.");
