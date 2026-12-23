@@ -65,19 +65,6 @@
 "note": ""
 },
 {
-"id": "p_kaufland-starbucks-ledova-kava-skinny-latte-220",
-"image": null,
-"price": 79.9,
-"note": "",
-"new": {
-"name": "Ledová káva Skinny Latte",
-"brand": "Starbucks",
-"category": "napoj",
-"weight": 220,
-"unit": "ml"
-}
-},
-{
 "id": "p_seed051",
 "image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed051",
 "price": 28.9,
@@ -223,31 +210,6 @@
 "category": "smetana",
 "weight": 200,
 "unit": "g"
-}
-},
-{
-"id": "p_seed089",
-"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed089",
-"price": 33.9,
-"note": ""
-},
-{
-"id": "p_seed090",
-"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed090",
-"price": 52.9,
-"note": ""
-},
-{
-"id": "p_kaufland-k-free-cerstve-mleko-1-5-se-snizenym-obsahem-laktozy-1000",
-"image": null,
-"price": 31.9,
-"note": "",
-"new": {
-"name": "Čerstvé mléko 1,5% se sníženým obsahem laktózy",
-"brand": "K-Free",
-"category": "mleko",
-"weight": 1000,
-"unit": "ml"
 }
 },
 {

@@ -321,32 +321,6 @@
 }
 },
 {
-"id": "p_rohlik1423863",
-"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_rohlik1423863",
-"price": 59.9,
-"note": "akce",
-"new": {
-"name": "Choco coco rýžová kaše s kokosovým mlékem a kakaem",
-"brand": "Kasha",
-"category": "dezert",
-"weight": 200,
-"unit": "g"
-}
-},
-{
-"id": "p_rohlik1423866",
-"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_rohlik1423866",
-"price": 59.9,
-"note": "akce",
-"new": {
-"name": "Merry berry rýžová kaše s lesními plody",
-"brand": "Kasha",
-"category": "dezert",
-"weight": 200,
-"unit": "g"
-}
-},
-{
 "id": "p_seed073",
 "image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed073",
 "price": 86.5,
@@ -359,32 +333,6 @@
 "note": ""
 },
 {
-"id": "p_rohlik1436234",
-"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_rohlik1436234",
-"price": 64.9,
-"note": "akce",
-"new": {
-"name": "Protein rýžová kaše s čokoládou a banánem",
-"brand": "Kasha",
-"category": "dezert",
-"weight": 200,
-"unit": "g"
-}
-},
-{
-"id": "p_rohlik1436235",
-"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_rohlik1436235",
-"price": 64.9,
-"note": "akce",
-"new": {
-"name": "Protein rýžová kaše s lesním ovocem",
-"brand": "Kasha",
-"category": "dezert",
-"weight": 200,
-"unit": "g"
-}
-},
-{
 "id": "p_seed111",
 "image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed111",
 "price": 68.5,
@@ -394,18 +342,6 @@
 "id": "p_seed057",
 "image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed057",
 "price": 50.9,
-"note": ""
-},
-{
-"id": "p_seed009",
-"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed009",
-"price": 71.5,
-"note": ""
-},
-{
-"id": "p_seed008",
-"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed008",
-"price": 67.9,
 "note": ""
 },
 {
@@ -467,19 +403,6 @@
 }
 },
 {
-"id": "p_rohlik1439152",
-"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_rohlik1439152",
-"price": 28.36,
-"note": "akce",
-"new": {
-"name": "Čerstvé mléko plnotučné bez laktózy",
-"brand": "Farma Babina",
-"category": "mleko",
-"weight": 1000,
-"unit": "ml"
-}
-},
-{
 "id": "p_seed056",
 "image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed056",
 "price": 40.5,
@@ -509,19 +432,6 @@
 "image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed107",
 "price": 20.5,
 "note": ""
-},
-{
-"id": "p_rohlik1442120",
-"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_rohlik1442120",
-"price": 59.9,
-"note": "akce",
-"new": {
-"name": "Bananaple rýžová kaše s banány a jablky pro děti",
-"brand": "Kasha",
-"category": "dezert",
-"weight": 200,
-"unit": "g"
-}
 },
 {
 "id": "p_seed014",
@@ -562,12 +472,6 @@
 }
 },
 {
-"id": "p_seed002",
-"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed002",
-"price": 24.5,
-"note": ""
-},
-{
 "id": "p_seed003",
 "image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed003",
 "price": 47.9,
@@ -585,18 +489,6 @@
 "weight": 150,
 "unit": "g"
 }
-},
-{
-"id": "p_seed089",
-"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed089",
-"price": 55.9,
-"note": ""
-},
-{
-"id": "p_seed090",
-"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed090",
-"price": 55.9,
-"note": ""
 },
 {
 "id": "p_rohlik1462847",
@@ -709,32 +601,6 @@
 }
 },
 {
-"id": "p_rohlik1471935",
-"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_rohlik1471935",
-"price": 23.9,
-"note": "",
-"new": {
-"name": "Glazovaný čokoládový tofu snack",
-"brand": "Deary",
-"category": "dezert",
-"weight": 40,
-"unit": "g"
-}
-},
-{
-"id": "p_rohlik1472999",
-"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_rohlik1472999",
-"price": 42.9,
-"note": "",
-"new": {
-"name": "Slaný karamel bez laktózy",
-"brand": "Hell Ice Coffee",
-"category": "napoj",
-"weight": 250,
-"unit": "ml"
-}
-},
-{
 "id": "p_seed054",
 "image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed054",
 "price": 36.78,
@@ -757,37 +623,6 @@
 "category": "napoj",
 "weight": 400,
 "unit": "ml"
-}
-},
-{
-"id": "p_seed019",
-"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed019",
-"price": 124.9,
-"note": ""
-},
-{
-"id": "p_seed020",
-"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed020",
-"price": 124.9,
-"note": ""
-},
-{
-"id": "p_seed021",
-"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed021",
-"price": 124.9,
-"note": ""
-},
-{
-"id": "p_rohlik1475338",
-"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_rohlik1475338",
-"price": 23.9,
-"note": "",
-"new": {
-"name": "Glazovaný vanilkový tofu snack",
-"brand": "Deary",
-"category": "dezert",
-"weight": 40,
-"unit": "g"
 }
 },
 {

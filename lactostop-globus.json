@@ -57,12 +57,6 @@
 "note": ""
 },
 {
-"id": "p_seed002",
-"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed002",
-"price": 21.9,
-"note": ""
-},
-{
 "id": "p_seed093",
 "image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed093",
 "price": 19.9,
@@ -304,19 +298,6 @@
 "note": ""
 },
 {
-"id": "p_globus79546",
-"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_globus79546",
-"price": 59.9,
-"note": "akce",
-"new": {
-"name": "Rostlinné plátky s příchutí eidamu",
-"brand": "Violife",
-"category": "syr",
-"weight": 100,
-"unit": "g"
-}
-},
-{
 "id": "p_rohlik1465877",
 "image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_rohlik1465877",
 "price": 32.9,
@@ -412,19 +393,6 @@
 "note": ""
 },
 {
-"id": "p_globus30396",
-"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_globus30396",
-"price": 79.9,
-"note": "akce",
-"new": {
-"name": "Rostlinný blok řeckého typu",
-"brand": "Violife",
-"category": "syr",
-"weight": 200,
-"unit": "g"
-}
-},
-{
 "id": "p_seed114",
 "image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_seed114",
 "price": 44.9,
@@ -440,19 +408,6 @@
 "brand": "MinusL",
 "category": "syr",
 "weight": 250,
-"unit": "g"
-}
-},
-{
-"id": "p_globus77697",
-"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_globus77697",
-"price": 119.9,
-"note": "",
-"new": {
-"name": "BIO kokosové mléko sušené",
-"brand": "Allnature",
-"category": "ostatni",
-"weight": 200,
 "unit": "g"
 }
 },
@@ -523,32 +478,6 @@
 "category": "syr",
 "weight": 200,
 "unit": "g"
-}
-},
-{
-"id": "p_globus39484",
-"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_globus39484",
-"price": 59.9,
-"note": "",
-"new": {
-"name": "Drink This vanilka",
-"brand": "Hungry",
-"category": "napoj",
-"weight": 500,
-"unit": "ml"
-}
-},
-{
-"id": "p_globus39485",
-"image": "https://gytlowxithgdyihzwzly.supabase.co/storage/v1/object/public/potraviny/p_globus39485",
-"price": 59.9,
-"note": "",
-"new": {
-"name": "Drink This jahoda",
-"brand": "Hungry",
-"category": "napoj",
-"weight": 500,
-"unit": "ml"
 }
 },
 {
