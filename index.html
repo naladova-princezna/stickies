@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=61">
-  <link rel="stylesheet" href="board.css?v=85">
+  <link rel="stylesheet" href="board.css?v=94">
   <link rel="stylesheet" href="apple.css?v=85">
 <link rel="stylesheet" href="dark.css?v=85">
 </head>
@@ -173,7 +173,7 @@
             <div class="app-headrow">
               <h1 id="h-vision">Vision board</h1>
               <div class="app-acts">
-                <button id="vision-more" class="round-btn" type="button" aria-label="Zobrazení a tapeta" aria-haspopup="dialog">⋯</button>
+                <button id="vision-more" class="round-btn" type="button" aria-label="Stáhnout jako tapetu" aria-haspopup="dialog">⋯</button>
                 <button id="vision-add" class="vision-add" type="button"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Přidat sen</button>
               </div>
             </div>
@@ -477,11 +477,7 @@
 
   <dialog id="vision-menu" aria-labelledby="vmenu-title">
     <div class="vmenu">
-      <div class="dlg-head"><h2 id="vmenu-title">Zobrazení</h2><button type="button" class="vmenu-ok" data-close>Hotovo</button></div>
-      <div id="vision-layout" class="app-seg" role="group" aria-label="Rozložení">
-        <button type="button" class="board-chip" data-v="collage" aria-pressed="true">Koláž</button>
-        <button type="button" class="board-chip" data-v="grid" aria-pressed="false">Mřížka</button>
-      </div>
+      <div class="dlg-head"><h2 id="vmenu-title">Tapeta</h2><button type="button" class="vmenu-ok" data-close>Hotovo</button></div>
       <h3>Uložit jako tapetu</h3>
       <div id="vision-export" class="vmenu-list">
         <button type="button" data-size="phone">Do mobilu</button>
@@ -785,6 +781,6 @@
   <script src="cloud.js?v=48"></script>
   <script src="plan.js?v=44"></script>
   <script src="stats.js?v=44"></script>
-  <script src="app.js?v=85"></script>
+  <script src="app.js?v=94"></script>
 </body>
 </html>
