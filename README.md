@@ -180,7 +180,8 @@ Stránka `ucim.html` (+ `ucim.js`, `ucim.css`, `ucim-read.js`, `ucim-logic.js`),
 - **Úvodní obrazovka**: každý předmět je karta s náhledem jeho vesničky. Kytka (okvětní lístek = kapitola) zůstává uprostřed mapy a po kole zkoušení.
 - **Mapa**: barevné bubliny, vždy jen jedna úroveň. Do větve se klepnutím zanoříš, list se klepnutím odškrtne.
 - **Vesnička**: každý předmět má vlastní 3D ostrov (`ucim-village.js`, three.js v `vendor/`, MIT) v jedné ze čtyř barev. Každá naučená věc v předmětu je jeden kámen pro jeho ostrov. Zboření kameny vrátí, smazání předmětu smaže i vesničku (jde vrátit tlačítkem Zpět). Stav je ve sloupci `learn_maps.village`.
-- **Vyzkoušej mě**: kolo pěti náhodných neumených věcí z místa, kde zrovna jsi. Bez bodů, levelů a odznaků.
+- **Hra** (`ucim-game.js`): denní kruh, ocenění s oslavou, bonusové kameny (+1 za každou pátou úlohu, +3 za splněný den, `plan.hit`) a hodnost ostrova od Tábořiště po Město podle počtu staveb. Žádná série, která se po vynechaném dni shodí.
+- **Vyzkoušej mě**: kolo pěti náhodných neumených věcí z místa, kde zrovna jsi. 
 - **Plán do zkoušky** (`ucim-plan.js`): zadáš datum, appka každý den rozdělí zbylé úlohy mezi zbývající dny. Vynechaný den ani napočítaná rezerva se neukládají jako dluh, jen se změní dávka. Den jde označit jako volno. Kapitola s „nanečisto“ v názvu se nechá na poslední dny (výchozí 3), kapitola začínající „Navíc“ přijde až po všem ostatním. Ostatní kapitoly se v dávce střídají. Stav je ve sloupci `learn_maps.plan`.
 - **Nahrát materiál** (PDF, DOCX, PPTX, TXT, MD): čte se v prohlížeči, bez AI a bez placeného API. Bere záložky PDF, nadpisy, snímky a řádky začínající Definice, Věta, Lemma apod. Skeny a fotky nepřečte.
 - **Přes Claude**: zkopíruje zadání, v chatu s Claudem přiložíš materiál a odpověď vložíš zpět. Běží v rámci předplatného.

@@ -188,3 +188,42 @@ dialog ol{padding-left:20px}
 .days .off{background:none;border:2px dashed var(--line)}
 .days .now{border-color:var(--accent)}
 .days .past{opacity:.6}
+
+/* hra */
+.today{display:flex;align-items:center;gap:18px}
+.today > div{display:grid;gap:4px;min-width:0}
+.today small{color:var(--muted)}
+.dayring{width:128px;height:128px;flex:none}
+.dayring .track{fill:none;stroke:color-mix(in srgb,#34c759 18%,var(--surface));stroke-width:14}
+.dayring .arc{fill:none;stroke:url(#rg);stroke-width:14;stroke-linecap:round;animation:draw 1s cubic-bezier(.2,.8,.2,1) both}
+.dayring.closed{filter:drop-shadow(0 0 10px #34c75988)}
+.dayring text{text-anchor:middle;fill:var(--text)}
+.dayring .big{font-size:26px;font-weight:700}
+.dayring .small{font-size:13px;fill:var(--muted)}
+@keyframes draw{from{stroke-dasharray:0 100}}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.chip{display:grid;justify-items:center;text-align:center;padding:10px 4px;border-radius:20px;background:var(--bg);min-width:0}
+.chip b{font-size:22px;font-weight:700}
+.chip small{color:var(--muted);font-size:12px}
+.shelf{margin:18px 0;padding:18px 16px;border-radius:28px;background:var(--surface);min-width:0}
+.shelf h2{margin:0;font-size:22px}
+.medals{display:flex;gap:6px;overflow-x:auto;padding:14px 0 4px;min-width:0}
+.award{flex:none;width:84px;display:grid;justify-items:center;align-content:start;gap:8px;border:0;background:none;color:var(--text);padding:0}
+.award small{font-size:12px;line-height:1.2;text-align:center}
+.medal{width:64px;height:64px;flex:none;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 30% 22%,#fff9 0 8%,transparent 40%),linear-gradient(150deg,hsl(var(--h) 90% 66%),hsl(calc(var(--h) + 40) 75% 42%));box-shadow:inset 0 0 0 3px #ffffff66,inset 0 -6px 10px #0003,0 6px 14px hsl(var(--h) 70% 40% / .35);color:#fff}
+.medal b{font-size:22px;font-weight:800;text-shadow:0 1px 3px #0006}
+.medal.locked{background:conic-gradient(hsl(var(--h) 70% 52%) calc(var(--p) * 1%),var(--line) 0);box-shadow:none;color:var(--muted)}
+.medal.locked b{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:var(--surface);text-shadow:none}
+.medal.big{width:132px;height:132px;animation:flip .9s cubic-bezier(.2,1.4,.4,1) both}
+.medal.big b{font-size:52px}
+@keyframes flip{from{transform:perspective(500px) rotateY(-270deg) scale(.3);opacity:0}}
+#party{text-align:center;padding:30px 22px 22px;border-radius:36px;width:min(380px,calc(100vw - 32px))}
+#party::backdrop{background:#000a;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#party .medal.big{margin:0 auto 6px}
+#party h2{margin:12px 0 4px;font-size:26px}
+#party p{margin:6px 0;color:var(--muted)}
+#party .also{display:flex;align-items:center;justify-content:center;gap:10px}
+#party .also .medal{width:40px;height:40px}
+#party .also .medal b{font-size:14px}
+#party .gain{font-size:22px;font-weight:700;color:var(--text)}
+#party .row{justify-content:center;margin-top:16px}

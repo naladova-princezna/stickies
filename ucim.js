@@ -3,7 +3,7 @@
 (function () {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  const L = window.UcimLogic, P = window.UcimPlan;
+  const L = window.UcimLogic, P = window.UcimPlan, G = window.UcimGame;
   const PROMPT = "V příloze je studijní materiál. Udělej z něj osnovu toho, co musím umět ke zkoušce. Napiš jen osnovu, bez úvodu a závěru: kapitoly jako nadpisy „## název“, pod nimi témata jako odrážky „- “, podrobnosti jako odsazené odrážky (dvě mezery). Každá nejnižší odrážka je jedna konkrétní věc, kterou jde odškrtnout (např. „umím definovat…“, „umím dokázat…“, „umím sestrojit…“), nejvýš 12 slov. Nic nevynechej a nic si nevymýšlej.";
 
   let maps = [], cur = null, view = "map";
@@ -142,15 +142,16 @@
 
   /* ---------- odškrtávání ---------- */
   function toggle(node, from) {
-    const before = L.leaves(node).map((x) => [x, x.d]);
+    const map = cur, before = L.leaves(node).map((x) => [x, x.d]);
     const c = L.count([node]), val = c.done !== c.all;
-    const fullBefore = fullCount(cur.tree);
+    const fullBefore = fullCount(map.tree), had = snapshotGame(map);
     const at = from && from.getBoundingClientRect();
-    L.mark(node, val); save(cur); render();
-    const got = L.count([node]).done - before.filter(([, d]) => d).length;
-    if (got > 0 && before.length === 1) toast(`+1 kámen do vesničky (máš ${stones(cur)}).`);
-    if (val) burst(at && { getBoundingClientRect: () => at }, fullCount(cur.tree) > fullBefore);
-    if (before.length > 1) toast(val ? `Odškrtnuto ${before.length} položek${got > 0 ? `, +${got} ${stoneWord(got)}` : ""}.` : "Odškrtnutí zrušeno.", () => { before.forEach(([x, d]) => { if (d) x.d = true; else delete x.d; }); save(cur); });
+    L.mark(node, val); save(map); render(); planState(map);
+    const got = stones(map) - had.stones;
+    if (got > 0 && before.length === 1) toast(`+${got} ${stoneWord(got)} do vesničky (máš ${stones(map)}).`);
+    if (val) burst(at && { getBoundingClientRect: () => at }, fullCount(map.tree) > fullBefore);
+    if (before.length > 1) toast(val ? `Odškrtnuto ${before.length} položek${got > 0 ? `, +${got} ${stoneWord(got)}` : ""}.` : "Odškrtnutí zrušeno.", () => { before.forEach(([x, d]) => { if (d) x.d = true; else delete x.d; }); save(map); });
+    if (val) celebrate(map, had);
   }
   const fullCount = (nodes) => nodes.reduce((s, n) => s + (n.c.length ? fullCount(n.c) + (L.count([n]).done === L.count([n]).all ? 1 : 0) : 0), 0);
   function check(node, key) {
@@ -202,7 +203,7 @@
   const previews = new Map();
   const price = (k) => (V.SHOP.find((x) => x[0] === k) || [0, 0, 0])[2];
   const built = (map) => (Array.isArray(map.village) ? map.village : (map.village = []));
-  const stones = (map) => L.count(map.tree).done - built(map).reduce((s, b) => s + price(b.k), 0);
+  const stones = (map) => { const done = L.count(map.tree).done; return done + G.bonus(done, map.plan) - built(map).reduce((s, b) => s + price(b.k), 0); };
   const stoneWord = (n) => (Math.abs(n) === 1 ? "kámen" : Math.abs(n) >= 2 && Math.abs(n) <= 4 ? "kameny" : "kamenů");
   /* Barva ostrova se odvodí z id, ať jde předměty rozeznat. */
   const theme = (map) => [...String(map.id)].reduce((s, ch) => s + ch.charCodeAt(0), 0) % V.THEMES;
@@ -225,7 +226,7 @@
   function villageCard(map) {
     const img = villageImg(map);
     return el("a", { class: "vcard", href: "#" + map.id + "/vesnice" },
-      el("span", { class: "vtext" }, el("strong", {}, "Vesnička"), el("span", { class: "pill" }, `◆ ${stones(map)} ${stoneWord(stones(map))}`), el("small", {}, goal(map))),
+      el("span", { class: "vtext" }, el("strong", {}, G.rank(built(map).length).name), el("span", { class: "pill" }, `◆ ${stones(map)} ${stoneWord(stones(map))}`), el("small", {}, goal(map))),
       img, el("span", { class: "go-round", "aria-hidden": "true" }, "→"));
   }
   /* Obrazovka vesničky se staví jednou, potom se jen aktualizuje, aby 3D neblikalo. */
@@ -252,8 +253,9 @@
   function updateVillage(hint) {
     const count = $("vcount"); if (!count || !cur) return;
     const have = stones(cur);
-    count.textContent = `◆ ${have} ${stoneWord(have)}`;
-    $("vhint").textContent = hint || (chosen ? "Klepni na svítící políčko." : have < 0 ? "Odškrtnutí ubylo, stavby zůstávají." : goal(cur) || "Za každou naučenou věc dostaneš kámen.");
+    const r = G.rank(built(cur).length);
+    count.textContent = `◆ ${have} · ${r.name}`;
+    $("vhint").textContent = hint || (chosen ? "Klepni na svítící políčko." : have < 0 ? "Odškrtnutí ubylo, stavby zůstávají." : goal(cur) || "Za každou naučenou věc dostaneš kámen.") + (!hint && !chosen && r.next ? ` Do stupně ${r.next} chybí ${r.missing} ${r.missing === 1 ? "stavba" : r.missing < 5 ? "stavby" : "staveb"}.` : "");
     $("vshop").replaceChildren(...V.SHOP.map(([k, name, cost]) => el("button", {
       type: "button", class: "item", "aria-pressed": String(chosen === k), disabled: cost > have, "data-k": "shop:" + k,
       "aria-label": `${name}, ${cost} ${stoneWord(cost)}`,
@@ -264,7 +266,11 @@
   function place(tile) {
     if (!chosen || price(chosen) > stones(cur)) return;
     const b = { k: chosen, x: tile.x, y: tile.y };
-    built(cur).push(b); chosen = null; save(cur); scene?.pick(false); scene?.refresh(b); updateVillage("Postaveno.");
+    const had = G.rank(built(cur).length).name;
+    built(cur).push(b); chosen = null; save(cur); scene?.pick(false); scene?.refresh(b);
+    const now = G.rank(built(cur).length).name;
+    updateVillage(now !== had ? `Povýšeno: z tvého ostrova je ${now}.` : "Postaveno.");
+    if (now !== had) burst($("vcount"), true);
   }
   function tapped(tile, picking) {
     if (picking) { if (tile) place(tile); return; }
@@ -272,6 +278,53 @@
     const name = V.SHOP.find((x) => x[0] === b.k)[1];
     updateVillage(name);
     $("vact").replaceChildren(btn(`Zbořit (vrátí ◆ ${price(b.k)})`, () => { built(map).splice(built(map).indexOf(b), 1); save(map); scene?.refresh(); updateVillage("Zbořeno, kameny máš zpátky."); }), btn("Nechat", () => updateVillage()));
+  }
+
+  /* ---------- hra: kruh dne, ocenění, oslava ---------- */
+  const snapshotGame = (map) => ({ stones: stones(map), medals: new Set(G.medals(map).filter((m) => m.got).map((m) => m.id)), hit: !!map.plan?.hit?.[today()] });
+  const medal = (m, size) => el("span", { class: "medal" + (m.got ? "" : " locked") + (size ? " big" : ""), style: `--h:${m.hue};--p:${Math.round((m.have / m.need) * 100)}`, "aria-hidden": "true" }, el("b", {}, m.sign));
+  function celebrate(map, had) {
+    const fresh = G.medals(map).filter((m) => m.got && !had.medals.has(m.id));
+    const day = !had.hit && !!map.plan?.hit?.[today()];
+    if (!fresh.length && !day) return;
+    const main = day ? { sign: "✓", hue: 130, got: true, have: 1, need: 1 } : fresh[0];
+    const gain = stones(map) - had.stones;
+    const box = $("party");
+    box.replaceChildren(
+      medal(main, true),
+      el("h2", {}, day ? "Denní kruh uzavřený" : fresh[0].name),
+      el("p", {}, day ? "Dnešní dávka je celá. +3 bonusové kameny." : fresh[0].how + ". Splněno."),
+      ...fresh.filter((m) => day || m !== main).map((m) => el("p", { class: "also" }, medal(m), el("span", {}, "Nové ocenění: " + m.name))),
+      gain > 0 ? el("p", { class: "gain" }, `◆ +${gain} ${stoneWord(gain)}`) : null,
+      el("div", { class: "row" }, el("a", { class: "btn", href: "#" + map.id + "/vesnice", on: () => box.close() }, "Postavit ve vesničce"), btn("Pokračovat", () => box.close(), "btn primary")));
+    if (!box.open) box.showModal();
+    burst(box.firstElementChild, true, box); // konfety musí být uvnitř dialogu, jinak je překryje
+  }
+  function ring(done, quota, label) {
+    const share = quota ? Math.min(1, done / quota) : 1;
+    const root = svg("svg", { viewBox: "0 0 120 120", class: "dayring" + (share >= 1 ? " closed" : ""), role: "img", "aria-label": label });
+    const grad = svg("linearGradient", { id: "rg", x1: "0", y1: "0", x2: "1", y2: "1" }, svg("stop", { offset: "0", "stop-color": "#30d5c8" }), svg("stop", { offset: "1", "stop-color": "#34c759" }));
+    const big = svg("text", { x: "60", y: "62", class: "big" }); big.textContent = quota ? `${done}/${quota}` : "☾";
+    const small = svg("text", { x: "60", y: "82", class: "small" }); small.textContent = quota ? "dnes" : "volno";
+    root.append(svg("defs", {}, grad), svg("circle", { cx: "60", cy: "60", r: "50", class: "track" }),
+      svg("circle", { cx: "60", cy: "60", r: "50", class: "arc", pathLength: "100", "stroke-dasharray": `${share * 100} 100`, visibility: share ? "visible" : "hidden", transform: "rotate(-90 60 60)" }), big, small);
+    return root;
+  }
+  function stats(map, v) {
+    const chip = (value, label) => el("span", { class: "chip" }, el("b", {}, value), el("small", {}, label));
+    const n = Object.keys(map.plan.log || {}).length;
+    return el("div", { class: "chips" },
+      chip(String(v.days), v.days === 1 ? "den do zkoušky" : v.days >= 2 && v.days <= 4 ? "dny do zkoušky" : "dní do zkoušky"),
+      chip("◆ " + stones(map), stoneWord(stones(map))),
+      chip(String(n), n === 1 ? "den u stolu" : n >= 2 && n <= 4 ? "dny u stolu" : "dní u stolu"));
+  }
+  function shelf(map) {
+    const list = G.medals(map), got = list.filter((m) => m.got).length;
+    return el("section", { class: "shelf", "aria-label": "Ocenění" },
+      el("div", { class: "phead" }, el("h2", {}, "Ocenění"), el("small", {}, `${got} z ${list.length}`)),
+      el("div", { class: "medals" }, ...list.sort((a, b) => b.got - a.got || b.have / b.need - a.have / a.need).map((m, i) =>
+        el("button", { type: "button", class: "award", "data-k": "m" + i, "aria-label": `${m.name}: ${m.how}, ${m.got ? "získáno" : `${m.have} z ${m.need}`}`, on: () => toast(`${m.name}: ${m.how}. ${m.got ? "Máš." : `Zatím ${m.have} z ${m.need}.`}`) },
+          medal(m), el("small", {}, m.name)))));
   }
 
   /* ---------- plán do zkoušky ---------- */
@@ -282,7 +335,7 @@
   function planState(map) {
     if (!map.plan?.exam) return null;
     const v = P.view(map.tree, map.plan, today());
-    if (v.changed) save(map);
+    if (G.mark(map.plan, v, today()) || v.changed) save(map);
     return v;
   }
   function editPlan(map) {
@@ -320,8 +373,9 @@
       on: () => dayOff(map, d.date),
     }, el("small", {}, day(d.date)), el("b", {}, d.exam ? "★" : d.done ? String(d.done) : d.off ? "–" : "·"))));
     return el("section", { class: "plan", "aria-label": "Plán do zkoušky" },
-      el("div", { class: "phead" }, el("h2", {}, head), el("small", {}, `Zkouška ${day(map.plan.exam)} · ${v.days === 1 ? "zítra" : `za ${v.days} ${v.days >= 2 && v.days <= 4 ? "dny" : "dní"}`}`)),
-      v.quota ? bar({ done: Math.min(v.done, v.quota), all: v.quota }) : null,
+      el("div", { class: "today" }, ring(v.done, v.quota, head), el("div", {}, el("h2", {}, head), el("small", {}, `Zkouška ${day(map.plan.exam)}`),
+        v.quota && !complete ? el("small", {}, `Ještě ${v.quota - v.done} a kruh se uzavře (+3 ◆)`) : null)),
+      stats(map, v),
       rows.length ? el("ul", {}, ...rows) : null,
       left && v.ifNot ? el("p", { class: "hint" }, v.off || complete ? `Zítra vyjde ${v.ifNot} ${tasks(v.ifNot)}.` : `Zítra vyjde ${v.ifDone} ${tasks(v.ifDone)}, když dnešek dáš celý. Jinak ${v.ifNot}.`) : null,
       strip,
@@ -413,7 +467,7 @@
   addEventListener("resize", layout);
 
   /* ---------- oslava: lístečky z místa, kam jsi klepla ---------- */
-  function burst(from, many) {
+  function burst(from, many, into = document.body) {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches || !from) return;
     const r = from.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
     for (let i = 0; i < (many ? 36 : 10); i++) {
@@ -421,7 +475,7 @@
       const a = Math.random() * Math.PI * 2, d = (many ? 90 : 40) + Math.random() * (many ? 150 : 40);
       s.style.cssText = `left:${x}px;top:${y}px;--x:${Math.cos(a) * d}px;--y:${Math.sin(a) * d}px;--h:${HUES[i % HUES.length]};--r:${Math.random() * 540}deg`;
       s.addEventListener("animationend", () => s.remove());
-      document.body.append(s);
+      into.append(s);
     }
   }
 
@@ -445,8 +499,10 @@
         el("div", { class: "row" }, unknown(walk(quiz.map, spot).nodes).length ? btn("Další kolo", () => startQuiz(quiz.map), "btn primary") : null, btn("Zpět na mapu", stop), el("a", { class: "btn", href: "#" + quiz.map.id + "/vesnice" }, "Do vesničky")))];
     }
     const answer = (good, from) => {
+      const had = good && snapshotGame(quiz.map);
       if (good) { card.node.d = true; quiz.ok++; save(quiz.map); burst(from, false); }
-      quiz.at++; render();
+      const map = quiz.map; quiz.at++; render();
+      if (good) { planState(map); celebrate(map, had); }
     };
     return [dots, el("div", { class: "flash", style: "--h:" + hue(at) },
         el("small", {}, card.path.join(" › ")), el("strong", {}, card.node.t), el("p", {}, "Vysvětli to nahlas, jako bys to říkala u tabule.")),
@@ -461,7 +517,7 @@
     const seg = (val, text) => el("button", { type: "button", "aria-pressed": String(view === val), on: () => { view = val; entered = ""; try { localStorage.setItem("stickies:ucim:view2", val); } catch { /* nic */ } render(); } }, text);
     const left = unknown(view === "map" ? walk(map, spot).nodes : map.tree).length;
     return [
-      el("p", { class: "meta" }, `${c.done} z ${c.all} umíš · ${pct(c)} %`), bar(c), spot.length ? null : planCard(map), spot.length ? null : villageCard(map),
+      el("p", { class: "meta" }, `${c.done} z ${c.all} umíš · ${pct(c)} %`), bar(c), spot.length ? null : planCard(map), spot.length ? null : villageCard(map), spot.length ? null : shelf(map),
       el("div", { class: "row tools" }, left ? btn(`Vyzkoušej mě (${Math.min(5, left)})`, () => startQuiz(map), "btn primary") : null,
         el("div", { class: "seg", role: "group", "aria-label": "Zobrazení" }, seg("map", "Mapa"), seg("list", "Seznam"))),
       ...(view === "map" ? bubbles(map) : [el("div", { class: "list" }, el("ul", {}, ...map.tree.map((n, i) => branch(n, "n" + i, 0))))]),
