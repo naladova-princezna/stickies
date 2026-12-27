@@ -210,14 +210,20 @@
     const have = stones(map), next = V.SHOP.find((x) => x[2] > have);
     return have > 0 && !next ? "Můžeš postavit cokoliv." : next ? `Ještě ${next[2] - have} ${stoneWord(next[2] - have)} na: ${next[1]}` : "";
   }
-  function villageCard(map) {
+  /* Obrázek ostrova: použije se na úvodní kartě i u vesničky v předmětu. */
+  function villageImg(map) {
     const img = el("img", { alt: "", "data-map": map.id, src: previews.get(map.id)?.url || "data:image/gif;base64,R0lGODlhAQABAAAAACw=" });
     const key = JSON.stringify(built(map));
     if (previews.get(map.id)?.key !== key) {
       const entry = { key, url: previews.get(map.id)?.url || "" };
       previews.set(map.id, entry);
-      V.snapshot(built(map), theme(map)).then((u) => { entry.url = u; const i = document.querySelector(`.vcard img[data-map="${map.id}"]`); if (i) i.src = u; }).catch(() => previews.delete(map.id));
+      V.snapshot(built(map), theme(map)).then((u) => { entry.url = u; document.querySelectorAll(`img[data-map="${map.id}"]`).forEach((i) => { i.src = u; }); })
+        .catch(() => { previews.delete(map.id); document.querySelectorAll(`.plot img[data-map="${map.id}"]`).forEach((i) => i.replaceWith(flower(map.tree, 108))); }); // bez 3D zůstane kytka
     }
+    return img;
+  }
+  function villageCard(map) {
+    const img = villageImg(map);
     return el("a", { class: "vcard", href: "#" + map.id + "/vesnice" },
       el("span", { class: "vtext" }, el("strong", {}, "Vesnička"), el("span", { class: "pill" }, `◆ ${stones(map)} ${stoneWord(stones(map))}`), el("small", {}, goal(map))),
       img, el("span", { class: "go-round", "aria-hidden": "true" }, "→"));
@@ -337,7 +343,7 @@
       const now = !p || p.over ? "" : p.off ? " · dnes volno" : ` · dnes ${Math.min(p.done, p.quota)}/${p.quota}`;
       return el("a", { class: "plot tint" + (i % 4), href: "#" + m.id },
         el("span", { class: "ptext" }, el("small", {}, `${c.done} z ${c.all} umíš · ◆ ${stones(m)}${now}`), el("strong", {}, m.title)),
-        flower(m.tree, 108),
+        villageImg(m),
         el("span", { class: "go-round ring-p", style: `--p:${pct(c)}`, "aria-hidden": "true" }, el("i", {}, "→")));
     }))] : [el("h2", { class: "start" }, "Přidej první předmět")]), actions, help].filter(Boolean);
   }
