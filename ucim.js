@@ -8,7 +8,7 @@
 
   let maps = [], cur = null, view = "map";
   const closed = new WeakSet();
-  try { view = localStorage.getItem("stickies:ucim:view") || (matchMedia("(max-width:700px)").matches ? "list" : "map"); } catch { /* bez úložiště */ }
+  try { view = localStorage.getItem("stickies:ucim:view2") || "map"; } catch { /* bez úložiště */ }
 
   const rest = (path, opts) => StickiesCloud.rest("/rest/v1/learn_maps" + path, opts);
   function el(tag, attrs, ...kids) {
@@ -141,15 +141,19 @@
   }
 
   /* ---------- odškrtávání ---------- */
-  function toggle(node) {
+  function toggle(node, from) {
     const before = L.leaves(node).map((x) => [x, x.d]);
     const c = L.count([node]), val = c.done !== c.all;
+    const fullBefore = fullCount(cur.tree);
+    const at = from && from.getBoundingClientRect();
     L.mark(node, val); save(cur); render();
+    if (val) burst(at && { getBoundingClientRect: () => at }, fullCount(cur.tree) > fullBefore);
     if (before.length > 1) toast(val ? `Odškrtnuto ${before.length} položek.` : "Odškrtnutí zrušeno.", () => { before.forEach(([x, d]) => { if (d) x.d = true; else delete x.d; }); save(cur); });
   }
+  const fullCount = (nodes) => nodes.reduce((s, n) => s + (n.c.length ? fullCount(n.c) + (L.count([n]).done === L.count([n]).all ? 1 : 0) : 0), 0);
   function check(node, key) {
     const c = L.count([node]), state = c.done === c.all ? "true" : c.done ? "mixed" : "false";
-    return el("button", { type: "button", class: "check", role: "checkbox", "aria-checked": state, "aria-label": "Umím: " + node.t, "data-k": key, on: () => toggle(node) });
+    return el("button", { type: "button", class: "check", role: "checkbox", "aria-checked": state, "aria-label": "Umím: " + node.t, "data-k": key, on: (e) => toggle(node, e.currentTarget) });
   }
   function branch(node, key, depth) {
     const kids = node.c || [], c = L.count([node]);
@@ -166,55 +170,178 @@
       kids.length && !shut ? el("ul", {}, ...kids.map((k, i) => branch(k, key + "." + i, depth + 1))) : null);
   }
 
+  /* ---------- kytka: okvětní lístek = kapitola, vybarvuje se podle toho, co umíš ---------- */
+  const HUES = [174, 262, 338, 28, 210, 130, 48, 300];
+  const hue = (i) => HUES[i % HUES.length];
+  const NS = "http://www.w3.org/2000/svg";
+  function svg(tag, attrs, ...kids) {
+    const e = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs || {})) e.setAttribute(k, v);
+    e.append(...kids); return e;
+  }
+  function flower(tree, size) {
+    const list = tree.slice(0, 12), n = Math.max(list.length, 1), c = L.count(tree);
+    const petal = "M0 -9C13 -18 15 -40 0 -46C-15 -40 -13 -18 0 -9Z";
+    const root = svg("svg", { viewBox: "-50 -50 100 100", width: size, height: size, class: "flower", "aria-hidden": "true" });
+    list.forEach((node, i) => {
+      const k = L.count([node]), share = k.all ? k.done / k.all : 0;
+      const g = svg("g", { transform: `rotate(${(360 / Math.max(n, 5)) * i})`, style: `--h:${hue(i)}` });
+      g.append(svg("path", { d: petal, class: "petal" }));
+      if (share) g.append(svg("path", { d: petal, class: "petal full", transform: `translate(0 -9) scale(${0.35 + 0.65 * share}) translate(0 9)` }));
+      root.append(g);
+    });
+    root.append(svg("circle", { r: "12", class: "core" + (c.all && c.done === c.all ? " bloom" : "") }));
+    return root;
+  }
+
   /* ---------- obrazovky ---------- */
   function renderHome() {
     $("title").textContent = "Učení"; $("back").textContent = "‹ Aplikace"; document.body.classList.remove("wide");
-    return [
-      el("div", { class: "row" }, btn("Nahrát materiál", () => pick(null), "btn primary"), btn("Přes Claude", () => viaClaude(null))),
-      el("p", { class: "hint" }, "Nahrát: appka sama vytáhne kapitoly, definice a věty z PDF, DOCX, PPTX nebo textu. Přes Claude: chytřejší osnova „co umět“, i ze skenů a fotek."),
-      ...maps.map((m) => {
-        const c = L.count(m.tree);
-        return el("a", { class: "card", href: "#" + m.id }, el("strong", {}, m.title), el("small", {}, `${c.done} z ${c.all} · ${pct(c)} %`), bar(c));
-      }),
-    ];
+    const actions = el("div", { class: "row" }, btn("Nahrát materiál", () => pick(null), "btn primary"), btn("Přes Claude", () => viaClaude(null)));
+    const help = el("p", { class: "hint" }, "Nahrát vytáhne kapitoly z PDF, Wordu, PowerPointu nebo textu. Přes Claude udělá chytřejší osnovu „co umět“, i ze skenů a fotek.");
+    if (!maps.length) return [el("div", { class: "hero" }, flower(Array.from({ length: 8 }, () => ({ t: "", c: [], d: true })), 160), el("h2", {}, "Zasaď první předmět"), help, actions)];
+    return [actions, help, el("div", { class: "garden" }, ...maps.map((m) => {
+      const c = L.count(m.tree);
+      return el("a", { class: "plot", href: "#" + m.id }, flower(m.tree, 120), el("strong", {}, m.title), el("small", {}, `${c.done} z ${c.all}`));
+    }))];
   }
-  function nextUp(map) {
-    const find = (nodes, path) => {
-      for (const n of nodes) {
-        if (L.count([n]).done === L.count([n]).all) continue;
-        return n.c.length ? find(n.c, path.concat(n.t)) : { node: n, path };
-      }
-      return null;
+
+  /* ---------- bubliny: vždy jen jedna úroveň, do větve se zanoříš ---------- */
+  let spot = [], entered = "";
+  function walk(map, path) {
+    let nodes = map.tree, node = null;
+    const trail = [];
+    for (const i of path) { const n = nodes[i]; if (!n || !n.c.length) break; node = n; trail.push(n); nodes = n.c; }
+    return { node, nodes, trail };
+  }
+  function bubble(node, i, color, map) {
+    const c = L.count([node]), kids = node.c.length, full = c.done === c.all;
+    const b = el("button", {
+      type: "button", class: "bubble" + (kids ? " branch" : " leaf") + (full ? " full" : ""), style: `--h:${color};--p:${pct(c)};--i:${i}`, "data-k": "b" + i,
+      role: kids ? null : "checkbox", "aria-checked": kids ? null : String(full),
+      "aria-label": kids ? `Otevřít: ${node.t}, umíš ${c.done} z ${c.all}` : "Umím: " + node.t,
+      on: () => { if (kids) location.hash = map.id + "/" + spot.concat(i).join("."); else toggle(node, b); },
+    }, el("span", { class: "ring" }, el("b", {}, full ? "✓" : kids ? `${c.done}/${c.all}` : "")), el("span", { class: "label" }, node.t), kids ? el("span", { class: "go" }, "›") : null);
+    return b;
+  }
+  function bubbles(map) {
+    const { node, nodes, trail } = walk(map, spot);
+    const color = (i) => (spot.length ? hue(spot[0]) : hue(i));
+    const here = node || { t: map.title, c: map.tree };
+    const c = L.count(here.c);
+    const crumbs = trail.length ? el("nav", { class: "crumbs", "aria-label": "Kde jsi" },
+      el("a", { href: "#" + map.id }, map.title),
+      ...trail.slice(0, -1).map((n, i) => el("a", { href: "#" + map.id + "/" + spot.slice(0, i + 1).join(".") }, n.t))) : null;
+    const center = el("div", { class: "hub", style: spot.length ? `--h:${hue(spot[0])}` : "--h:174" },
+      spot.length ? null : flower(map.tree, 76), el("strong", {}, here.t), el("small", {}, `${c.done} z ${c.all}`));
+    const stage = el("div", { class: "stage" + (nodes.length <= 8 ? " few n" + nodes.length : "") },
+      svg("svg", { class: "wires", "aria-hidden": "true" }), center, ...nodes.map((n, i) => bubble(n, i, color(i), map)));
+    const key = map.id + "/" + spot.join(".");
+    if (key !== entered) { stage.classList.add("enter"); entered = key; }
+    return [crumbs, stage];
+  }
+  /* Rozmístí bubliny kolem středu (na šířku, do 8 kusů), jinak do cesty / mřížky, a natáhne spojnice. */
+  function layout() {
+    const stage = document.querySelector(".stage"); if (!stage) return;
+    const hub = stage.querySelector(".hub"), kids = [...stage.querySelectorAll(".bubble")], wires = stage.querySelector(".wires");
+    const orbit = stage.classList.contains("few") && stage.clientWidth >= 720 && kids.length > 1;
+    stage.classList.toggle("orbit", orbit);
+    stage.style.height = "";
+    kids.forEach((k) => { k.style.left = k.style.top = ""; });
+    if (orbit) {
+      const tall = Math.max(...kids.map((k) => k.offsetHeight));
+      const H = Math.max(440, kids.length > 4 ? (tall + 22) * 4 : 440), W = stage.clientWidth;
+      stage.style.height = H + "px";
+      const rx = Math.min(W / 2 - 130, 400), ry = H / 2 - tall / 2 - 6;
+      kids.forEach((k, i) => {
+        const a = -Math.PI / 2 + (2 * Math.PI * i) / kids.length + (kids.length % 4 === 0 ? Math.PI / kids.length : kids.length === 2 ? Math.PI / 2 : 0);
+        k.style.left = W / 2 + rx * Math.cos(a) - k.offsetWidth / 2 + "px";
+        k.style.top = H / 2 + ry * Math.sin(a) - k.offsetHeight / 2 + "px";
+      });
+    }
+    // spojnice (offset*, aby je nerozhodila nástupní animace)
+    const mid = (e) => [e.offsetLeft + e.offsetWidth / 2, e.offsetTop + e.offsetHeight / 2];
+    const [hx, hy] = orbit ? [stage.clientWidth / 2, stage.clientHeight / 2] : mid(hub);
+    wires.replaceChildren(...kids.map((k) => {
+      const [x, y] = mid(k);
+      const d = orbit ? `M${hx} ${hy}Q${(hx + x) / 2} ${y} ${x} ${y}` : `M${hx} ${hy}C${hx} ${(hy + y) / 2} ${hx} ${y} ${x} ${y}`;
+      return svg("path", { d, style: k.getAttribute("style"), class: k.classList.contains("full") ? "full" : "" });
+    }));
+  }
+  addEventListener("resize", layout);
+
+  /* ---------- oslava: lístečky z místa, kam jsi klepla ---------- */
+  function burst(from, many) {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches || !from) return;
+    const r = from.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    for (let i = 0; i < (many ? 36 : 10); i++) {
+      const s = el("i", { class: "bit", "aria-hidden": "true" });
+      const a = Math.random() * Math.PI * 2, d = (many ? 90 : 40) + Math.random() * (many ? 150 : 40);
+      s.style.cssText = `left:${x}px;top:${y}px;--x:${Math.cos(a) * d}px;--y:${Math.sin(a) * d}px;--h:${HUES[i % HUES.length]};--r:${Math.random() * 540}deg`;
+      s.addEventListener("animationend", () => s.remove());
+      document.body.append(s);
+    }
+  }
+
+  /* ---------- zkoušení: krátké kolo, pět otázek ---------- */
+  let quiz = null;
+  function unknown(nodes, path = []) {
+    return nodes.flatMap((n) => (n.c.length ? unknown(n.c, path.concat(n.t)) : n.d ? [] : [{ node: n, path }]));
+  }
+  function startQuiz(map) {
+    const pool = unknown(walk(map, spot).nodes, walk(map, spot).trail.map((n) => n.t));
+    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    quiz = { map, cards: pool.slice(0, 5), at: 0, ok: 0 }; render(); scrollTo(0, 0);
+  }
+  function renderQuiz() {
+    const { cards, at, ok } = quiz, card = cards[at];
+    const stop = () => { quiz = null; render(); };
+    const dots = el("div", { class: "dots", "aria-label": `Otázka ${Math.min(at + 1, cards.length)} z ${cards.length}` }, ...cards.map((_, i) => el("i", { class: i < at ? "past" : i === at ? "now" : "" })));
+    if (!card) {
+      return [el("div", { class: "hero" }, flower(quiz.map.tree, 180), el("h2", {}, ok === cards.length ? "Celé kolo máš." : `Umíš ${ok} z ${cards.length}.`),
+        el("p", { class: "hint" }, ok === cards.length ? "Kytka o kus povyrostla." : "Co ještě nejde, se ti vrátí v dalším kole."),
+        el("div", { class: "row" }, unknown(walk(quiz.map, spot).nodes).length ? btn("Další kolo", () => startQuiz(quiz.map), "btn primary") : null, btn("Zpět na mapu", stop)))];
+    }
+    const answer = (good, from) => {
+      if (good) { card.node.d = true; quiz.ok++; save(quiz.map); burst(from, false); }
+      quiz.at++; render();
     };
-    const next = find(map.tree, []);
-    if (!next) return el("div", { class: "next" }, el("strong", {}, map.tree.length ? "Všechno umíš." : "Mapa je prázdná. Přidej materiál."));
-    return el("div", { class: "next" },
-      el("div", {}, el("small", {}, next.path.join(" › ") || "Na řadě"), el("strong", {}, next.node.t)),
-      btn("Umím", () => toggle(next.node), "btn primary"));
+    return [dots, el("div", { class: "flash", style: "--h:" + hue(at) },
+        el("small", {}, card.path.join(" › ")), el("strong", {}, card.node.t), el("p", {}, "Vysvětli to nahlas, jako bys to říkala u tabule.")),
+      el("div", { class: "answers" }, el("button", { type: "button", class: "btn", "data-k": "no", on: () => answer(false) }, "Ještě ne"),
+        el("button", { type: "button", class: "btn primary", "data-k": "yes", on: (e) => answer(true, e.currentTarget) }, "Umím")),
+      el("button", { type: "button", class: "link center", on: stop }, "Ukončit kolo")];
   }
+
   function renderMap(map) {
     const c = L.count(map.tree);
     $("title").textContent = map.title; $("back").textContent = "‹ Učení"; document.body.classList.toggle("wide", view === "map");
-    const seg = (val, text) => el("button", { type: "button", "aria-pressed": String(view === val), on: () => { view = val; try { localStorage.setItem("stickies:ucim:view", val); } catch { /* nic */ } render(); } }, text);
+    const seg = (val, text) => el("button", { type: "button", "aria-pressed": String(view === val), on: () => { view = val; entered = ""; try { localStorage.setItem("stickies:ucim:view2", val); } catch { /* nic */ } render(); } }, text);
+    const left = unknown(view === "map" ? walk(map, spot).nodes : map.tree).length;
     return [
-      el("p", { class: "meta" }, `${c.done} z ${c.all} umíš · ${pct(c)} %`), bar(c), nextUp(map),
-      el("div", { class: "row tools" }, el("div", { class: "seg", role: "group", "aria-label": "Zobrazení" }, seg("map", "Mapa"), seg("list", "Seznam")),
-        btn("+ Materiál", () => pick(map)), btn("+ Přes Claude", () => viaClaude(map)), btn("Upravit", () => editText(map))),
-      el("div", { class: view === "map" ? "mind" : "list" },
-        view === "map"
-          ? el("ul", { class: "root" }, el("li", {}, el("div", { class: "node center" }, map.title), el("ul", {}, ...map.tree.map((n, i) => branch(n, "n" + i, 0)))))
-          : el("ul", {}, ...map.tree.map((n, i) => branch(n, "n" + i, 0)))),
-    ];
+      el("p", { class: "meta" }, `${c.done} z ${c.all} umíš · ${pct(c)} %`), bar(c),
+      el("div", { class: "row tools" }, left ? btn(`Vyzkoušej mě (${Math.min(5, left)})`, () => startQuiz(map), "btn primary") : null,
+        el("div", { class: "seg", role: "group", "aria-label": "Zobrazení" }, seg("map", "Mapa"), seg("list", "Seznam"))),
+      ...(view === "map" ? bubbles(map) : [el("div", { class: "list" }, el("ul", {}, ...map.tree.map((n, i) => branch(n, "n" + i, 0))))]),
+      el("div", { class: "row tools foot" }, btn("+ Materiál", () => pick(map)), btn("+ Přes Claude", () => viaClaude(map)), btn("Upravit", () => editText(map))),
+    ].filter(Boolean);
   }
   function render() {
-    const focus = document.activeElement?.getAttribute?.("data-k"), scroll = document.querySelector(".mind")?.scrollLeft || 0;
-    cur = maps.find((m) => m.id === location.hash.slice(1)) || null;
-    $("view").replaceChildren(...(cur ? renderMap(cur) : renderHome()));
-    const mind = document.querySelector(".mind"); if (mind) mind.scrollLeft = scroll;
+    const focus = document.activeElement?.getAttribute?.("data-k");
+    const [id, at] = location.hash.slice(1).split("/");
+    cur = maps.find((m) => m.id === id) || null;
+    spot = cur && at ? walk(cur, at.split(".").map(Number)).trail.length ? at.split(".").map(Number).slice(0, walk(cur, at.split(".").map(Number)).trail.length) : [] : [];
+    if (quiz && quiz.map !== cur) quiz = null;
+    $("view").replaceChildren(...(quiz ? renderQuiz() : cur ? renderMap(cur) : renderHome()));
+    layout();
     if (focus) document.querySelector(`[data-k="${focus}"]`)?.focus({ preventScroll: true });
   }
   function open(id) { if (location.hash === "#" + id) render(); else location.hash = id; }
-  $("back").addEventListener("click", (e) => { if (cur) { e.preventDefault(); location.hash = ""; } });
+  $("back").addEventListener("click", (e) => {
+    if (!cur) return;
+    e.preventDefault();
+    if (quiz) { quiz = null; render(); } else location.hash = spot.length ? cur.id + (spot.length > 1 ? "/" + spot.slice(0, -1).join(".") : "") : "";
+  });
 
   if (!StickiesCloud.session()) { $("login").hidden = false; return; }
   addEventListener("hashchange", () => { $("toast").hidden = true; render(); scrollTo(0, 0); });
