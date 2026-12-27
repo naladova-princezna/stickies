@@ -175,5 +175,12 @@ Stránka `satnik.html` (+ `satnik.js`, `satnik.css`, `satnik-logic.js`), v menu 
 - Návrhy jsou pravidla v `satnik-logic.js`, bez AI a placeného API. Počasí dává open-meteo.com.
 - Odstranění pozadí zvládne jen jednobarevné pozadí. Lepší výřez dá telefon (podržet prst na věci ve Fotkách a uložit).
 
+## Učení
+Stránka `ucim.html` (+ `ucim.js`, `ucim.css`, `ucim-read.js`, `ucim-logic.js`), v menu **Aplikace**. Z materiálu udělá myšlenkovou mapu „co umět“, kterou postupně odškrtáváš.
+- **Nahrát materiál** (PDF, DOCX, PPTX, TXT, MD): čte se v prohlížeči, bez AI a bez placeného API. Bere záložky PDF, nadpisy, snímky a řádky začínající Definice, Věta, Lemma apod. Skeny a fotky nepřečte.
+- **Přes Claude**: zkopíruje zadání, v chatu s Claudem přiložíš materiál a odpověď vložíš zpět. Běží v rámci předplatného.
+- Ukládá se jen mapa (tabulka `public.learn_maps`, RLS podle `auth.uid()`), samotné soubory ne.
+- `vendor/pdf.min.mjs` a `pdf.worker.min.mjs` jsou z balíčku `pdfjs-dist` 4 (Apache-2.0).
+
 ## Vzhled
 Minimalistický styl v duchu Apple: systémové písmo (SF Pro na zařízeních Apple, jinde Inter), jedna akcentní modrá `#0071e3`, jemné oddělovače, pastelové lístky bez barevného pruhu. Barvy a písma jsou v proměnných na začátku `style.css`, strukturální úpravy v `apple.css` (načítá se jako poslední), stránka Studium má `apple-studium.css`. Světlý režim, tmavý zatím není.
