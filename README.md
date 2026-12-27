@@ -179,6 +179,7 @@ Stránka `satnik.html` (+ `satnik.js`, `satnik.css`, `satnik-logic.js`), v menu 
 Stránka `ucim.html` (+ `ucim.js`, `ucim.css`, `ucim-read.js`, `ucim-logic.js`), v menu **Aplikace**. Z materiálu udělá myšlenkovou mapu „co umět“, kterou postupně odškrtáváš.
 - **Zahrada**: každý předmět je kytka, okvětní lístek je kapitola a vybarvuje se podle toho, co umíš.
 - **Mapa**: barevné bubliny, vždy jen jedna úroveň. Do větve se klepnutím zanoříš, list se klepnutím odškrtne.
+- **Vesnička**: každá naučená (odškrtnutá) věc je jeden kámen. Za kameny stavíš na 3D ostrově (`ucim-village.js`, three.js v `vendor/`, MIT). Zboření kameny vrátí, smazání mapy je nebere. Stav je v tabulce `public.learn_village`.
 - **Vyzkoušej mě**: kolo pěti náhodných neumených věcí z místa, kde zrovna jsi. Bez bodů, levelů a odznaků.
 - **Nahrát materiál** (PDF, DOCX, PPTX, TXT, MD): čte se v prohlížeči, bez AI a bez placeného API. Bere záložky PDF, nadpisy, snímky a řádky začínající Definice, Věta, Lemma apod. Skeny a fotky nepřečte.
 - **Přes Claude**: zkopíruje zadání, v chatu s Claudem přiložíš materiál a odpověď vložíš zpět. Běží v rámci předplatného.
