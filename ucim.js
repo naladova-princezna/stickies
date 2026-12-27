@@ -3,7 +3,7 @@
 (function () {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  const L = window.UcimLogic;
+  const L = window.UcimLogic, P = window.UcimPlan;
   const PROMPT = "V příloze je studijní materiál. Udělej z něj osnovu toho, co musím umět ke zkoušce. Napiš jen osnovu, bez úvodu a závěru: kapitoly jako nadpisy „## název“, pod nimi témata jako odrážky „- “, podrobnosti jako odsazené odrážky (dvě mezery). Každá nejnižší odrážka je jedna konkrétní věc, kterou jde odškrtnout (např. „umím definovat…“, „umím dokázat…“, „umím sestrojit…“), nejvýš 12 slov. Nic nevynechej a nic si nevymýšlej.";
 
   let maps = [], cur = null, view = "map";
@@ -34,7 +34,7 @@
     saving = saving.then(async () => {
       for (const m of [...dirty]) {
         dirty.delete(m);
-        try { await rest("?id=eq." + m.id, { method: "PATCH", body: { title: m.title, tree: m.tree, village: built(m), updated_at: new Date().toISOString() } }); }
+        try { await rest("?id=eq." + m.id, { method: "PATCH", body: { title: m.title, tree: m.tree, village: built(m), plan: m.plan || null, updated_at: new Date().toISOString() } }); }
         catch (e) { dirty.add(m); fail(e); return; }
       }
       $("status").textContent = "uloženo";
@@ -94,7 +94,7 @@
     $("status").textContent = "";
     try {
       if (tree.length) {
-        if (target) { merge(target.tree, tree); save(target); render(); toast("Materiál přidán."); }
+        if (target) { merge(target.tree, tree); P.reset(target.plan); save(target); render(); toast("Materiál přidán."); }
         else await create(name, tree);
       }
     } catch (e) { fail(e); }
@@ -116,7 +116,7 @@
     ].filter(Boolean), map ? "Přidat do mapy" : "Vytvořit mapu", async () => {
       const tree = L.fromText(out.value);
       if (!tree.length || out.value.startsWith(PROMPT.slice(0, 30))) throw new Error("V textu nevidím osnovu.");
-      if (map) { merge(map.tree, tree); save(map); } else await create(name.value.trim() || tree[0].t, tree);
+      if (map) { merge(map.tree, tree); P.reset(map.plan); save(map); } else await create(name.value.trim() || tree[0].t, tree);
     });
   }
 
@@ -128,7 +128,7 @@
         dirty.delete(map); await saving; await rest("?id=eq." + map.id, { method: "DELETE" });
         maps = maps.filter((m) => m !== map); $("dlg").close(); location.hash = ""; render();
         toast("Mapa smazána.", async () => {
-          const rows = await rest("", { method: "POST", body: { id: map.id, title: map.title, tree: map.tree, village: built(map) }, headers: { Prefer: "return=representation" } });
+          const rows = await rest("", { method: "POST", body: { id: map.id, title: map.title, tree: map.tree, village: built(map), plan: map.plan || null }, headers: { Prefer: "return=representation" } });
           maps.unshift(rows[0]); open(map.id);
         });
       } catch (e) { $("dlgErr").textContent = e.message; }
@@ -136,7 +136,7 @@
     dialog("Upravit", [el("label", { for: "eName" }, "Název"), name, el("label", { for: "eText" }, "Osnova (odsazení = úroveň)"), area, del], "Uložit", async () => {
       const tree = L.keepDone(map.tree, L.fromText(area.value));
       if (!tree.length && area.value.trim()) throw new Error("Každý řádek začni pomlčkou.");
-      map.title = name.value.trim() || map.title; map.tree = tree; save(map);
+      map.title = name.value.trim() || map.title; map.tree = tree; P.reset(map.plan); save(map);
     });
   }
 
@@ -268,15 +268,75 @@
     $("vact").replaceChildren(btn(`Zbořit (vrátí ◆ ${price(b.k)})`, () => { built(map).splice(built(map).indexOf(b), 1); save(map); scene?.refresh(); updateVillage("Zbořeno, kameny máš zpátky."); }), btn("Nechat", () => updateVillage()));
   }
 
+  /* ---------- plán do zkoušky ---------- */
+  const today = () => P.iso(new Date());
+  const day = (s) => { const d = new Date(s + "T12:00:00"); return d.getDate() + ". " + (d.getMonth() + 1) + "."; };
+  const tasks = (n) => (n === 1 ? "úloha" : n >= 2 && n <= 4 ? "úlohy" : "úloh");
+  let shownDay = today();
+  function planState(map) {
+    if (!map.plan?.exam) return null;
+    const v = P.view(map.tree, map.plan, today());
+    if (v.changed) save(map);
+    return v;
+  }
+  function editPlan(map) {
+    const hasFinal = map.tree.some((n) => P.kind(n.t) === "final");
+    const date = el("input", { id: "pDate", type: "date", min: P.next(today()), value: map.plan?.exam || "" });
+    const keep = el("input", { id: "pKeep", type: "number", min: "0", max: "14", inputmode: "numeric", value: String(map.plan?.reserve ?? 3) });
+    const drop = map.plan?.exam ? btn("Zrušit plán", () => { map.plan = null; save(map); $("dlg").close(); render(); }, "btn danger") : null;
+    dialog("Plán do zkoušky", [el("label", { for: "pDate" }, "Kdy je zkouška"), date,
+      hasFinal ? el("label", { for: "pKeep" }, "Kolik posledních dní nechat na zkoušky nanečisto") : null, hasFinal ? keep : null, drop].filter(Boolean), "Uložit", async () => {
+      if (!date.value || date.value <= today()) throw new Error("Vyber datum po dnešku.");
+      map.plan = { ...(map.plan || {}), exam: date.value, reserve: Number(keep.value) || 0 };
+      P.reset(map.plan); save(map);
+    });
+  }
+  function dayOff(map, date) {
+    const off = new Set(map.plan.off || []);
+    if (off.has(date)) off.delete(date); else off.add(date);
+    map.plan.off = [...off]; P.reset(map.plan); save(map); render();
+  }
+  function planCard(map) {
+    const v = planState(map);
+    if (!v) return el("div", { class: "row tools" }, btn("Naplánovat do zkoušky", () => editPlan(map), "btn primary"));
+    if (v.over) return el("section", { class: "plan" }, el("h2", {}, "Termín " + day(map.plan.exam) + " už proběhl."), el("div", { class: "row" }, btn("Nové datum", () => editPlan(map))));
+    const complete = v.quota > 0 && v.done >= v.quota;
+    const left = unknown(map.tree).length;
+    const rows = v.list.map((x, i) => el("li", { class: x.node.d ? "done" : "" },
+      el("button", { type: "button", class: "check", role: "checkbox", "aria-checked": String(!!x.node.d), "aria-label": "Umím: " + x.node.t, "data-k": "p" + i, on: (e) => toggle(x.node, e.currentTarget) }),
+      el("span", {}, x.node.t, el("small", {}, map.tree[x.sec].t + (x.group && x.group !== x.node.t && x.group !== map.tree[x.sec].t ? " · " + x.group : "")))));
+    const head = v.off ? "Dnes volno" : !left ? "Všechno máš spočítané" : complete ? "Na dnešek hotovo" : `Dnes ${v.done} z ${v.quota}`;
+    const days = P.strip(map.plan, today());
+    const strip = el("div", { class: "days" }, ...days.map((d) => el("button", {
+      type: "button", "data-k": "d" + d.date, class: (d.past ? "past " : "") + (d.today ? "now " : "") + (d.off ? "off " : "") + (v.finalFrom && d.date >= v.finalFrom && !d.exam ? "final " : ""),
+      disabled: d.past || d.exam, "aria-pressed": d.past || d.exam ? null : String(d.off),
+      "aria-label": day(d.date) + (d.exam ? ", zkouška" : d.past ? `, spočítáno ${d.done}` : d.off ? ", volno" : ", studijní den"),
+      on: () => dayOff(map, d.date),
+    }, el("small", {}, day(d.date)), el("b", {}, d.exam ? "★" : d.done ? String(d.done) : d.off ? "–" : "·"))));
+    return el("section", { class: "plan", "aria-label": "Plán do zkoušky" },
+      el("div", { class: "phead" }, el("h2", {}, head), el("small", {}, `Zkouška ${day(map.plan.exam)} · ${v.days === 1 ? "zítra" : `za ${v.days} ${v.days >= 2 && v.days <= 4 ? "dny" : "dní"}`}`)),
+      v.quota ? bar({ done: Math.min(v.done, v.quota), all: v.quota }) : null,
+      rows.length ? el("ul", {}, ...rows) : null,
+      left && v.ifNot ? el("p", { class: "hint" }, v.off || complete ? `Zítra vyjde ${v.ifNot} ${tasks(v.ifNot)}.` : `Zítra vyjde ${v.ifDone} ${tasks(v.ifDone)}, když dnešek dáš celý. Jinak ${v.ifNot}.`) : null,
+      strip,
+      el("p", { class: "hint" }, "Klepnutím na den z něj uděláš volno a plán se přepočítá." + (v.finalFrom ? ` Od ${day(v.finalFrom)} zkoušky nanečisto.` : "")),
+      el("div", { class: "row" },
+        left && (complete || v.off === false) ? btn("Chci ještě 3", () => { if (P.more(map.tree, map.plan, 3)) { save(map); render(); } }) : null,
+        btn(v.off ? "Přece jen počítám" : "Dnes nepočítám", () => dayOff(map, today())),
+        btn("Změnit plán", () => editPlan(map))));
+  }
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && shownDay !== today()) { shownDay = today(); render(); } });
+
   /* ---------- obrazovky ---------- */
   function renderHome() {
     $("title").textContent = "Tvůj pokrok"; $("back").textContent = "‹ Aplikace"; document.body.classList.remove("wide");
     const actions = el("div", { class: "row" }, btn("Nahrát materiál", () => pick(null), "btn primary"), btn("Přes Claude", () => viaClaude(null)));
     const help = el("p", { class: "hint" }, "Nahrát vytáhne kapitoly z PDF, Wordu, PowerPointu nebo textu. Přes Claude udělá chytřejší osnovu „co umět“, i ze skenů a fotek.");
     return [...(maps.length ? [el("div", { class: "garden" }, ...maps.map((m, i) => {
-      const c = L.count(m.tree);
+      const c = L.count(m.tree), p = planState(m);
+      const now = !p || p.over ? "" : p.off ? " · dnes volno" : ` · dnes ${Math.min(p.done, p.quota)}/${p.quota}`;
       return el("a", { class: "plot tint" + (i % 4), href: "#" + m.id },
-        el("span", { class: "ptext" }, el("small", {}, `${c.done} z ${c.all} umíš · ◆ ${stones(m)}`), el("strong", {}, m.title)),
+        el("span", { class: "ptext" }, el("small", {}, `${c.done} z ${c.all} umíš · ◆ ${stones(m)}${now}`), el("strong", {}, m.title)),
         flower(m.tree, 108),
         el("span", { class: "go-round ring-p", style: `--p:${pct(c)}`, "aria-hidden": "true" }, el("i", {}, "→")));
     }))] : [el("h2", { class: "start" }, "Přidej první předmět")]), actions, help].filter(Boolean);
@@ -395,7 +455,7 @@
     const seg = (val, text) => el("button", { type: "button", "aria-pressed": String(view === val), on: () => { view = val; entered = ""; try { localStorage.setItem("stickies:ucim:view2", val); } catch { /* nic */ } render(); } }, text);
     const left = unknown(view === "map" ? walk(map, spot).nodes : map.tree).length;
     return [
-      el("p", { class: "meta" }, `${c.done} z ${c.all} umíš · ${pct(c)} %`), bar(c), spot.length ? null : villageCard(map),
+      el("p", { class: "meta" }, `${c.done} z ${c.all} umíš · ${pct(c)} %`), bar(c), spot.length ? null : planCard(map), spot.length ? null : villageCard(map),
       el("div", { class: "row tools" }, left ? btn(`Vyzkoušej mě (${Math.min(5, left)})`, () => startQuiz(map), "btn primary") : null,
         el("div", { class: "seg", role: "group", "aria-label": "Zobrazení" }, seg("map", "Mapa"), seg("list", "Seznam"))),
       ...(view === "map" ? bubbles(map) : [el("div", { class: "list" }, el("ul", {}, ...map.tree.map((n, i) => branch(n, "n" + i, 0))))]),
@@ -416,6 +476,8 @@
     sceneMap = inVillage ? cur : null; chosen = null;
     $("view").replaceChildren(...(inVillage ? renderVillage() : quiz ? renderQuiz() : cur ? renderMap(cur) : renderHome()));
     layout();
+    const now = document.querySelector(".days .now");
+    if (now) now.parentElement.scrollLeft = now.offsetLeft - now.parentElement.offsetLeft - 60;
     if (focus) document.querySelector(`[data-k="${focus}"]`)?.focus({ preventScroll: true });
   }
   function open(id) { if (location.hash === "#" + id) render(); else location.hash = id; }
