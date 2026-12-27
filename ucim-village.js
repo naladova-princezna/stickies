@@ -1,5 +1,5 @@
-/* Vesnička: odměna za naučené věci. Skutečné 3D (three.js), plovoucí ostrov v izometrii.
-   Stav: { built: [{ k, x, y }], bank: n }. Kameny počítá ucim.js. */
+/* Vesnička: odměna za naučené věci, pro každý předmět zvlášť. Skutečné 3D (three.js), plovoucí ostrov v izometrii.
+   Stav: learn_maps.village = [{ k, x, y }]. Kameny počítá ucim.js. */
 (function () {
   "use strict";
   const N = 6, WATER = ["0,4", "0,5", "1,5"];
@@ -12,6 +12,8 @@
     return out.sort((a, b) => Math.hypot(a.x - 2.5, a.y - 2.5) - Math.hypot(b.x - 2.5, b.y - 2.5));
   };
 
+  /* barvy ostrova: louka, podzim, sníh, levandule */
+  const GRASS = [["#63c46a", "#6fd074", "#4fae5c"], ["#d9a441", "#e6b550", "#c4782f"], ["#dfe9f7", "#eef5ff", "#a9c4e0"], ["#9d86d6", "#ab96e0", "#7d63bd"]];
   let THREE = null;
   const load = async () => (THREE = THREE || (await import("./vendor/three.module.min.js")));
 
@@ -129,7 +131,8 @@
   }
   const at = (x, y) => [x - (N - 1) / 2, y - (N - 1) / 2];
 
-  function island(scene, anim) {
+  function island(scene, anim, theme = 0) {
+    const [g1, g2, tuft] = GRASS[theme] || GRASS[0];
     const g = new THREE.Group(); scene.add(g);
     const rnd = (a, b) => Math.abs(Math.sin(a * 12.9898 + b * 78.233) * 43758.5453) % 1;
     for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) {
@@ -139,8 +142,8 @@
         const w = box(g, 1, 0.04, 1, "#49d0ee", px, -0.12, pz, 0.25);
         anim.push((t) => { w.position.y = -0.1 + Math.sin(t * 1.6 + x + y) * 0.012; });
       } else {
-        box(g, 0.995, 0.3, 0.995, (x + y) % 2 ? "#63c46a" : "#6fd074", px, -0.3, pz);
-        for (let i = 0; i < 3; i++) { const r = rnd(x * 7 + i, y * 5 + i); if (r > 0.45) ball(g, 0.03, r > 0.85 ? "#ffe27a" : "#4fae5c", px + (rnd(i, x + y * 9) - 0.5) * 0.85, 0.01, pz + (rnd(y + i * 3, x) - 0.5) * 0.85, 0); }
+        box(g, 0.995, 0.3, 0.995, (x + y) % 2 ? g1 : g2, px, -0.3, pz);
+        for (let i = 0; i < 3; i++) { const r = rnd(x * 7 + i, y * 5 + i); if (r > 0.45) ball(g, 0.03, r > 0.85 ? "#ffe27a" : tuft, px + (rnd(i, x + y * 9) - 0.5) * 0.85, 0.01, pz + (rnd(y + i * 3, x) - 0.5) * 0.85, 0); }
       }
       box(g, 1, 0.32, 1, "#a86c4a", px, -0.62, pz);
       const edge = Math.min(x, y, N - 1 - x, N - 1 - y);
@@ -157,7 +160,7 @@
     // ostrůvky a mráčky okolo
     [[-4.6, -1.6, -1.5], [3.4, -1.2, -4.6], [4.6, -2.6, 2.2]].forEach(([x, y, z], i) => {
       const s = new THREE.Group(); s.position.set(x, y, z); scene.add(s);
-      cyl(s, 0.42, 0.36, 0.14, "#6fd074", 0, 0, 0, 7); const c = mesh(new THREE.ConeGeometry(0.36, 0.7, 7), "#7a4d52", 0, -0.35, 0, s); c.rotation.x = Math.PI;
+      cyl(s, 0.42, 0.36, 0.14, g2, 0, 0, 0, 7); const c = mesh(new THREE.ConeGeometry(0.36, 0.7, 7), "#7a4d52", 0, -0.35, 0, s); c.rotation.x = Math.PI;
       BUILD.strom(s, anim, i + 1); s.children[s.children.length - 1].position.y += 0.1;
       anim.push((t) => { s.position.y = y + Math.sin(t * 0.7 + i * 2) * 0.14; });
     });
@@ -201,20 +204,20 @@
     await load();
     return Object.fromEntries(SHOP.map(([k]) => [k, picture((s) => BUILD[k](s, [], 1), 130, 130, k === "vez" ? 1.25 : 0.75, k === "vez" ? 0.95 : 0.42)]));
   }
-  async function snapshot(built) {
+  async function snapshot(built, theme) {
     await load();
-    return picture((s) => { island(s, []); built.forEach((b, i) => s.add(building(b, [], i))); }, 360, 300, 4.1, -0.5);
+    return picture((s) => { island(s, [], theme); built.forEach((b, i) => s.add(building(b, [], i))); }, 360, 300, 4.1, -0.5);
   }
 
   /* ---------- živá scéna ---------- */
-  async function mount(host, getBuilt, onTile) {
+  async function mount(host, getBuilt, onTile, theme) {
     await load();
     const r = renderer(host.clientWidth, host.clientHeight);
     r.domElement.setAttribute("aria-label", "3D vesnička, tažením se otáčí");
     host.replaceChildren(r.domElement);
     const scene = new THREE.Scene(); lights(scene);
     const anim = [], still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    island(scene, anim);
+    island(scene, anim, theme);
     let angle = Math.PI / 4, cam, picking = false, dead = false, frame = 0;
     const items = new THREE.Group(), marks = new THREE.Group(), fx = new THREE.Group(); scene.add(items, marks, fx);
     let liveAnim = [], dropping = [];
@@ -294,5 +297,5 @@
     return api;
   }
 
-  window.UcimVillage = { SHOP, freeTiles, mount, thumbs, snapshot };
+  window.UcimVillage = { SHOP, THEMES: GRASS.length, freeTiles, mount, thumbs, snapshot };
 })();
