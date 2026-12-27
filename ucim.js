@@ -34,7 +34,7 @@
     saving = saving.then(async () => {
       for (const m of [...dirty]) {
         dirty.delete(m);
-        try { await rest("?id=eq." + m.id, { method: "PATCH", body: { title: m.title, tree: m.tree, updated_at: new Date().toISOString() } }); }
+        try { await rest("?id=eq." + m.id, { method: "PATCH", body: { title: m.title, tree: m.tree, village: built(m), updated_at: new Date().toISOString() } }); }
         catch (e) { dirty.add(m); fail(e); return; }
       }
       $("status").textContent = "uloženo";
@@ -126,10 +126,10 @@
     const del = btn("Smazat mapu", async () => {
       try {
         dirty.delete(map); await saving; await rest("?id=eq." + map.id, { method: "DELETE" });
-        maps = maps.filter((m) => m !== map); const kept = learned([map]); if (village) { village.bank += kept; saveVillage(); } $("dlg").close(); location.hash = ""; render();
+        maps = maps.filter((m) => m !== map); $("dlg").close(); location.hash = ""; render();
         toast("Mapa smazána.", async () => {
-          const rows = await rest("", { method: "POST", body: { id: map.id, title: map.title, tree: map.tree }, headers: { Prefer: "return=representation" } });
-          maps.unshift(rows[0]); if (village) { village.bank -= kept; saveVillage(); } open(map.id);
+          const rows = await rest("", { method: "POST", body: { id: map.id, title: map.title, tree: map.tree, village: built(map) }, headers: { Prefer: "return=representation" } });
+          maps.unshift(rows[0]); open(map.id);
         });
       } catch (e) { $("dlgErr").textContent = e.message; }
     }, "btn danger");
@@ -148,9 +148,9 @@
     const at = from && from.getBoundingClientRect();
     L.mark(node, val); save(cur); render();
     const got = L.count([node]).done - before.filter(([, d]) => d).length;
-    if (village && got > 0 && before.length === 1) toast(`+1 kámen do vesničky (máš ${stones()}).`);
+    if (got > 0 && before.length === 1) toast(`+1 kámen do vesničky (máš ${stones(cur)}).`);
     if (val) burst(at && { getBoundingClientRect: () => at }, fullCount(cur.tree) > fullBefore);
-    if (before.length > 1) toast(val ? `Odškrtnuto ${before.length} položek${village && got > 0 ? `, +${got} ${stoneWord(got)}` : ""}.` : "Odškrtnutí zrušeno.", () => { before.forEach(([x, d]) => { if (d) x.d = true; else delete x.d; }); save(cur); });
+    if (before.length > 1) toast(val ? `Odškrtnuto ${before.length} položek${got > 0 ? `, +${got} ${stoneWord(got)}` : ""}.` : "Odškrtnutí zrušeno.", () => { before.forEach(([x, d]) => { if (d) x.d = true; else delete x.d; }); save(cur); });
   }
   const fullCount = (nodes) => nodes.reduce((s, n) => s + (n.c.length ? fullCount(n.c) + (L.count([n]).done === L.count([n]).all ? 1 : 0) : 0), 0);
   function check(node, key) {
@@ -196,80 +196,76 @@
     return root;
   }
 
-  /* ---------- vesnička: 1 naučená věc = 1 kámen ---------- */
+  /* ---------- vesnička: každý předmět má vlastní ostrov, 1 naučená věc v něm = 1 kámen ---------- */
   const V = window.UcimVillage;
-  let village = null, scene = null, chosen = null, thumbs = null, preview = "", previewKey = "";
+  let scene = null, sceneMap = null, chosen = null, thumbs = null;
+  const previews = new Map();
   const price = (k) => (V.SHOP.find((x) => x[0] === k) || [0, 0, 0])[2];
-  const learned = (list) => list.reduce((s, m) => s + L.count(m.tree).done, 0);
-  const stones = () => learned(maps) + (village.bank || 0) - village.built.reduce((s, b) => s + price(b.k), 0);
+  const built = (map) => (Array.isArray(map.village) ? map.village : (map.village = []));
+  const stones = (map) => L.count(map.tree).done - built(map).reduce((s, b) => s + price(b.k), 0);
   const stoneWord = (n) => (Math.abs(n) === 1 ? "kámen" : Math.abs(n) >= 2 && Math.abs(n) <= 4 ? "kameny" : "kamenů");
-  let villageQueue = Promise.resolve();
-  function saveVillage() {
-    const data = JSON.parse(JSON.stringify(village));
-    villageQueue = villageQueue.then(() => StickiesCloud.rest("/rest/v1/learn_village?on_conflict=user_id", { method: "POST", body: { user_id: StickiesCloud.session().user.id, data, updated_at: new Date().toISOString() }, headers: { Prefer: "resolution=merge-duplicates" } })).catch(fail);
-  }
-  async function loadVillage() {
-    const rows = await StickiesCloud.rest("/rest/v1/learn_village?select=data");
-    const d = (rows[0] && rows[0].data) || {};
-    village = { built: Array.isArray(d.built) ? d.built : [], bank: d.bank || 0 };
-  }
-  function goal() {
-    const have = stones(), next = V.SHOP.find((x) => x[2] > have);
+  /* Barva ostrova se odvodí z id, ať jde předměty rozeznat. */
+  const theme = (map) => [...String(map.id)].reduce((s, ch) => s + ch.charCodeAt(0), 0) % V.THEMES;
+  function goal(map) {
+    const have = stones(map), next = V.SHOP.find((x) => x[2] > have);
     return have > 0 && !next ? "Můžeš postavit cokoliv." : next ? `Ještě ${next[2] - have} ${stoneWord(next[2] - have)} na: ${next[1]}` : "";
   }
-  function villageCard() {
-    if (!village) return null;
-    const img = el("img", { alt: "", src: preview || "data:image/gif;base64,R0lGODlhAQABAAAAACw=" });
-    const key = JSON.stringify(village.built);
-    if (key !== previewKey) { previewKey = key; V.snapshot(village.built).then((u) => { preview = u; const i = document.querySelector(".vcard img"); if (i) i.src = u; }).catch(() => { previewKey = ""; }); }
-    return el("a", { class: "vcard", href: "#vesnice" },
-      el("span", { class: "vtext" }, el("strong", {}, "Moje vesnička"), el("span", { class: "pill" }, `◆ ${stones()} ${stoneWord(stones())}`), el("small", {}, goal())),
+  function villageCard(map) {
+    const img = el("img", { alt: "", "data-map": map.id, src: previews.get(map.id)?.url || "data:image/gif;base64,R0lGODlhAQABAAAAACw=" });
+    const key = JSON.stringify(built(map));
+    if (previews.get(map.id)?.key !== key) {
+      const entry = { key, url: previews.get(map.id)?.url || "" };
+      previews.set(map.id, entry);
+      V.snapshot(built(map), theme(map)).then((u) => { entry.url = u; const i = document.querySelector(`.vcard img[data-map="${map.id}"]`); if (i) i.src = u; }).catch(() => previews.delete(map.id));
+    }
+    return el("a", { class: "vcard", href: "#" + map.id + "/vesnice" },
+      el("span", { class: "vtext" }, el("strong", {}, "Vesnička"), el("span", { class: "pill" }, `◆ ${stones(map)} ${stoneWord(stones(map))}`), el("small", {}, goal(map))),
       img, el("span", { class: "go-round", "aria-hidden": "true" }, "→"));
   }
   /* Obrazovka vesničky se staví jednou, potom se jen aktualizuje, aby 3D neblikalo. */
   function renderVillage() {
-    if (!village) return [el("p", { class: "empty" }, "Vesničku se nepodařilo načíst. Zkus stránku obnovit.")];
+    const map = cur;
     const root = el("div", { class: "village" },
       el("div", { class: "sky" }, el("div", { class: "stage3d" }, el("p", {}, "Stavím ostrov…"))),
       el("div", { class: "vtop" },
-        el("a", { class: "round", href: "#", "aria-label": "Zpět na Učení" }, "←"),
+        el("a", { class: "round", href: "#" + map.id, "aria-label": "Zpět na " + map.title }, "←"),
         el("span", { class: "glass", id: "vcount", role: "status" }),
         el("span", { class: "turns" }, el("button", { type: "button", class: "round", "aria-label": "Otočit doleva", on: () => scene?.turn(-1) }, "↺"), el("button", { type: "button", class: "round", "aria-label": "Otočit doprava", on: () => scene?.turn(1) }, "↻"))),
-      el("div", { class: "shop" }, el("p", { id: "vhint", role: "status" }), el("div", { id: "vshop" }), el("div", { id: "vact", class: "row" })));
+      el("div", { class: "shop" }, el("h2", {}, map.title), el("p", { id: "vhint", role: "status" }), el("div", { id: "vshop" }), el("div", { id: "vact", class: "row" })));
     const host = root.querySelector(".stage3d");
     queueMicrotask(async () => {
       updateVillage();
       try {
         thumbs = thumbs || (await V.thumbs()); updateVillage();
-        const s = await V.mount(host, () => village.built, tapped);
+        const s = await V.mount(host, () => built(map), tapped, theme(map));
         if (!host.isConnected) s.destroy(); else scene = s;
       } catch { host.replaceChildren(el("p", {}, "Tenhle prohlížeč neumí 3D zobrazení. Kameny ti zůstávají.")); }
     });
     return [root];
   }
   function updateVillage(hint) {
-    const count = $("vcount"); if (!count) return;
-    const have = stones();
+    const count = $("vcount"); if (!count || !cur) return;
+    const have = stones(cur);
     count.textContent = `◆ ${have} ${stoneWord(have)}`;
-    $("vhint").textContent = hint || (chosen ? "Klepni na svítící políčko." : have < 0 ? "Odškrtnutí ubylo, stavby zůstávají." : goal() || "Za každou naučenou věc dostaneš kámen.");
+    $("vhint").textContent = hint || (chosen ? "Klepni na svítící políčko." : have < 0 ? "Odškrtnutí ubylo, stavby zůstávají." : goal(cur) || "Za každou naučenou věc dostaneš kámen.");
     $("vshop").replaceChildren(...V.SHOP.map(([k, name, cost]) => el("button", {
       type: "button", class: "item", "aria-pressed": String(chosen === k), disabled: cost > have, "data-k": "shop:" + k,
       "aria-label": `${name}, ${cost} ${stoneWord(cost)}`,
       on: () => { chosen = chosen === k ? null : k; scene?.pick(!!chosen); updateVillage(); },
     }, thumbs ? el("img", { src: thumbs[k], alt: "" }) : el("span", { class: "ph" }), el("b", {}, name), el("small", {}, "◆ " + cost))));
-    $("vact").replaceChildren(...(chosen ? [btn("Postavit na volné místo", () => { const f = V.freeTiles(village.built)[0]; if (f) place(f); }, "btn primary"), btn("Zrušit", () => { chosen = null; scene?.pick(false); updateVillage(); })] : []));
+    $("vact").replaceChildren(...(chosen ? [btn("Postavit na volné místo", () => { const f = V.freeTiles(built(cur))[0]; if (f) place(f); }, "btn primary"), btn("Zrušit", () => { chosen = null; scene?.pick(false); updateVillage(); })] : []));
   }
   function place(tile) {
-    if (!chosen || price(chosen) > stones()) return;
+    if (!chosen || price(chosen) > stones(cur)) return;
     const b = { k: chosen, x: tile.x, y: tile.y };
-    village.built.push(b); chosen = null; saveVillage(); scene?.pick(false); scene?.refresh(b); updateVillage("Postaveno.");
+    built(cur).push(b); chosen = null; save(cur); scene?.pick(false); scene?.refresh(b); updateVillage("Postaveno.");
   }
   function tapped(tile, picking) {
     if (picking) { if (tile) place(tile); return; }
-    const b = tile && village.built[tile.index]; if (!b) return updateVillage();
+    const map = cur, b = tile && built(map)[tile.index]; if (!b) return updateVillage();
     const name = V.SHOP.find((x) => x[0] === b.k)[1];
     updateVillage(name);
-    $("vact").replaceChildren(btn(`Zbořit (vrátí ◆ ${price(b.k)})`, () => { village.built.splice(village.built.indexOf(b), 1); saveVillage(); scene?.refresh(); updateVillage("Zbořeno, kameny máš zpátky."); }), btn("Nechat", () => updateVillage()));
+    $("vact").replaceChildren(btn(`Zbořit (vrátí ◆ ${price(b.k)})`, () => { built(map).splice(built(map).indexOf(b), 1); save(map); scene?.refresh(); updateVillage("Zbořeno, kameny máš zpátky."); }), btn("Nechat", () => updateVillage()));
   }
 
   /* ---------- obrazovky ---------- */
@@ -277,10 +273,10 @@
     $("title").textContent = "Tvůj pokrok"; $("back").textContent = "‹ Aplikace"; document.body.classList.remove("wide");
     const actions = el("div", { class: "row" }, btn("Nahrát materiál", () => pick(null), "btn primary"), btn("Přes Claude", () => viaClaude(null)));
     const help = el("p", { class: "hint" }, "Nahrát vytáhne kapitoly z PDF, Wordu, PowerPointu nebo textu. Přes Claude udělá chytřejší osnovu „co umět“, i ze skenů a fotek.");
-    return [villageCard(), ...(maps.length ? [el("div", { class: "garden" }, ...maps.map((m, i) => {
+    return [...(maps.length ? [el("div", { class: "garden" }, ...maps.map((m, i) => {
       const c = L.count(m.tree);
       return el("a", { class: "plot tint" + (i % 4), href: "#" + m.id },
-        el("span", { class: "ptext" }, el("small", {}, `${c.done} z ${c.all} umíš`), el("strong", {}, m.title)),
+        el("span", { class: "ptext" }, el("small", {}, `${c.done} z ${c.all} umíš · ◆ ${stones(m)}`), el("strong", {}, m.title)),
         flower(m.tree, 108),
         el("span", { class: "go-round ring-p", style: `--p:${pct(c)}`, "aria-hidden": "true" }, el("i", {}, "→")));
     }))] : [el("h2", { class: "start" }, "Přidej první předmět")]), actions, help].filter(Boolean);
@@ -379,8 +375,8 @@
     const dots = el("div", { class: "dots", "aria-label": `Otázka ${Math.min(at + 1, cards.length)} z ${cards.length}` }, ...cards.map((_, i) => el("i", { class: i < at ? "past" : i === at ? "now" : "" })));
     if (!card) {
       return [el("div", { class: "hero" }, flower(quiz.map.tree, 180), el("h2", {}, ok === cards.length ? "Celé kolo máš." : `Umíš ${ok} z ${cards.length}.`),
-        el("p", { class: "hint" }, ok === cards.length ? `Kytka povyrostla a máš ${village ? stones() : 0} ${stoneWord(village ? stones() : 0)} na stavění.` : "Co ještě nejde, se ti vrátí v dalším kole."),
-        el("div", { class: "row" }, unknown(walk(quiz.map, spot).nodes).length ? btn("Další kolo", () => startQuiz(quiz.map), "btn primary") : null, btn("Zpět na mapu", stop), village ? el("a", { class: "btn", href: "#vesnice" }, "Do vesničky") : null))];
+        el("p", { class: "hint" }, ok === cards.length ? `Kytka povyrostla a máš ${stones(quiz.map)} ${stoneWord(stones(quiz.map))} na stavění.` : "Co ještě nejde, se ti vrátí v dalším kole."),
+        el("div", { class: "row" }, unknown(walk(quiz.map, spot).nodes).length ? btn("Další kolo", () => startQuiz(quiz.map), "btn primary") : null, btn("Zpět na mapu", stop), el("a", { class: "btn", href: "#" + quiz.map.id + "/vesnice" }, "Do vesničky")))];
     }
     const answer = (good, from) => {
       if (good) { card.node.d = true; quiz.ok++; save(quiz.map); burst(from, false); }
@@ -399,7 +395,7 @@
     const seg = (val, text) => el("button", { type: "button", "aria-pressed": String(view === val), on: () => { view = val; entered = ""; try { localStorage.setItem("stickies:ucim:view2", val); } catch { /* nic */ } render(); } }, text);
     const left = unknown(view === "map" ? walk(map, spot).nodes : map.tree).length;
     return [
-      el("p", { class: "meta" }, `${c.done} z ${c.all} umíš · ${pct(c)} %`), bar(c),
+      el("p", { class: "meta" }, `${c.done} z ${c.all} umíš · ${pct(c)} %`), bar(c), spot.length ? null : villageCard(map),
       el("div", { class: "row tools" }, left ? btn(`Vyzkoušej mě (${Math.min(5, left)})`, () => startQuiz(map), "btn primary") : null,
         el("div", { class: "seg", role: "group", "aria-label": "Zobrazení" }, seg("map", "Mapa"), seg("list", "Seznam"))),
       ...(view === "map" ? bubbles(map) : [el("div", { class: "list" }, el("ul", {}, ...map.tree.map((n, i) => branch(n, "n" + i, 0))))]),
@@ -410,13 +406,14 @@
     const focus = document.activeElement?.getAttribute?.("data-k");
     const [id, at] = location.hash.slice(1).split("/");
     cur = maps.find((m) => m.id === id) || null;
-    spot = cur && at ? walk(cur, at.split(".").map(Number)).trail.length ? at.split(".").map(Number).slice(0, walk(cur, at.split(".").map(Number)).trail.length) : [] : [];
-    if (quiz && quiz.map !== cur) quiz = null;
-    const inVillage = id === "vesnice";
+    const inVillage = !!cur && at === "vesnice";
+    spot = cur && at && !inVillage ? at.split(".").map(Number) : [];
+    if (spot.length) spot = spot.slice(0, walk(cur, spot).trail.length);
+    if (quiz && (quiz.map !== cur || inVillage)) quiz = null;
     document.body.classList.toggle("in-village", inVillage);
-    if (inVillage && document.querySelector(".village")) return updateVillage();
-    if (!inVillage && scene) { scene.destroy(); scene = null; }
-    chosen = null;
+    if (inVillage && sceneMap === cur && document.querySelector(".village")) return updateVillage();
+    if (scene) { scene.destroy(); scene = null; }
+    sceneMap = inVillage ? cur : null; chosen = null;
     $("view").replaceChildren(...(inVillage ? renderVillage() : quiz ? renderQuiz() : cur ? renderMap(cur) : renderHome()));
     layout();
     if (focus) document.querySelector(`[data-k="${focus}"]`)?.focus({ preventScroll: true });
@@ -434,8 +431,7 @@
     $("status").textContent = "načítám…";
     try { maps = await rest("?select=*&order=created_at.desc"); }
     catch (e) { if (e.status === 401) { $("status").textContent = ""; $("login").hidden = false; } else fail(e); return; }
-    try { await loadVillage(); } catch (e) { fail(e); village = null; }
-    if (village) $("status").textContent = "";
+    $("status").textContent = "";
     render();
   })();
 })();
