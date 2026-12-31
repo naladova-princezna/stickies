@@ -1603,7 +1603,7 @@
       : [capUi.tab === "now" ? btn("Později", () => capLater(t), "caplater") : btn("Na teď", () => capNow(t), "capnow"), btn("Pustit", () => capDrop(t), "capdrop")];
     const title = gone ? h("span", { class: "cap-text" }, t.text)
       : h("button", { type: "button", class: "cap-text", "data-k": "capopen:" + t.id, title: "Otevřít a upravit", on: { click: () => openEdit(t.id) } }, t.text);
-    return h("article", { class: `cap-tile cap-${t.effort}` },
+    return h("article", { class: `cap-tile cap-${t.effort} c-${c.color}` },
       h("div", { class: "cap-top" }, title,
         gone ? null : h("button", { type: "button", class: "cap-check", "data-k": "capdone:" + t.id, "aria-label": `Hotovo: ${t.text}`, title: "Označit jako hotové", on: { click: (e) => act.complete(t.id, e.currentTarget) } }, icon("circle"))),
       h("div", { class: "cap-foot" },
