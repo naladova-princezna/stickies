@@ -1,0 +1,45 @@
+/* Zobrazení nástěnky „Kapacita hlavy“ */
+#board[hidden], .cap[hidden] { display: none; }
+.cap { --cbg: #f8cdd2; --cink: #3a0f16; --ctile: #fff6f0; --csoft: rgba(58,15,22,.1); --cmuted: #6e3a42;
+  flex: 1; min-height: 0; overflow-y: auto; border-radius: 22px; background: var(--cbg); color: var(--cink); padding: clamp(16px, 3vw, 32px); }
+[data-theme="dark"] .cap { --cbg: #2b1a1e; --cink: #ffe9ec; --ctile: #3b272c; --csoft: rgba(255,233,236,.12); --cmuted: #d3a9b0; }
+.cap-inner { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+.cap :focus-visible { outline: 2px solid var(--cink); outline-offset: 2px; }
+.cap button { font: inherit; color: inherit; cursor: pointer; }
+.cap-tabs { display: flex; justify-content: flex-end; gap: 4px; }
+.cap-tab { border: 0; background: transparent; border-radius: 10px; padding: 0 14px; min-height: 40px; font-weight: 600; }
+.cap-tab[aria-pressed="true"] { background: var(--csoft); }
+.cap-tab sup { margin-left: 2px; }
+.cap-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 20px; }
+.cap-pct { margin: 0; font-size: calc(88px * var(--fs, 1)); line-height: .95; font-weight: 700; letter-spacing: -.04em; }
+.cap-pct small { font-size: .4em; vertical-align: top; margin-left: 4px; }
+.cap-pct.is-over { color: #c4122f; }
+[data-theme="dark"] .cap-pct.is-over { color: #ff7d8f; }
+.cap-word { margin: 0; font-weight: 600; font-size: calc(16px * var(--fs, 1)); }
+.cap-bar { position: relative; display: flex; gap: 2px; height: 28px; border-radius: 8px; overflow: hidden; background: var(--csoft); }
+.cap-seg { flex-basis: 0; min-width: 2px; background: var(--b, var(--cink)); }
+.cap-free { flex-basis: 0; }
+.cap-limit { position: absolute; top: 0; bottom: 0; width: 3px; background: var(--cink); }
+.cap-note { margin: 0; font-size: calc(13px * var(--fs, 1)); color: var(--cmuted); }
+.cap-note a { color: inherit; }
+.cap-add { display: flex; gap: 8px; flex-wrap: wrap; }
+.cap-add .cap-input { flex: 1 1 220px; min-width: 0; min-height: 48px; padding: 0 16px; border-radius: 12px; font: inherit; color: var(--cink); background: var(--ctile); border: 0; }
+.cap-add .cap-sizesel { width: auto; min-height: 48px; border-radius: 12px; background: var(--ctile); color: var(--cink); border: 0; padding: 0 12px; }
+.cap-btn { border: 0; border-radius: 12px; background: var(--ctile); min-height: 48px; padding: 0 22px; font-weight: 700 !important; }
+.cap-grid { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(calc(155px * var(--fs, 1)), 1fr)); grid-auto-rows: minmax(calc(124px * var(--fs, 1)), auto); grid-auto-flow: dense; }
+.cap-tile { display: flex; flex-direction: column; justify-content: space-between; gap: 8px; padding: 12px; border-radius: 14px; background: var(--ctile); min-width: 0; }
+.cap-medium { grid-row: span 2; }
+.cap-hard { grid-row: span 2; grid-column: span 2; }
+.cap-top { display: flex; align-items: flex-start; gap: 8px; }
+.cap .cap-text { flex: 1; min-width: 0; text-align: left; border: 0; background: none; padding: 0; font-weight: 700; line-height: 1.2; font-size: calc(17px * var(--fs, 1)); overflow-wrap: anywhere; }
+.cap-hard .cap-text { font-size: calc(26px * var(--fs, 1)) !important; }
+.cap-medium .cap-text { font-size: calc(20px * var(--fs, 1)) !important; }
+.cap-check { flex: none; width: 36px; height: 36px; margin: -8px -8px 0 0; border: 0; background: none; display: grid; place-items: center; }
+.cap-check .i { width: 22px; height: 22px; }
+.cap-foot { display: flex; flex-direction: column; gap: 6px; }
+.cap-meta { display: flex; align-items: center; gap: 6px; font-size: calc(12px * var(--fs, 1)); color: var(--cmuted); min-width: 0; }
+.cap-acts { display: flex; flex-wrap: wrap; gap: 4px; }
+.cap-act { border: 0; border-radius: 8px; background: var(--csoft); min-height: 32px; padding: 0 10px; font-size: calc(12px * var(--fs, 1)) !important; font-weight: 600 !important; }
+.cap-empty { text-align: center; color: var(--cmuted); padding: 32px 0; margin: 0; }
+@media (pointer: coarse) { .cap-act { min-height: 40px; } .cap-check { width: 44px; height: 44px; } }
+@media (max-width: 600px) { .cap-grid { grid-template-columns: 1fr 1fr; } .cap-pct { font-size: calc(68px * var(--fs, 1)); } }
