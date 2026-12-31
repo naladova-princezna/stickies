@@ -149,7 +149,9 @@
       if (Number.isFinite(ps) && Number.isFinite(pm)) o.plan = { d: t.plan.d, s: ps, m: pm };
     }
     if (t.routine_id) { o.routine_id = String(t.routine_id); o.routine_item = String(t.routine_item || ""); }
-    if (t.let_go) o.let_go = true;                    // puštěno z hlavy (zobrazení Kapacita)
+    if (t.let_go) { o.let_go = true; if (t.let_at) o.let_at = String(t.let_at); }   // puštěno z hlavy (zobrazení Kapacita)
+    if (t.worry) o.worry = true;                      // „hlučná myšlenka“, ne úkol
+    if (/^\d{4}-\d{2}-\d{2}$/.test(t.back || "")) o.back = t.back;   // den, kdy se odložená věc sama vrátí
     if (t.deleted) o.deleted = true;
     return o;
   }
@@ -1347,6 +1349,7 @@
   function applyCol(t, key) {
     if (key === "done") { t.status = "done"; t.done_at = nowIso(); return; }
     t.done_at = null;
+    delete t.back;
     if (t.status === "done") t.status = "backlog";   // karta zůstává „na dnes“, pokud je naplánovaná na dnešek
     t.lane = key;
   }
@@ -1577,85 +1580,170 @@
     if (col) col.scrollIntoView({ block: "nearest", inline: "nearest", behavior: reduceMotion() ? "auto" : "smooth" });
   }
 
-  /* ---------- Zobrazení „Kapacita hlavy“: kolik z dnešní kapacity zabírají úkoly na teď ---------- */
-  const capUi = { tab: "now", draft: "", effort: "medium" };
-  const CAP_SIZE = { light: "Malé", medium: "Střední", hard: "Velké" };
-  const isNow = (t) => t.status === "today" || laneOf(t) === "fire" || laneOf(t) === "doing";
+  /* ---------- Zobrazení „Kapacita hlavy“: hlava má 100 GB a každá věc v ní zabírá místo ---------- */
+  const capUi = { tab: "now", draft: "", shown: null };
+  const CAP_GB = { light: 3, medium: 6, hard: 10 };
+  const WORRY_GB = 12, SYSTEM_GB = 6, TODAY_MAX = 3, LET_DAYS = 30;
+  const DAY_NAMES = ["neděle", "pondělí", "úterý", "středa", "čtvrtek", "pátek", "sobota"];
+  const DAY_IN = ["v neděli", "v pondělí", "v úterý", "ve středu", "ve čtvrtek", "v pátek", "v sobotu"];
+  const gbOf = (t) => (t.worry ? WORRY_GB : CAP_GB[t.effort]);
+  const inDays = (n) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return dayKey(d); };
+  const isDeferred = (t) => Boolean(t.back && t.back > dayKey());
+  const isToDo = (t) => !t.worry && (t.status === "today" || laneOf(t) === "fire" || laneOf(t) === "doing" || Boolean(t.back && !isDeferred(t)));
+  const inHead = (t) => !isDeferred(t) && (laneOf(t) !== "block" || t.status === "today");
+  const rankOf = (t) => (t.status === "today" ? 0 : t.back ? 1 : laneOf(t) === "fire" ? 2 : laneOf(t) === "doing" ? 3 : 4);
+  function dayLabel(key) {
+    if (key === inDays(1)) return "zítra";
+    const d = new Date(key + "T12:00:00");
+    return key <= inDays(6) ? DAY_IN[d.getDay()] : `${d.getDate()}. ${d.getMonth() + 1}.`;
+  }
+
+  /** Z napsaného textu pozná den, naléhavost („!“) nebo starost. Vše jde změnit jedním klepnutím. */
+  function readThought(raw) {
+    const urgent = /!\s*$/.test(raw);
+    const text = raw.replace(/\s*!+\s*$/, "").trim();
+    const n = " " + normTxt(text) + " ";
+    const worry = !urgent && /( co kdyz | bojim | mam strach | nevim,? jestli | proc jsem | co si o mne | nezvladnu| trapn)/.test(n);
+    let back = null;
+    if (!urgent && !worry) {
+      const days = [/ nedel[ei] /, / pondeli /, / uter[yi] /, / stred[au] /, / ctvrtek /, / pate?k /, / sobot[au] /];
+      const i = days.findIndex((re) => re.test(n.replace(/[.,;?]/g, " ")));
+      if (i >= 0) back = inDays((i - new Date().getDay() + 7) % 7 || 7);
+      else if (/ pozitri /.test(n)) back = inDays(2);
+      else if (/ zitra /.test(n)) back = inDays(1);
+      else if (/ pristi tyden /.test(n)) back = inDays(((1 - new Date().getDay() + 7) % 7) || 7);
+    }
+    return { text, urgent, worry, back };
+  }
 
   function capTasks(tab, scope) {
-    const pool = tab === "gone" ? state.tasks.filter((t) => !t.deleted && t.let_go) : liveTasks().filter((t) => isNow(t) === (tab === "now"));
-    return pool.filter((t) => t.status !== "done" && catById(t.category_id) && (!scope || t.category_id === scope))
-      .sort((a, b) => Plan.CFG.cost[b.effort] - Plan.CFG.cost[a.effort] || byPos(a, b));
+    const pool = tab === "gone" ? state.tasks.filter((t) => !t.deleted && t.let_go) : liveTasks().filter((t) => inHead(t) === (tab === "now"));
+    const list = pool.filter((t) => t.status !== "done" && catById(t.category_id) && (!scope || t.category_id === scope));
+    if (tab === "later") return list.sort((a, b) => (a.back || "9999").localeCompare(b.back || "9999") || byPos(a, b));
+    return list.sort((a, b) => gbOf(b) - gbOf(a) || byPos(a, b));
   }
 
   function capEdit(id, mutate, msg) {
     commit((s) => { const x = s.tasks.find((y) => y.id === id); if (x) mutate(x); }, msg);
   }
-  const capNow = (t) => capEdit(t.id, (x) => { delete x.let_go; x.lane = "fire"; x.pos = Date.now(); }, "Přesunuto na teď.");
-  const capLater = (t) => capEdit(t.id, (x) => { delete x.let_go; delete x.plan; x.status = "backlog"; x.lane = "wait"; x.pos = Date.now(); }, "Odloženo na později.");
-  const capDrop = (t) => capEdit(t.id, (x) => { x.let_go = true; delete x.plan; delete x.week; x.status = "backlog"; }, "Puštěno z hlavy. Najdeš to v záložce Pustit.");
+  const letIt = (x) => { x.let_go = true; x.let_at = nowIso(); delete x.plan; delete x.week; delete x.back; x.status = "backlog"; };
+  const park = (x, day) => { delete x.let_go; delete x.let_at; delete x.plan; x.status = "backlog"; x.lane = "wait"; x.back = day; };
+  const capNow = (t) => capEdit(t.id, (x) => { delete x.let_go; delete x.let_at; delete x.back; delete x.worry; x.lane = "fire"; x.pos = Date.now(); }, "Přesunuto na dnes.");
+  const capDrop = (t) => capEdit(t.id, letIt, `Puštěno. Za ${LET_DAYS} dní zmizí.`);
+
+  /** První den, na kterém ještě nečekají tři jiné věci. */
+  function roomyDay(load) {
+    let n = 1;
+    while ((load.get(inDays(n)) || 0) >= TODAY_MAX) n++;
+    const day = inDays(n);
+    load.set(day, (load.get(day) || 0) + 1);
+    return day;
+  }
+  const dayLoad = (tasks) => tasks.reduce((m, t) => (isDeferred(t) ? m.set(t.back, (m.get(t.back) || 0) + 1) : m), new Map());
+  const capLater = (t) => { const day = roomyDay(dayLoad(liveTasks())); capEdit(t.id, (x) => park(x, day), `Vrátí se ${dayLabel(day)}.`); };
+
+  /** Jedno klepnutí: na dnes zůstanou tři věci, zbytek dostane den, starosti se pustí. */
+  function freeSpace(scope) {
+    const head = capTasks("now", scope);
+    const todo = head.filter((t) => !t.worry).sort((a, b) => rankOf(a) - rankOf(b) || byPos(a, b));
+    const keep = todo.slice(0, TODAY_MAX), rest = todo.slice(TODAY_MAX), worries = head.filter((t) => t.worry);
+    const load = dayLoad(liveTasks());
+    const days = new Map(rest.map((t) => [t.id, roomyDay(load)]));
+    const freed = [...rest, ...worries].reduce((n, t) => n + gbOf(t), 0);
+    commit((s) => {
+      for (const x of s.tasks) {
+        if (days.has(x.id)) park(x, days.get(x.id));
+        else if (worries.some((w) => w.id === x.id)) letIt(x);
+        else if (keep.some((k) => k.id === x.id)) { delete x.back; if (x.status !== "today") x.lane = x.lane === "doing" ? "doing" : "fire"; }
+      }
+    }, `Uvolněno ${freed} GB.`, { ms: 12000 });
+  }
+
+  /** Puštěné věci po 30 dnech zmizí. */
+  function purgeLetGo() {
+    const limit = Date.now() - LET_DAYS * 86400000;
+    const old = new Set(state.tasks.filter((t) => !t.deleted && t.let_go && Date.parse(t.let_at || t.updated_at) < limit).map((t) => t.id));
+    if (old.size) commit((s) => { for (const x of s.tasks) if (old.has(x.id)) x.deleted = true; }, null);
+  }
 
   function capTile(t, scope) {
     const c = catById(t.category_id);
-    const gone = capUi.tab === "gone";
+    const tab = capUi.tab;
     const btn = (label, fn, k) => h("button", { type: "button", class: "cap-act", "data-k": k + ":" + t.id, "aria-label": `${label}: ${t.text}`, on: { click: fn } }, label);
-    const acts = gone ? [btn("Vrátit", () => capLater(t), "capback"), btn("Smazat", () => act.remove(t.id), "capdel")]
-      : [capUi.tab === "now" ? btn("Později", () => capLater(t), "caplater") : btn("Na teď", () => capNow(t), "capnow"), btn("Pustit", () => capDrop(t), "capdrop")];
-    const title = gone ? h("span", { class: "cap-text" }, t.text)
+    const acts = tab === "gone" ? [btn("Vrátit", () => capNow(t), "capback"), btn("Smazat", () => act.remove(t.id), "capdel")]
+      : [tab === "now" ? btn("Později", () => capLater(t), "caplater") : btn("Na dnes", () => capNow(t), "capnow"), btn("Pustit", () => capDrop(t), "capdrop")];
+    const title = tab === "gone" ? h("span", { class: "cap-text" }, t.text)
       : h("button", { type: "button", class: "cap-text", "data-k": "capopen:" + t.id, title: "Otevřít a upravit", on: { click: () => openEdit(t.id) } }, t.text);
-    return h("article", { class: `cap-tile cap-${t.effort} c-${c.color}` },
+    let meta = `${gbOf(t)} GB`;
+    if (tab === "later") meta += t.back ? `, vrátí se ${dayLabel(t.back)}` : ", čeká na někoho";
+    if (tab === "gone") { const left = Math.max(1, Math.ceil((Date.parse(t.let_at || t.updated_at) + LET_DAYS * 86400000 - Date.now()) / 86400000)); meta = `zmizí za ${left} ${plural(left, "den", "dny", "dní")}`; }
+    const size = t.worry ? "hard" : t.effort;
+    return h("article", { class: `cap-tile cap-${size} c-${c.color}${t.worry ? " is-worry" : ""}` },
       h("div", { class: "cap-top" }, title,
-        gone ? null : h("button", { type: "button", class: "cap-check", "data-k": "capdone:" + t.id, "aria-label": `Hotovo: ${t.text}`, title: "Označit jako hotové", on: { click: (e) => act.complete(t.id, e.currentTarget) } }, icon("circle"))),
+        tab === "gone" ? null : h("button", { type: "button", class: "cap-check", "data-k": "capdone:" + t.id, "aria-label": `Hotovo: ${t.text}`, title: "Označit jako hotové", on: { click: (e) => act.complete(t.id, e.currentTarget) } }, icon("circle"))),
       h("div", { class: "cap-foot" },
-        h("span", { class: "cap-meta" }, scope ? null : h("span", { class: `dot c-${c.color}` }), scope ? CAP_SIZE[t.effort] : `${c.name} · ${CAP_SIZE[t.effort]}`),
+        h("span", { class: "cap-meta" }, scope ? null : h("span", { class: `dot c-${c.color}` }), scope ? meta : `${c.name} · ${meta}`),
         h("span", { class: "cap-acts" }, acts)));
   }
 
   function renderCapacity(scope) {
     const now = capTasks("now", scope), later = capTasks("later", scope), gone = capTasks("gone", scope);
-    const cost = (t) => Plan.CFG.cost[t.effort];
-    const v = dayValues();
-    const cap = Plan.recommend(v.energy, v.load).points;
-    const used = now.reduce((n, t) => n + cost(t), 0);
-    const pct = cap ? Math.round((used / cap) * 100) : null;
-    const over = used > cap;
-    const word = !used ? "Hlava je prázdná." : !cap ? "Dnes je čas odpočívat." : pct <= 40 ? "Koukej, kolik je tu místa." : pct <= 80 ? "Ještě se něco vejde." : pct <= 100 ? "Skoro plno. Nic nepřidávej." : "Přeplněno. Něco odlož nebo pusť.";
+    const sum = (l) => l.reduce((n, t) => n + gbOf(t), 0);
+    const worries = now.filter((t) => t.worry), todo = now.filter(isToDo), wait = now.filter((t) => !t.worry && !isToDo(t));
+    const used = now.length ? SYSTEM_GB + sum(now) : 0;
+    const pct = Math.min(99, used);
+    const full = used >= 90;
+    const canFree = worries.length > 0 || now.length - worries.length > TODAY_MAX;
+    const word = !used ? "Hlava je prázdná." : full ? "Úložiště v hlavě je plné." : pct <= 40 ? "Koukej, kolik je tu místa." : pct <= 70 ? "Ještě se něco vejde." : "Už je to dost. Něco odlož.";
 
     const tab = (id, label, n) => h("button", { type: "button", class: "cap-tab", "aria-pressed": String(capUi.tab === id), "data-k": "captab:" + id, on: { click: () => { capUi.tab = id; render(); } } },
       label, n ? h("sup", null, String(n)) : null);
 
-    const total = Math.max(used, cap, 1);
-    const bar = h("div", { class: "cap-bar", role: "img", "aria-label": `Obsazeno ${used} z ${cap} bodů` },
-      now.map((t) => { const s = h("span", { class: `cap-seg c-${catById(t.category_id).color}`, title: t.text }); s.style.flexGrow = String(cost(t)); return s; }));
-    if (total > used) { const rest = h("span", { class: "cap-free" }); rest.style.flexGrow = String(total - used); bar.append(rest); }
-    if (over && cap) { const m = h("i", { class: "cap-limit", title: "Tady končí dnešní kapacita" }); m.style.left = (cap / used) * 100 + "%"; bar.append(m); }
+    const groups = [["Hlučné myšlenky", "loud", sum(worries)], ["Dnes", "today", sum(todo)], ["Může počkat", "wait", sum(wait)], ["Systém", "sys", used ? SYSTEM_GB : 0]].filter((g) => g[2]);
+    const part = (cls, gb) => { const s = h("span", { class: cls }); s.style.flexGrow = String(gb); return s; };
+    const bar = h("div", { class: "cap-bar", role: "img", "aria-label": `Obsazeno ${used} ze 100 GB` },
+      [...worries, ...todo, ...wait].map((t) => part(`cap-seg c-${catById(t.category_id).color}`, gbOf(t))),
+      used ? part("cap-seg cap-sys", SYSTEM_GB) : null,
+      used < 100 ? part("cap-free", 100 - used) : null);
+    const legend = h("p", { class: "cap-legend" }, groups.map(([label, id, gb]) => h("span", { class: "cap-key k-" + id }, `${label} ${gb} GB`)));
 
-    const input = h("input", { type: "text", class: "cap-input", "data-k": "cap-add", maxlength: "200", placeholder: "Co ti zabírá hlavu?", "aria-label": "Nový úkol", value: capUi.draft, on: { input: (e) => { capUi.draft = e.target.value; } } });
-    const size = h("select", { class: "cap-sizesel", "data-k": "cap-size", "aria-label": "Velikost úkolu", on: { change: (e) => { capUi.effort = e.target.value; } } },
-      EFFORTS.map((e) => h("option", { value: e }, CAP_SIZE[e])));
-    size.value = capUi.effort;
+    const input = h("input", { type: "text", class: "cap-input", "data-k": "cap-add", maxlength: "200", placeholder: "Co ti zabírá místo?", "aria-label": "Nová věc z hlavy", value: capUi.draft, on: { input: (e) => { capUi.draft = e.target.value; } } });
     const form = h("form", { class: "cap-add", on: { submit: (e) => {
       e.preventDefault();
-      const text = input.value.trim();
-      if (!text) return;
+      const r = readThought(input.value.trim());
+      if (!r.text) return;
       const cats = liveCats();
       const cid = scope || (catById(store.get(K.lastcat, "")) || cats[0]).id;
-      const lane = capUi.tab === "later" ? "wait" : "fire";
-      if (capUi.tab === "gone") capUi.tab = "now";
+      capUi.tab = r.back ? "later" : "now";
       input.value = ""; capUi.draft = ""; pendingFocus = "cap-add";
-      commit((s) => { s.tasks.push({ id: uuid(), category_id: cid, text: text.slice(0, 200), status: "backlog", done_at: null, pos: Date.now(), effort: capUi.effort, lane, steps: [], updated_at: nowIso() }); }, "Přidáno.");
-    } } }, input, size, h("button", { type: "submit", class: "cap-btn" }, "Přidat"));
+      const task = { id: uuid(), category_id: cid, text: r.text.slice(0, 200), status: "backlog", done_at: null, pos: Date.now(), effort: "medium", lane: r.urgent ? "fire" : "wait", steps: [], updated_at: nowIso() };
+      if (r.worry) task.worry = true;
+      if (r.back) task.back = r.back;
+      commit((s) => { s.tasks.push(task); }, r.back ? `Vrátí se ${dayLabel(r.back)}.` : r.worry ? "Zapsáno jako hlučná myšlenka." : "Přidáno.");
+    } } }, input, h("button", { type: "submit", class: "cap-btn" }, "Přidat"));
 
     const list = { now, later, gone }[capUi.tab];
-    const empty = { now: "Nic ti teď nezabírá místo.", later: "Na později tu nic nečeká.", gone: "Zatím jsi nic nepustila." }[capUi.tab];
+    const freeTile = capUi.tab === "now" && !canFree ? h("div", { class: "cap-room" },
+      h("strong", null, `${100 - used} GB volných`),
+      h("span", null, now.length ? `Dnes tě ${now.length === 1 ? "potřebuje jen 1 věc" : `potřebují jen ${now.length} věci`}.` : "Dnes po tobě nic nechce místo.")) : null;
+    const empty = { later: "Na později tu nic nečeká.", gone: "Zatím jsi nic nepustila." }[capUi.tab];
 
+    const pctEl = h("span", null, String(pct));
     $("cap").replaceChildren(h("div", { class: "cap-inner" },
-      h("div", { class: "cap-tabs", role: "group", "aria-label": "Které úkoly ukázat" }, tab("now", "Teď", 0), tab("later", "Později", later.length), tab("gone", "Pustit", gone.length)),
-      h("div", { class: "cap-head" }, h("p", { class: "cap-pct" + (over ? " is-over" : "") }, pct === null ? "–" : String(pct), pct === null ? null : h("small", null, "%")), h("p", { class: "cap-word" }, word)),
-      bar,
-      h("p", { class: "cap-note" }, `Zabráno ${used} z ${cap} bodů dnešní kapacity${v.set ? "" : " (odhad, energii jsi dnes nezadala)"}. Malé 1, střední 2, velké 4. `, h("a", { href: "#/plan" }, "Upravit energii")),
-      form,
-      list.length ? h("div", { class: "cap-grid" }, list.map((t) => capTile(t, scope))) : h("p", { class: "cap-empty" }, empty)));
+      h("div", { class: "cap-tabs", role: "group", "aria-label": "Které věci ukázat" }, tab("now", "Teď", 0), tab("later", "Později", later.length), tab("gone", "Pustit", gone.length)),
+      h("div", { class: "cap-head" }, h("p", { class: "cap-pct" + (full ? " is-over" : "") }, pctEl, h("small", null, "%")), h("p", { class: "cap-word" }, word),
+        canFree ? h("button", { type: "button", class: "cap-btn cap-freeup", "data-k": "capfree", on: { click: () => freeSpace(scope) } }, "Uvolnit místo") : null),
+      bar, legend, form,
+      list.length || freeTile ? h("div", { class: "cap-grid" }, list.map((t) => capTile(t, scope)), freeTile) : h("p", { class: "cap-empty" }, empty)));
+
+    // procento doběhne z předchozí hodnoty, ať je vidět, kolik místa přibylo
+    const from = capUi.shown; capUi.shown = pct;
+    if (from !== null && from !== pct && !reduceMotion() && !document.hidden) {
+      const t0 = performance.now();
+      const step = (now_) => { const k = Math.min(1, (now_ - t0) / 600); pctEl.textContent = String(Math.round(from + (pct - from) * (1 - (1 - k) ** 3))); if (k < 1 && pctEl.isConnected) requestAnimationFrame(step); };
+      pctEl.textContent = String(from);
+      requestAnimationFrame(step);
+    }
   }
 
   /* ---------- Menu karty (Přesunout, Upravit, Smazat) ---------- */
@@ -4083,6 +4171,7 @@
     setComposerDefaults();
     setSync(gh ? (navigator.onLine ? (meta.dirty ? "pending" : "ok") : "offline") : "local");
     render();
+    purgeLetGo();
     if (gh) sync();
 
     if (bound) return;
@@ -4094,7 +4183,7 @@
     document.addEventListener("visibilitychange", () => { if (!document.hidden) { refresh(); render(); tick(); } });
     setInterval(() => { if (gh && !document.hidden && !meta.dirty) sync(); }, POLL_MS);
     let lastDay = dayKey();
-    setInterval(() => { if (dayKey() !== lastDay) { lastDay = dayKey(); render(); } }, 60000);
+    setInterval(() => { if (dayKey() !== lastDay) { lastDay = dayKey(); render(); purgeLetGo(); } }, 60000);
 
     const vv = window.visualViewport;
     if (vv) {

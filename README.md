@@ -51,7 +51,11 @@ V SQL Editoru ve Supabase: `insert into public.allowed_emails (email) values ('j
 - **Rozepsat / rozbalit**: každý úkol má tlačítko *Rozepsat*. Kroky se píšou rovnou na lístku (Enter = další krok), odškrtávají se a jdou sbalit. *Vložit šablonu kroků* dá čtyři startovní kroky. *Udělat z kroků samostatné úkoly* rozdělí úkol na nezávislé lehké úkoly (jde vrátit tlačítkem Zpět).
 
 ### Zobrazení Kapacita hlavy
-V nastavení (**Pohodlí a vzhled → Zobrazení nástěnky**) jde místo sloupců zapnout **Kapacita hlavy**. Velké procento ukazuje, kolik z dnešní kapacity (body podle energie a vytížení) zabírají úkoly na teď. Úkoly jsou dlaždice, čím náročnější, tím větší. Záložky: **Teď** (na dnes, Hoří, V procesu), **Později** (Počká, Zablokováno) a **Pustit** (úkoly, které nebudeš dělat; jdou vrátit, v ostatních zobrazeních se neukazují). Volba platí jen v daném zařízení.
+V nastavení (**Pohodlí a vzhled → Zobrazení nástěnky**) jde místo sloupců zapnout **Kapacita hlavy**. Hlava má 100 GB: malá věc 3, střední 6, velká 10, hlučná myšlenka 12, systém 6 GB.
+- **Teď**: všechno, co není odložené. **Uvolnit místo** nechá na dnes 3 věci, zbytku dá den (nejvýš 3 na den) a starosti pustí. Jde vrátit tlačítkem Zpět.
+- **Psaní**: den v textu (zítra, v pátek, příští týden) věc odloží, „!“ na konci ji dá na dnes, věta jako „co když…“ se zapíše jako hlučná myšlenka.
+- **Později**: věci se v daný den samy vrátí. Není to termín, nic nehoří ani nepropadá.
+- **Pustit**: po 30 dnech se smažou, do té doby jdou vrátit.
 
 ### Stav dne a doporučení
 Zadáš energii a vytížení dne (rychle přes předvolby nebo posuvníkem). Aplikace spočítá kapacitu v bodech (lehký 1, střední 2, náročný 4) a řekne, kolik úkolů a jakých dnes dává smysl, co se ještě vejde a kdy je plán přeplněný. V zásobníku označí lístky, které se k dnešku hodí. Je to pomůcka, ne diagnóza. Konstanty se dají upravit v `plan.js` (`CFG`).
