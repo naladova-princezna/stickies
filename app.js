@@ -149,6 +149,7 @@
       if (Number.isFinite(ps) && Number.isFinite(pm)) o.plan = { d: t.plan.d, s: ps, m: pm };
     }
     if (t.routine_id) { o.routine_id = String(t.routine_id); o.routine_item = String(t.routine_item || ""); }
+    if (t.let_go) o.let_go = true;                    // puštěno z hlavy (zobrazení Kapacita)
     if (t.deleted) o.deleted = true;
     return o;
   }
@@ -323,7 +324,7 @@
   let version = 0;                  // počítadlo lokálních změn
 
   const liveCats = () => state.categories.filter((c) => !c.deleted).sort(byPos);
-  const liveTasks = () => state.tasks.filter((t) => !t.deleted);
+  const liveTasks = () => state.tasks.filter((t) => !t.deleted && !t.let_go);
   const catById = (id) => liveCats().find((c) => c.id === id);
   const taskById = (id) => liveTasks().find((t) => t.id === id);
   const estOf = (t) => t.est || EST_DEFAULT[t.effort] || 45;
@@ -1529,6 +1530,11 @@
       fbox.replaceChildren(chip("", "Vše"), ...liveCats().map((c) => chip(c.id, c.name, c.color)));
     }
 
+    const capacity = prefs.board === "capacity" && liveCats().length > 0;
+    $("board").hidden = capacity;
+    $("cap").hidden = !capacity;
+    if (capacity) { renderCapacity(scope); return; }
+
     const board = $("board");
     const boardKey = ROUTE.name + ":" + (ROUTE.id || "");
     const same = boardUi.shown === boardKey;          // při přechodu na jinou nástěnku se začíná zleva a nahoře
@@ -1569,6 +1575,87 @@
     render();
     const col = document.querySelector(`.col[data-col="${key}"]`);
     if (col) col.scrollIntoView({ block: "nearest", inline: "nearest", behavior: reduceMotion() ? "auto" : "smooth" });
+  }
+
+  /* ---------- Zobrazení „Kapacita hlavy“: kolik z dnešní kapacity zabírají úkoly na teď ---------- */
+  const capUi = { tab: "now", draft: "", effort: "medium" };
+  const CAP_SIZE = { light: "Malé", medium: "Střední", hard: "Velké" };
+  const isNow = (t) => t.status === "today" || laneOf(t) === "fire" || laneOf(t) === "doing";
+
+  function capTasks(tab, scope) {
+    const pool = tab === "gone" ? state.tasks.filter((t) => !t.deleted && t.let_go) : liveTasks().filter((t) => isNow(t) === (tab === "now"));
+    return pool.filter((t) => t.status !== "done" && catById(t.category_id) && (!scope || t.category_id === scope))
+      .sort((a, b) => Plan.CFG.cost[b.effort] - Plan.CFG.cost[a.effort] || byPos(a, b));
+  }
+
+  function capEdit(id, mutate, msg) {
+    commit((s) => { const x = s.tasks.find((y) => y.id === id); if (x) mutate(x); }, msg);
+  }
+  const capNow = (t) => capEdit(t.id, (x) => { delete x.let_go; x.lane = "fire"; x.pos = Date.now(); }, "Přesunuto na teď.");
+  const capLater = (t) => capEdit(t.id, (x) => { delete x.let_go; delete x.plan; x.status = "backlog"; x.lane = "wait"; x.pos = Date.now(); }, "Odloženo na později.");
+  const capDrop = (t) => capEdit(t.id, (x) => { x.let_go = true; delete x.plan; delete x.week; x.status = "backlog"; }, "Puštěno z hlavy. Najdeš to v záložce Pustit.");
+
+  function capTile(t, scope) {
+    const c = catById(t.category_id);
+    const gone = capUi.tab === "gone";
+    const btn = (label, fn, k) => h("button", { type: "button", class: "cap-act", "data-k": k + ":" + t.id, "aria-label": `${label}: ${t.text}`, on: { click: fn } }, label);
+    const acts = gone ? [btn("Vrátit", () => capLater(t), "capback"), btn("Smazat", () => act.remove(t.id), "capdel")]
+      : [capUi.tab === "now" ? btn("Později", () => capLater(t), "caplater") : btn("Na teď", () => capNow(t), "capnow"), btn("Pustit", () => capDrop(t), "capdrop")];
+    const title = gone ? h("span", { class: "cap-text" }, t.text)
+      : h("button", { type: "button", class: "cap-text", "data-k": "capopen:" + t.id, title: "Otevřít a upravit", on: { click: () => openEdit(t.id) } }, t.text);
+    return h("article", { class: `cap-tile cap-${t.effort}` },
+      h("div", { class: "cap-top" }, title,
+        gone ? null : h("button", { type: "button", class: "cap-check", "data-k": "capdone:" + t.id, "aria-label": `Hotovo: ${t.text}`, title: "Označit jako hotové", on: { click: (e) => act.complete(t.id, e.currentTarget) } }, icon("circle"))),
+      h("div", { class: "cap-foot" },
+        h("span", { class: "cap-meta" }, scope ? null : h("span", { class: `dot c-${c.color}` }), scope ? CAP_SIZE[t.effort] : `${c.name} · ${CAP_SIZE[t.effort]}`),
+        h("span", { class: "cap-acts" }, acts)));
+  }
+
+  function renderCapacity(scope) {
+    const now = capTasks("now", scope), later = capTasks("later", scope), gone = capTasks("gone", scope);
+    const cost = (t) => Plan.CFG.cost[t.effort];
+    const v = dayValues();
+    const cap = Plan.recommend(v.energy, v.load).points;
+    const used = now.reduce((n, t) => n + cost(t), 0);
+    const pct = cap ? Math.round((used / cap) * 100) : null;
+    const over = used > cap;
+    const word = !used ? "Hlava je prázdná." : !cap ? "Dnes je čas odpočívat." : pct <= 40 ? "Koukej, kolik je tu místa." : pct <= 80 ? "Ještě se něco vejde." : pct <= 100 ? "Skoro plno. Nic nepřidávej." : "Přeplněno. Něco odlož nebo pusť.";
+
+    const tab = (id, label, n) => h("button", { type: "button", class: "cap-tab", "aria-pressed": String(capUi.tab === id), "data-k": "captab:" + id, on: { click: () => { capUi.tab = id; render(); } } },
+      label, n ? h("sup", null, String(n)) : null);
+
+    const total = Math.max(used, cap, 1);
+    const bar = h("div", { class: "cap-bar", role: "img", "aria-label": `Obsazeno ${used} z ${cap} bodů` },
+      now.map((t) => { const s = h("span", { class: `cap-seg c-${catById(t.category_id).color}`, title: t.text }); s.style.flexGrow = String(cost(t)); return s; }));
+    if (total > used) { const rest = h("span", { class: "cap-free" }); rest.style.flexGrow = String(total - used); bar.append(rest); }
+    if (over && cap) { const m = h("i", { class: "cap-limit", title: "Tady končí dnešní kapacita" }); m.style.left = (cap / used) * 100 + "%"; bar.append(m); }
+
+    const input = h("input", { type: "text", class: "cap-input", "data-k": "cap-add", maxlength: "200", placeholder: "Co ti zabírá hlavu?", "aria-label": "Nový úkol", value: capUi.draft, on: { input: (e) => { capUi.draft = e.target.value; } } });
+    const size = h("select", { class: "cap-sizesel", "data-k": "cap-size", "aria-label": "Velikost úkolu", on: { change: (e) => { capUi.effort = e.target.value; } } },
+      EFFORTS.map((e) => h("option", { value: e }, CAP_SIZE[e])));
+    size.value = capUi.effort;
+    const form = h("form", { class: "cap-add", on: { submit: (e) => {
+      e.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+      const cats = liveCats();
+      const cid = scope || (catById(store.get(K.lastcat, "")) || cats[0]).id;
+      const lane = capUi.tab === "later" ? "wait" : "fire";
+      if (capUi.tab === "gone") capUi.tab = "now";
+      input.value = ""; capUi.draft = ""; pendingFocus = "cap-add";
+      commit((s) => { s.tasks.push({ id: uuid(), category_id: cid, text: text.slice(0, 200), status: "backlog", done_at: null, pos: Date.now(), effort: capUi.effort, lane, steps: [], updated_at: nowIso() }); }, "Přidáno.");
+    } } }, input, size, h("button", { type: "submit", class: "cap-btn" }, "Přidat"));
+
+    const list = { now, later, gone }[capUi.tab];
+    const empty = { now: "Nic ti teď nezabírá místo.", later: "Na později tu nic nečeká.", gone: "Zatím jsi nic nepustila." }[capUi.tab];
+
+    $("cap").replaceChildren(h("div", { class: "cap-inner" },
+      h("div", { class: "cap-tabs", role: "group", "aria-label": "Které úkoly ukázat" }, tab("now", "Teď", 0), tab("later", "Později", later.length), tab("gone", "Pustit", gone.length)),
+      h("div", { class: "cap-head" }, h("p", { class: "cap-pct" + (over ? " is-over" : "") }, pct === null ? "–" : String(pct), pct === null ? null : h("small", null, "%")), h("p", { class: "cap-word" }, word)),
+      bar,
+      h("p", { class: "cap-note" }, `Zabráno ${used} z ${cap} bodů dnešní kapacity${v.set ? "" : " (odhad, energii jsi dnes nezadala)"}. Malé 1, střední 2, velké 4. `, h("a", { href: "#/plan" }, "Upravit energii")),
+      form,
+      list.length ? h("div", { class: "cap-grid" }, list.map((t) => capTile(t, scope))) : h("p", { class: "cap-empty" }, empty)));
   }
 
   /* ---------- Menu karty (Přesunout, Upravit, Smazat) ---------- */
@@ -2395,7 +2482,8 @@
     const typing = t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable);
     if (!typing && !e.metaKey && !e.ctrlKey && !e.altKey && (e.key === "n" || e.key === "N") && !document.querySelector("dialog[open]")) {
       e.preventDefault();
-      if ((ROUTE.name === "nastenka" || ROUTE.name === "kat") && !isMobile()) openBoardAdd("wait");
+      if ((ROUTE.name === "nastenka" || ROUTE.name === "kat") && !isMobile() && prefs.board !== "capacity") openBoardAdd("wait");
+      else if ((ROUTE.name === "nastenka" || ROUTE.name === "kat") && !isMobile()) document.querySelector(".cap-input")?.focus();
       else openComposer();
     }
   });
@@ -3620,7 +3708,7 @@
      Pohodlí a vzhled (nastavení tohoto zařízení)
      ===================================================================== */
   const FS_OPTIONS = [[1, "Normální"], [1.15, "Větší"], [1.3, "Velký"], [1.6, "Největší"], [2, "200 %"]];
-  const prefs = Object.assign({ fs: 1, calm: false, still: false, sound: true, theme: "system" }, store.get(K.pref, {}));
+  const prefs = Object.assign({ fs: 1, calm: false, still: false, sound: true, theme: "system", board: "columns" }, store.get(K.pref, {}));
   const reduceMotion = () => prefs.still || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function applyPrefs() {
@@ -3652,6 +3740,10 @@
       h("input", Object.assign({ type: "radio", name: "pref-theme", value: v }, prefs.theme === v ? { checked: true } : {})),
       h("span", null, label))));
     $("pref-theme").addEventListener("change", (e) => { prefs.theme = e.target.value; savePrefs(); });
+    $("pref-board").replaceChildren(...[["columns", "Sloupce"], ["capacity", "Kapacita hlavy"]].map(([v, label]) => h("label", { class: "seg" },
+      h("input", Object.assign({ type: "radio", name: "pref-board", value: v }, prefs.board === v ? { checked: true } : {})),
+      h("span", null, label))));
+    $("pref-board").addEventListener("change", (e) => { prefs.board = e.target.value; savePrefs(); render(); });
     for (const [id, key] of [["pref-calm", "calm"], ["pref-still", "still"], ["pref-sound", "sound"]]) {
       $(id).checked = Boolean(prefs[key]);
       $(id).addEventListener("change", () => { prefs[key] = $(id).checked; savePrefs(); });

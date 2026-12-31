@@ -22,6 +22,7 @@
   <link rel="stylesheet" href="board.css?v=94">
   <link rel="stylesheet" href="apple.css?v=85">
 <link rel="stylesheet" href="dark.css?v=85">
+  <link rel="stylesheet" href="capacity.css?v=1">
 </head>
 <body>
 
@@ -197,6 +198,7 @@
             </div>
           </header>
           <div id="board" class="board" data-zone="board"></div>
+          <div id="cap" class="cap" hidden></div>
         </section>
 
         <!-- ===== Plánovač ===== -->
@@ -765,6 +767,8 @@
       <p class="muted">Nastavení platí jen v tomto zařízení.</p>
       <fieldset class="field"><legend>Vzhled</legend>
         <div id="pref-theme" class="seg-wrap" role="radiogroup"></div></fieldset>
+      <fieldset class="field"><legend>Zobrazení nástěnky</legend>
+        <div id="pref-board" class="seg-wrap" role="radiogroup"></div></fieldset>
       <fieldset class="field"><legend>Velikost textu</legend>
         <div id="pref-fs" class="seg-wrap" role="radiogroup"></div></fieldset>
       <label class="switch"><input type="checkbox" id="pref-calm"><span class="sw"></span><span class="sw-t"><strong>Klidnější barvy</strong><small>Tlumí sytost lístků, když je jich moc na oči.</small></span></label>
@@ -783,6 +787,6 @@
   <script src="cloud.js?v=48"></script>
   <script src="plan.js?v=44"></script>
   <script src="stats.js?v=44"></script>
-  <script src="app.js?v=98"></script>
+  <script src="app.js?v=99"></script>
 </body>
 </html>
