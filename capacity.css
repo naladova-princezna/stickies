@@ -36,8 +36,6 @@ html[data-calm="1"] .cap-tile { filter: saturate(.55) brightness(.96); }
 .cap-hard { grid-row: span 2; grid-column: span 2; }
 .cap-top { display: flex; align-items: flex-start; gap: 8px; }
 .cap .cap-text { flex: 1; min-width: 0; text-align: left; border: 0; background: none; padding: 0; font-weight: 700; line-height: 1.2; font-size: calc(17px * var(--fs, 1)); overflow-wrap: anywhere; }
-.cap-hard .cap-text { font-size: calc(26px * var(--fs, 1)) !important; }
-.cap-medium .cap-text { font-size: calc(20px * var(--fs, 1)) !important; }
 .cap-check { flex: none; width: 36px; height: 36px; margin: -8px -8px 0 0; border: 0; background: none; display: grid; place-items: center; }
 .cap-check .i { width: 22px; height: 22px; }
 .cap-foot { display: flex; flex-direction: column; gap: 6px; }
@@ -47,3 +45,30 @@ html[data-calm="1"] .cap-tile { filter: saturate(.55) brightness(.96); }
 .cap-empty { text-align: center; color: var(--cmuted); padding: 32px 0; margin: 0; }
 @media (pointer: coarse) { .cap-act { min-height: 40px; } .cap-check { width: 44px; height: 44px; } }
 @media (max-width: 600px) { .cap-grid { grid-template-columns: 1fr 1fr; } .cap-pct { font-size: calc(68px * var(--fs, 1)); } }
+
+/* Text vyplní bublinu, slova se nedělí */
+.cap .cap-tile { overflow: hidden; }
+.cap .cap-top { flex: 1; min-height: 0; }
+.cap .cap-text { align-self: stretch; display: flex; align-items: center; justify-content: flex-start; min-height: 40px; overflow: hidden; line-height: 1.1; overflow-wrap: normal; word-break: keep-all; hyphens: none; }
+.cap .cap-text > span { display: block; max-width: 100%; }
+
+/* Monitor: všechno na jednu obrazovku, bubliny podle GB, po najetí myší se zvětší */
+.cap.is-fit { overflow: auto; padding: 20px; }
+.cap.is-fit .cap-inner { max-width: none; height: 100%; gap: 10px; }
+.cap.is-fit .cap-pct { font-size: calc(clamp(44px, 9vh, 88px) * var(--fs, 1)); }
+.cap.is-fit .cap-inner > * { flex: none; }
+.cap.is-fit .cap-grid { display: block; position: relative; flex: 1 1 0; min-height: 200px; }
+.cap.is-fit .cap-tile, .cap.is-fit .cap-room { position: absolute; box-sizing: border-box; }
+.cap.is-fit .cap-tile { padding: 6px 8px; gap: 4px; border-radius: 12px; }
+.cap.is-fit .cap-top { position: static; }
+.cap.is-fit .cap-text { min-height: 0; justify-content: center; text-align: center; }
+.cap.is-fit .cap-check { position: absolute; top: 4px; right: 4px; margin: 0; opacity: 0; pointer-events: none; }
+.cap.is-fit .cap-foot { display: none; }
+.cap.is-fit .cap-tile.is-zoom { animation: cap-zoom .14s ease-out; z-index: 5; padding: 40px 14px 14px; box-shadow: 0 18px 44px -8px rgba(0,0,0,.55); }
+.cap.is-fit .cap-tile.is-worry.is-zoom { box-shadow: inset 0 0 0 3px var(--b), 0 18px 44px -8px rgba(0,0,0,.55); }
+.cap.is-fit .is-zoom .cap-foot { display: flex; }
+.cap.is-fit .is-zoom .cap-check { opacity: 1; pointer-events: auto; }
+.cap.is-fit .cap-room { overflow: hidden; padding: 8px; }
+@keyframes cap-zoom { from { transform: scale(.88); } }
+html[data-still="1"] .cap.is-fit .cap-tile { animation: none; }
+@media (prefers-reduced-motion: reduce) { .cap.is-fit .cap-tile { animation: none !important; } }
