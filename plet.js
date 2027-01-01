@@ -5,8 +5,10 @@
   const $ = (id) => document.getElementById(id);
   const L = window.PletLogic;
   const KEY = "stickies:plet";
-  let data = { products: [], place: null, skin: "normal" };
+  let data = { products: [], place: null, skin: "normal", concerns: [], noPerfume: false, pregnant: false };
   try { Object.assign(data, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { /* prázdná data */ }
+  data.products = data.products.map(L.upgrade);
+  let editing = null, form = { actives: [], skin: [], concerns: [] };
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { $("status").textContent = "Nejde uložit, úložiště prohlížeče je nedostupné."; } };
 
   let weather = null, loading = false, failed = false, day = 0;
@@ -67,22 +69,53 @@
     if (!weather || loading || !data.place) return box.replaceChildren();
     if (!data.products.length) return box.replaceChildren(el("p", { class: "muted" }, "Přidej níž aspoň jeden produkt a sestavím rutinu."));
     const w = weather[day];
-    const r = L.routine(data.products, w, data.skin, new Date(w.date + "T12:00:00").getDay());
+    const r = L.routine(data.products, w, data, w.date);
     const steps = r[when];
     box.replaceChildren(
       seg([["am", "Ráno"], ["pm", "Večer"]], when, (k) => { when = k; render(); }, "Část dne"),
       steps.length ? el("ol", {}, ...steps.map((s) => el("li", {}, el("b", {}, s.name), el("small", {}, typeName(s.type)), s.why ? el("p", {}, s.why) : null)))
         : el("p", { class: "muted" }, "Na tuhle část dne z tvých produktů nic nesedí."),
-      ...(when === "pm" ? r.notes.map((n) => el("p", { class: "note" }, n)) : []),
+      ...r.notes.map((n) => el("p", { class: "note" }, n)),
       ...(r.missing.length ? [el("p", { class: "note" }, "Chybí ti: " + r.missing.join(" "))] : []));
   }
 
+  const toggle = (list, k) => { const i = list.indexOf(k); if (i < 0) list.push(k); else list.splice(i, 1); };
+  function chips(host, list, isOn, pick) {
+    $(host).replaceChildren(...list.map(([k, t]) => el("button", { type: "button", "aria-pressed": String(isOn(k)), "data-k": k, on: () => { pick(k); } }, t)));
+  }
+  function renderForm() {
+    chips("fActives", L.ACTIVES, (k) => form.actives.includes(k), (k) => { toggle(form.actives, k); renderForm(); });
+    chips("fSkin", L.SKIN, (k) => form.skin.includes(k), (k) => { toggle(form.skin, k); renderForm(); });
+    chips("fConcerns", L.CONCERNS, (k) => form.concerns.includes(k), (k) => { toggle(form.concerns, k); renderForm(); });
+    const type = $("type").value;
+    $("spfRow").hidden = type !== "spf" && type !== "cream";
+    $("submit").textContent = editing ? "Uložit" : "Přidat";
+    $("cancel").hidden = !editing;
+  }
+  function fillForm(p) {
+    editing = p || null;
+    form = { actives: [...(p?.actives || [])], skin: [...(p?.skin || [])], concerns: [...(p?.concerns || [])] };
+    $("name").value = p?.name || ""; $("type").value = p?.type || "";
+    for (const [id, key] of [["fWhen", "when"], ["fTexture", "texture"], ["fFreq", "freq"], ["fSpf", "spf"], ["fOpened", "opened"], ["fPao", "pao"]]) $(id).value = p?.[key] || "";
+    $("fPerfume").checked = Boolean(p?.perfume); $("fPaused").checked = Boolean(p?.paused);
+    $("more").open = Boolean(p);
+    renderForm();
+  }
+  function summary(p) {
+    const name = (list, k) => (list.find((x) => x[0] === k) || [k, k])[1];
+    return [typeName(p.type), ...p.actives.map((a) => name(L.ACTIVES, a)), p.spf ? "SPF " + p.spf : "", p.paused ? "teď nepoužívám" : ""].filter(Boolean).join(" · ");
+  }
+
   function renderProducts() {
-    $("skin").replaceChildren(...L.SKIN.map(([k, t]) => el("button", { type: "button", "aria-pressed": String(data.skin === k), on: () => { data.skin = k; save(); render(); } }, t)));
-    const list = [...data.products].sort((a, b) => L.TYPES.findIndex((t) => t[0] === a.type) - L.TYPES.findIndex((t) => t[0] === b.type));
-    $("products").replaceChildren(...list.map((p) => el("li", {}, el("span", {}, el("b", {}, p.name), el("small", {}, typeName(p.type))),
+    chips("skin", L.SKIN, (k) => data.skin === k, (k) => { data.skin = k; save(); render(); });
+    chips("concerns", L.CONCERNS, (k) => data.concerns.includes(k), (k) => { toggle(data.concerns, k); save(); render(); });
+    $("noPerfume").checked = data.noPerfume; $("pregnant").checked = data.pregnant;
+    const order = (p) => L.TYPES.findIndex((t) => t[0] === p.type);
+    const list = [...data.products].sort((a, b) => order(a) - order(b));
+    $("products").replaceChildren(...list.map((p) => el("li", { class: p.paused ? "off" : false },
+      el("button", { type: "button", class: "item", "aria-label": "Upravit " + p.name, on: () => { fillForm(p); $("addForm").scrollIntoView({ block: "center" }); } }, el("b", {}, p.name), el("small", {}, summary(p))),
       el("button", { type: "button", class: "x", "aria-label": "Smazat " + p.name, on: () => {
-        const i = data.products.indexOf(p); data.products.splice(i, 1); save(); render();
+        const i = data.products.indexOf(p); data.products.splice(i, 1); save(); if (editing === p) fillForm(null); render();
         $("status").replaceChildren(`Smazáno: ${p.name} `, el("button", { type: "button", class: "link", on: () => { data.products.splice(i, 0, p); save(); $("status").textContent = ""; render(); } }, "Zpět"));
       } }, "✕"))));
   }
@@ -91,13 +124,21 @@
 
   $("type").append(...L.TYPES.map(([k, t]) => el("option", { value: k }, t)));
   $("placeForm").addEventListener("submit", (e) => { e.preventDefault(); const q = $("place").value.trim(); if (q) findPlace(q); });
+  $("type").addEventListener("change", renderForm);
+  $("cancel").addEventListener("click", () => fillForm(null));
   $("addForm").addEventListener("submit", (e) => {
     e.preventDefault();
     const name = $("name").value.trim(), type = $("type").value;
-    if (!name || !type) { $("status").textContent = "Vyplň název i druh produktu."; return; }
-    data.products.push({ id: Date.now().toString(36), name: name.slice(0, 80), type }); save();
-    $("status").textContent = ""; $("name").value = ""; $("type").value = ""; render(); $("name").focus();
+    if (!name || !type) { $("status").textContent = "Vyplň název i druh produktu."; $("status").scrollIntoView({ block: "center" }); return; }
+    const p = { id: editing?.id || Date.now().toString(36), name: name.slice(0, 80), type, actives: form.actives, skin: form.skin, concerns: form.concerns,
+      when: $("fWhen").value, texture: $("fTexture").value, freq: $("fFreq").value, spf: type === "spf" || type === "cream" ? $("fSpf").value : "",
+      opened: $("fOpened").value, pao: $("fPao").value, perfume: $("fPerfume").checked, paused: $("fPaused").checked };
+    const i = editing ? data.products.indexOf(editing) : -1;
+    if (i >= 0) data.products[i] = p; else data.products.push(p);
+    save(); $("status").textContent = ""; fillForm(null); render();
   });
+  for (const id of ["noPerfume", "pregnant"]) $(id).addEventListener("change", (e) => { data[id] = e.target.checked; save(); render(); });
+  fillForm(null);
   render();
   loadWeather();
 })();
