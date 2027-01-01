@@ -1581,7 +1581,7 @@
   }
 
   /* ---------- Zobrazení „Kapacita hlavy“: hlava má 100 GB a každá věc v ní zabírá místo ---------- */
-  const capUi = { tab: "now", draft: "", shown: null };
+  const capUi = { tab: "now", draft: "", shown: null, all: false };
   const CAP_GB = { light: 3, medium: 6, hard: 10 };
   const WORRY_GB = 12, SYSTEM_GB = 6, TODAY_MAX = 3, LET_DAYS = 30;
   const DAY_NAMES = ["neděle", "pondělí", "úterý", "středa", "čtvrtek", "pátek", "sobota"];
@@ -1666,7 +1666,7 @@
     if (old.size) commit((s) => { for (const x of s.tasks) if (old.has(x.id)) x.deleted = true; }, null);
   }
 
-  function capTile(t, scope, nr) {
+  function capTile(t, scope, isFocus) {
     const c = catById(t.category_id);
     const tab = capUi.tab;
     const btn = (label, fn, k) => h("button", { type: "button", class: "cap-act", "data-k": k + ":" + t.id, "aria-label": `${label}: ${t.text}`, on: { click: fn } }, label);
@@ -1678,8 +1678,7 @@
     if (tab === "later") meta += t.back ? `, vrátí se ${dayLabel(t.back)}` : ", čeká na někoho";
     if (tab === "gone") { const left = Math.max(1, Math.ceil((Date.parse(t.let_at || t.updated_at) + LET_DAYS * 86400000 - Date.now()) / 86400000)); meta = `zmizí za ${left} ${plural(left, "den", "dny", "dní")}`; }
     const size = t.worry ? "hard" : t.effort;
-    return h("article", { class: `cap-tile cap-${size} c-${c.color}${t.worry ? " is-worry" : ""}${nr ? " is-focus" : ""}`, "data-gb": String(gbOf(t)), "data-w": String(nr ? gbOf(t) * 5 : gbOf(t)) },
-      nr ? h("span", { class: "cap-nr", "aria-hidden": "true" }, String(nr)) : null,
+    return h("article", { class: `cap-tile cap-${size} c-${c.color}${t.worry ? " is-worry" : ""}${isFocus ? " is-focus" : ""}`, "data-gb": String(gbOf(t)) },
       h("div", { class: "cap-top" }, title,
         tab === "gone" ? null : h("button", { type: "button", class: "cap-check", "data-k": "capdone:" + t.id, "aria-label": `Hotovo: ${t.text}`, title: "Označit jako hotové", on: { click: (e) => act.complete(t.id, e.currentTarget) } }, icon("circle"))),
       h("div", { class: "cap-foot" },
@@ -1687,17 +1686,19 @@
         h("span", { class: "cap-acts" }, acts)));
   }
 
-  /** Prstenec úložiště: každá kategorie svou barvou. */
-  function capRing(parts, used) {
-    const NS = "http://www.w3.org/2000/svg";
-    const el = (cls, len, off) => { const c = document.createElementNS(NS, "circle"); for (const [k, v] of Object.entries({ cx: 60, cy: 60, r: 52, pathLength: 100, class: cls, "stroke-dasharray": `${len} ${100 - len}`, "stroke-dashoffset": -off })) c.setAttribute(k, v); return c; };
-    const svg = document.createElementNS(NS, "svg");
-    svg.setAttribute("viewBox", "0 0 120 120"); svg.setAttribute("aria-hidden", "true");
-    svg.append(el("cap-track", 100, 0));
+  /** Pruh úložiště: každá kategorie svou barvou, zbytek je volné místo. */
+  function capBar(parts, used) {
     const scale = 100 / Math.max(100, used);
-    let off = 0;
-    for (const [color, gb] of parts) { const len = gb * scale; svg.append(el("cap-arc c-" + color, Math.max(0, len - 0.6), off)); off += len; }
-    return svg;
+    return h("div", { class: "cap-bar", role: "img", "aria-label": `Obsazeno ${used} ze 100 GB` },
+      parts.map(([color, gb]) => { const s = h("span", { class: "cap-seg c-" + color }); s.style.width = gb * scale + "%"; return s; }));
+  }
+
+  /** Všechno, co se nevešlo mezi tři hlavní karty: jeden klidný panel se jmény. */
+  function capMore(rest) {
+    return h("button", { type: "button", class: "cap-more", "data-k": "capall", "aria-label": `Ukázat všechny věci, dalších ${rest.length}`, on: { click: () => { capUi.all = true; pendingFocus = "capback-all"; render(); } } },
+      h("strong", null, `Dalších ${rest.length}`),
+      h("span", { class: "cap-names" }, rest.slice(0, 12).map((t) => h("span", null, t.text))),
+      h("em", null, "Ukázat všechno"));
   }
 
   function renderCapacity(scope) {
@@ -1710,13 +1711,13 @@
     const canFree = worries.length > 0 || now.length - worries.length > TODAY_MAX;
     const word = !used ? "Hlava je prázdná." : full ? "Úložiště v hlavě je plné." : pct <= 40 ? "Koukej, kolik je tu místa." : pct <= 70 ? "Ještě se něco vejde." : "Už je to dost. Něco odlož.";
 
-    const tab = (id, label, n) => h("button", { type: "button", class: "cap-tab", "aria-pressed": String(capUi.tab === id), "data-k": "captab:" + id, on: { click: () => { capUi.tab = id; render(); } } },
+    const tab = (id, label, n) => h("button", { type: "button", class: "cap-tab", "aria-pressed": String(capUi.tab === id), "data-k": "captab:" + id, on: { click: () => { capUi.tab = id; capUi.all = false; render(); } } },
       label, n ? h("sup", null, String(n)) : null);
 
     // legenda má stejné barvy jako pruh: kategorie, systém a volné místo
     const groups = liveCats().map((c) => [c.name, "c-" + c.color, sum(now.filter((t) => t.category_id === c.id))])
       .concat([["Systém", "k-sys", used ? SYSTEM_GB : 0]]).filter((g) => g[2]);
-    const ring = capRing(liveCats().map((c) => [c.color, sum(now.filter((t) => t.category_id === c.id))]).concat([["sys", used ? SYSTEM_GB : 0]]).filter((g) => g[1]), used);
+    const bar = capBar(liveCats().map((c) => [c.color, sum(now.filter((t) => t.category_id === c.id))]).concat([["sys", used ? SYSTEM_GB : 0]]).filter((g) => g[1]), used);
     const legend = h("p", { class: "cap-legend" }, groups.map(([label, cls, gb]) => h("span", { class: "cap-key " + cls }, label, h("b", null, `${gb} GB`))),
       used < 100 ? h("span", { class: "cap-key k-free" }, "Volné", h("b", null, `${100 - used} GB`)) : null);
     // tři věci, na které se teď dívat
@@ -1738,23 +1739,26 @@
     } } }, input, h("button", { type: "submit", class: "cap-btn" }, "Přidat"));
 
     const list = { now, later, gone }[capUi.tab];
-    const freeTile = capUi.tab === "now" && !canFree ? h("div", { class: "cap-room" },
-      h("strong", null, `${100 - used} GB volných`),
-      h("span", null, now.length ? `Dnes tě ${now.length === 1 ? "potřebuje jen 1 věc" : `potřebují jen ${now.length} věci`}.` : "Dnes po tobě nic nechce místo.")) : null;
-    const empty = { later: "Na později tu nic nečeká.", gone: "Zatím jsi nic nepustila." }[capUi.tab];
+    const rest = now.filter((t) => !focus.includes(t));
+    if (capUi.tab !== "now" || !rest.length) capUi.all = false;
+    const overview = capUi.tab === "now" && !capUi.all;
+    const empty = { now: "Nic ti nezabírá místo.", later: "Na později tu nic nečeká.", gone: "Zatím jsi nic nepustila." }[capUi.tab];
+    const cards = overview ? focus.map((t) => capTile(t, scope, true)) : capUi.tab === "now" ? [...focus, ...rest].map((t) => capTile(t, scope)) : list.map((t) => capTile(t, scope));
+    if (overview && rest.length) cards.push(capMore(rest));
 
     const pctEl = h("span", null, String(pct));
-    const shown = capUi.tab === "now" ? [...focus, ...list.filter((t) => !focus.includes(t))] : list;
+    const grid = cards.length ? h("div", { class: "cap-grid " + (overview ? "is-overview" : "is-list") }, cards) : h("p", { class: "cap-empty" }, empty);
+    if (overview) grid.dataset.used = String(used);
     $("cap").replaceChildren(h("div", { class: "cap-inner" },
-      h("aside", { class: "cap-side" },
-        h("div", { class: "cap-tabs", role: "group", "aria-label": "Které věci ukázat" }, tab("now", "Teď", 0), tab("later", "Později", later.length), tab("gone", "Pustit", gone.length)),
-        h("div", { class: "cap-gauge" + (full ? " is-over" : ""), role: "img", "aria-label": `Obsazeno ${used} ze 100 GB` }, ring,
-          h("p", { class: "cap-pct" }, pctEl, h("small", null, "%"))),
+      h("div", { class: "cap-head" },
+        h("p", { class: "cap-pct" + (full ? " is-over" : "") }, pctEl, h("small", null, "%")),
         h("p", { class: "cap-word" }, word),
-        canFree ? h("button", { type: "button", class: "cap-btn cap-freeup", "data-k": "capfree", on: { click: () => freeSpace(scope) } }, "Uvolnit místo") : null,
-        legend, form),
-      h("div", { class: "cap-main" },
-        shown.length || freeTile ? h("div", { class: "cap-grid" }, shown.map((t) => capTile(t, scope, capUi.tab === "now" ? focus.indexOf(t) + 1 : 0)), freeTile) : h("p", { class: "cap-empty" }, empty))));
+        h("div", { class: "cap-tabs", role: "group", "aria-label": "Které věci ukázat" }, tab("now", "Teď", 0), tab("later", "Později", later.length), tab("gone", "Pustit", gone.length))),
+      bar,
+      h("div", { class: "cap-under" }, legend,
+        capUi.all ? h("button", { type: "button", class: "cap-btn", "data-k": "capback-all", on: { click: () => { capUi.all = false; pendingFocus = "capall"; render(); } } }, "Zpět na tři") : null,
+        canFree ? h("button", { type: "button", class: "cap-btn cap-freeup", "data-k": "capfree", on: { click: () => freeSpace(scope) } }, "Uvolnit místo") : null),
+      form, grid));
 
     layoutCapacity();
 
@@ -1768,63 +1772,27 @@
     }
   }
 
-  /* Na monitoru se vše vejde na jednu obrazovku: plocha se rozdělí mezi bubliny podle GB (squarified treemap). */
-  const capFitMq = window.matchMedia("(min-width: 861px) and (hover: hover)");
-
-  function treemap(weights, W, H) {
-    const total = weights.reduce((a, b) => a + b, 0);
-    const areas = weights.map((w) => (w / total) * W * H);
-    const out = [];
-    let x = 0, y = 0, w = W, hh = H, i = 0;
-    const worst = (row, side) => { const s = row.reduce((a, b) => a + b, 0); return Math.max((side * side * Math.max(...row)) / (s * s), (s * s) / (side * side * Math.min(...row))); };
-    while (i < areas.length) {
-      const side = Math.min(w, hh), row = [areas[i++]];
-      while (i < areas.length && worst([...row, areas[i]], side) <= worst(row, side)) row.push(areas[i++]);
-      const thick = row.reduce((a, b) => a + b, 0) / side;
-      let off = 0;
-      for (const a of row) {
-        const len = a / thick;
-        out.push(w >= hh ? { x, y: y + off, w: thick, h: len } : { x: x + off, y, w: len, h: thick });
-        off += len;
-      }
-      if (w >= hh) { x += thick; w -= thick; } else { y += thick; hh -= thick; }
-    }
-    return out;
-  }
+  /* Na monitoru je přehled na jednu obrazovku: první věc na řadě vlevo přes celou výšku, další dvě vedle ní pod sebou,
+     zbytek je v panelu vpravo. Když nic dalšího není, prázdné místo zůstane vidět. */
+  const capFitMq = window.matchMedia("(min-width: 861px) and (min-height: 600px)");
 
   /** Text co největší, ale slova se nikdy nedělí. */
   function fitText(tile) {
     const box = tile.querySelector(".cap-text"), span = box && box.firstElementChild;
     if (!span || !box.clientWidth) return;
-    // Apple HIG: písmo nikdy pod 11 px, horní mez drží hierarchii pod procentem
     span.className = ""; span.style.webkitLineClamp = "";   // měří se nezkrácený text
-    let lo = 11, hi = tile.classList.contains("is-focus") && capFitMq.matches ? 96 : 40;
+    let lo = 14, hi = capFitMq.matches ? 60 : 32;
     while (lo < hi) {
       const mid = Math.ceil((lo + hi) / 2);
       box.style.fontSize = mid + "px";
       if (span.scrollWidth <= box.clientWidth && span.offsetWidth <= box.clientWidth && span.offsetHeight <= box.clientHeight) lo = mid; else hi = mid - 1;
     }
     box.style.fontSize = lo + "px";
-    // když se text nevejde ani v 11 px, zkrátí se třemi tečkami; celý je vidět po najetí
+    // dlouhé slovo, které se nevejde ani ve 14 px, se zkrátí třemi tečkami; celé je v úpravě úkolu
     if (span.scrollWidth > box.clientWidth || span.offsetHeight > box.clientHeight) {
       span.className = "is-cut";
       span.style.webkitLineClamp = String(Math.max(1, Math.floor(box.clientHeight / (lo * 1.15))));
     }
-  }
-
-  const placeTile = (el, r) => Object.assign(el.style, { left: r.x + "px", top: r.y + "px", width: r.w + "px", height: r.h + "px" });
-
-  function zoomTile(grid, el, on) {
-    const r = el._rect;
-    if (!r) return;
-    el.classList.toggle("is-zoom", on);
-    if (on) {
-      const W = grid.clientWidth, H = grid.clientHeight;
-      const w = Math.min(W, Math.max(r.w * 1.25, 320)), hh = Math.min(H, Math.max(r.h * 1.25, 230));
-      const clamp = (v, max) => Math.max(0, Math.min(max, v));
-      placeTile(el, { x: clamp(r.x + r.w / 2 - w / 2, W - w), y: clamp(r.y + r.h / 2 - hh / 2, H - hh), w, h: hh });
-    } else placeTile(el, r);
-    fitText(el);
   }
 
   function layoutCapacity() {
@@ -1832,33 +1800,29 @@
     const fit = capFitMq.matches;
     root.classList.toggle("is-fit", fit);
     if (!grid || root.hidden) return;
-    const tiles = qa(".cap-tile", grid), room = grid.querySelector(".cap-room");
-    if (!fit) {
-      for (const el of [...tiles, room]) if (el) { el._rect = null; el.removeAttribute("style"); el.classList.remove("is-zoom"); }
-      tiles.forEach(fitText);
-      return;
-    }
-    const W = grid.clientWidth, H = grid.clientHeight;
+    const tiles = qa(".cap-tile", grid), more = grid.querySelector(".cap-more");
+    for (const el of [...tiles, more]) if (el) el.removeAttribute("style");
+    if (!grid.classList.contains("is-overview")) return;
+    if (!fit) { tiles.forEach(fitText); return; }
+    const W = grid.clientWidth, H = grid.clientHeight, GAP = 12;
     if (!W || !H) return;
-    const items = tiles.map((el) => ({ el, w: Number(el.dataset.w) }));
-    const sum = items.reduce((n, x) => n + x.w, 0);   // „na řadě“ mají pětinásobnou plochu
-    if (room) items.push({ el: room, w: sum ? Math.min(sum, Math.max(6, 100 - sum - SYSTEM_GB)) : 1 });
-    items.sort((a, b) => b.w - a.w);
-    const rects = treemap(items.map((x) => x.w), W + 8, H + 8);    // 8 px = mezera mezi bublinami
-    items.forEach(({ el }, i) => {
-      const r = rects[i];
-      el._rect = { x: r.x, y: r.y, w: Math.max(0, r.w - 8), h: Math.max(0, r.h - 8) };
-      el.classList.remove("is-zoom");
-      placeTile(el, el._rect);
-      if (el === room) return;
-      fitText(el);
-      if (el._zoomable) return;
-      el._zoomable = true;
-      el.addEventListener("mouseenter", () => { el._t = setTimeout(() => zoomTile(grid, el, true), 120); });
-      el.addEventListener("mouseleave", () => { clearTimeout(el._t); if (!el.contains(document.activeElement) || !document.activeElement.matches(":focus-visible")) zoomTile(grid, el, false); });
-      el.addEventListener("focusin", (e) => { if (e.target.matches(":focus-visible")) zoomTile(grid, el, true); });
-      el.addEventListener("focusout", (e) => { if (!el.contains(e.relatedTarget) && !el.matches(":hover")) zoomTile(grid, el, false); });
-    });
+    const side = more ? Math.round(Math.max(220, Math.min(320, W * 0.27))) : 0;
+    if (more) Object.assign(more.style, { left: W - side + "px", top: "0px", width: side + "px", height: H + "px" });
+    if (!tiles.length) return;
+    // bez panelu zaberou karty jen část šířky, aby bylo volné místo vidět
+    const area = more ? W - side - GAP : Math.min(W, Math.max(W * Number(grid.dataset.used) / 100, tiles.length * 220));
+    // šířky a výšky podle GB; první na řadě má váhu dvojnásobnou, ať je jasné, kde začít
+    const gb = tiles.map((el) => Number(el.dataset.gb));
+    const put = (el, x, y, w, hh) => Object.assign(el.style, { left: x + "px", top: y + "px", width: w + "px", height: hh + "px" });
+    const left = tiles.length === 1 ? area : Math.round((area - GAP) * Math.min(0.65, Math.max(0.5, (gb[0] * 2) / (gb[0] * 2 + gb[1] + (gb[2] || 0)))));
+    put(tiles[0], 0, 0, left, H);
+    if (tiles.length === 2) put(tiles[1], left + GAP, 0, area - left - GAP, H);
+    if (tiles.length === 3) {
+      const top = Math.round((H - GAP) * Math.min(0.6, Math.max(0.4, gb[1] / (gb[1] + gb[2]))));
+      put(tiles[1], left + GAP, 0, area - left - GAP, top);
+      put(tiles[2], left + GAP, top + GAP, area - left - GAP, H - top - GAP);
+    }
+    tiles.forEach(fitText);
   }
 
   let capResize = 0;
