@@ -56,6 +56,7 @@ V nastavení (**Pohodlí a vzhled → Zobrazení nástěnky**) jde místo sloupc
 - **Psaní**: den v textu (zítra, v pátek, příští týden) věc odloží, „!“ na konci ji dá na dnes, věta jako „co když…“ se zapíše jako hlučná myšlenka.
 - **Později**: věci se v daný den samy vrátí. Není to termín, nic nehoří ani nepropadá.
 - **Pustit**: po 30 dnech se smažou, do té doby jdou vrátit.
+- Vlevo je prstenec úložiště, vpravo papírky v barvě kategorie. Tři věci „na řadě“ jsou očíslované a největší.
 - **Na monitoru** se vše vejde bez posouvání, plocha bubliny odpovídá GB, text ji vyplní (slova se nedělí) a po najetí myší se bublina zvětší a ukáže akce. Na mobilu zůstává posouvaná mřížka.
 
 ### Stav dne a doporučení

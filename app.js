@@ -1666,7 +1666,7 @@
     if (old.size) commit((s) => { for (const x of s.tasks) if (old.has(x.id)) x.deleted = true; }, null);
   }
 
-  function capTile(t, scope) {
+  function capTile(t, scope, nr) {
     const c = catById(t.category_id);
     const tab = capUi.tab;
     const btn = (label, fn, k) => h("button", { type: "button", class: "cap-act", "data-k": k + ":" + t.id, "aria-label": `${label}: ${t.text}`, on: { click: fn } }, label);
@@ -1678,12 +1678,26 @@
     if (tab === "later") meta += t.back ? `, vrátí se ${dayLabel(t.back)}` : ", čeká na někoho";
     if (tab === "gone") { const left = Math.max(1, Math.ceil((Date.parse(t.let_at || t.updated_at) + LET_DAYS * 86400000 - Date.now()) / 86400000)); meta = `zmizí za ${left} ${plural(left, "den", "dny", "dní")}`; }
     const size = t.worry ? "hard" : t.effort;
-    return h("article", { class: `cap-tile cap-${size} c-${c.color}${t.worry ? " is-worry" : ""}`, "data-gb": String(gbOf(t)) },
+    return h("article", { class: `cap-tile cap-${size} c-${c.color}${t.worry ? " is-worry" : ""}${nr ? " is-focus" : ""}`, "data-gb": String(gbOf(t)), "data-w": String(nr ? gbOf(t) * 5 : gbOf(t)) },
+      nr ? h("span", { class: "cap-nr", "aria-hidden": "true" }, String(nr)) : null,
       h("div", { class: "cap-top" }, title,
         tab === "gone" ? null : h("button", { type: "button", class: "cap-check", "data-k": "capdone:" + t.id, "aria-label": `Hotovo: ${t.text}`, title: "Označit jako hotové", on: { click: (e) => act.complete(t.id, e.currentTarget) } }, icon("circle"))),
       h("div", { class: "cap-foot" },
         h("span", { class: "cap-meta" }, scope ? null : h("span", { class: `dot c-${c.color}` }), scope ? meta : `${c.name} · ${meta}`),
         h("span", { class: "cap-acts" }, acts)));
+  }
+
+  /** Prstenec úložiště: každá kategorie svou barvou. */
+  function capRing(parts, used) {
+    const NS = "http://www.w3.org/2000/svg";
+    const el = (cls, len, off) => { const c = document.createElementNS(NS, "circle"); for (const [k, v] of Object.entries({ cx: 60, cy: 60, r: 52, pathLength: 100, class: cls, "stroke-dasharray": `${len} ${100 - len}`, "stroke-dashoffset": -off })) c.setAttribute(k, v); return c; };
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "0 0 120 120"); svg.setAttribute("aria-hidden", "true");
+    svg.append(el("cap-track", 100, 0));
+    const scale = 100 / Math.max(100, used);
+    let off = 0;
+    for (const [color, gb] of parts) { const len = gb * scale; svg.append(el("cap-arc c-" + color, Math.max(0, len - 0.6), off)); off += len; }
+    return svg;
   }
 
   function renderCapacity(scope) {
@@ -1702,13 +1716,11 @@
     // legenda má stejné barvy jako pruh: kategorie, systém a volné místo
     const groups = liveCats().map((c) => [c.name, "c-" + c.color, sum(now.filter((t) => t.category_id === c.id))])
       .concat([["Systém", "k-sys", used ? SYSTEM_GB : 0]]).filter((g) => g[2]);
-    const part = (cls, gb) => { const s = h("span", { class: cls }); s.style.flexGrow = String(gb); return s; };
-    const bar = h("div", { class: "cap-bar", role: "img", "aria-label": `Obsazeno ${used} ze 100 GB` },
-      liveCats().flatMap((c) => now.filter((t) => t.category_id === c.id)).map((t) => part(`cap-seg c-${catById(t.category_id).color}`, gbOf(t))),
-      used ? part("cap-seg cap-sys", SYSTEM_GB) : null,
-      used < 100 ? part("cap-free", 100 - used) : null);
+    const ring = capRing(liveCats().map((c) => [c.color, sum(now.filter((t) => t.category_id === c.id))]).concat([["sys", used ? SYSTEM_GB : 0]]).filter((g) => g[1]), used);
     const legend = h("p", { class: "cap-legend" }, groups.map(([label, cls, gb]) => h("span", { class: "cap-key " + cls }, label, h("b", null, `${gb} GB`))),
       used < 100 ? h("span", { class: "cap-key k-free" }, "Volné", h("b", null, `${100 - used} GB`)) : null);
+    // tři věci, na které se teď dívat
+    const focus = now.filter((t) => !t.worry).sort((a, b) => rankOf(a) - rankOf(b) || byPos(a, b)).slice(0, TODAY_MAX);
 
     const input = h("input", { type: "text", class: "cap-input", "data-k": "cap-add", maxlength: "200", placeholder: "Co ti zabírá místo?", "aria-label": "Nová věc z hlavy", value: capUi.draft, on: { input: (e) => { capUi.draft = e.target.value; } } });
     const form = h("form", { class: "cap-add", on: { submit: (e) => {
@@ -1732,12 +1744,17 @@
     const empty = { later: "Na později tu nic nečeká.", gone: "Zatím jsi nic nepustila." }[capUi.tab];
 
     const pctEl = h("span", null, String(pct));
+    const shown = capUi.tab === "now" ? [...focus, ...list.filter((t) => !focus.includes(t))] : list;
     $("cap").replaceChildren(h("div", { class: "cap-inner" },
-      h("div", { class: "cap-tabs", role: "group", "aria-label": "Které věci ukázat" }, tab("now", "Teď", 0), tab("later", "Později", later.length), tab("gone", "Pustit", gone.length)),
-      h("div", { class: "cap-head" }, h("p", { class: "cap-pct" + (full ? " is-over" : "") }, pctEl, h("small", null, "%")), h("p", { class: "cap-word" }, word),
-        canFree ? h("button", { type: "button", class: "cap-btn cap-freeup", "data-k": "capfree", on: { click: () => freeSpace(scope) } }, "Uvolnit místo") : null),
-      bar, legend, form,
-      list.length || freeTile ? h("div", { class: "cap-grid" }, list.map((t) => capTile(t, scope)), freeTile) : h("p", { class: "cap-empty" }, empty)));
+      h("aside", { class: "cap-side" },
+        h("div", { class: "cap-tabs", role: "group", "aria-label": "Které věci ukázat" }, tab("now", "Teď", 0), tab("later", "Později", later.length), tab("gone", "Pustit", gone.length)),
+        h("div", { class: "cap-gauge" + (full ? " is-over" : ""), role: "img", "aria-label": `Obsazeno ${used} ze 100 GB` }, ring,
+          h("p", { class: "cap-pct" }, pctEl, h("small", null, "%"))),
+        h("p", { class: "cap-word" }, word),
+        canFree ? h("button", { type: "button", class: "cap-btn cap-freeup", "data-k": "capfree", on: { click: () => freeSpace(scope) } }, "Uvolnit místo") : null,
+        legend, form),
+      h("div", { class: "cap-main" },
+        shown.length || freeTile ? h("div", { class: "cap-grid" }, shown.map((t) => capTile(t, scope, capUi.tab === "now" ? focus.indexOf(t) + 1 : 0)), freeTile) : h("p", { class: "cap-empty" }, empty))));
 
     layoutCapacity();
 
@@ -1781,7 +1798,7 @@
     if (!span || !box.clientWidth) return;
     // Apple HIG: písmo nikdy pod 11 px, horní mez drží hierarchii pod procentem
     span.className = ""; span.style.webkitLineClamp = "";   // měří se nezkrácený text
-    let lo = 11, hi = 56;
+    let lo = 11, hi = tile.classList.contains("is-focus") && capFitMq.matches ? 96 : 40;
     while (lo < hi) {
       const mid = Math.ceil((lo + hi) / 2);
       box.style.fontSize = mid + "px";
@@ -1823,8 +1840,8 @@
     }
     const W = grid.clientWidth, H = grid.clientHeight;
     if (!W || !H) return;
-    const items = tiles.map((el) => ({ el, w: Number(el.dataset.gb) }));
-    const sum = items.reduce((n, x) => n + x.w, 0);
+    const items = tiles.map((el) => ({ el, w: Number(el.dataset.w) }));
+    const sum = items.reduce((n, x) => n + x.w, 0);   // „na řadě“ mají pětinásobnou plochu
     if (room) items.push({ el: room, w: sum ? Math.min(sum, Math.max(6, 100 - sum - SYSTEM_GB)) : 1 });
     items.sort((a, b) => b.w - a.w);
     const rects = treemap(items.map((x) => x.w), W + 8, H + 8);    // 8 px = mezera mezi bublinami
