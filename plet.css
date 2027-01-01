@@ -51,3 +51,15 @@ ol li p{margin:4px 0 0;font-size:14px}
 .chips button{min-height:44px;padding:0 16px;border:0;border-radius:99px;background:var(--btn);font-size:14px}
 .chips [aria-pressed="true"]{background:var(--text);color:var(--bg);font-weight:600}
 .foot{margin-top:16px;font-size:12px}
+
+/* podrobnosti produktu */
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--accent);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:14px}
+.grid label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+.grid input,.grid select{flex:none;color:var(--text)}
+.check{display:flex;align-items:center;gap:10px;min-height:44px}
+.check input{flex:none;width:20px;height:20px;min-height:0;accent-color:var(--accent)}
+.btn.grow{flex:1}
+#fActives [aria-pressed="true"],#fSkin [aria-pressed="true"],#fConcerns [aria-pressed="true"],#concerns [aria-pressed="true"]{background:var(--accent);color:#fff}
+.item{flex:1;min-width:0;border:0;background:none;padding:0;text-align:left}
+li.off .item{opacity:.5}
