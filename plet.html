@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<script>try{var p=localStorage.getItem("stickies:theme")||"system";var d=p==="dark"||(p==="system"&&matchMedia("(prefers-color-scheme:dark)").matches);document.documentElement.dataset.theme=d?"dark":"light"}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<title>Pleť · Stickies</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png?v=2">
+<link rel="stylesheet" href="plet.css?v=1">
+</head>
+<body>
+<main>
+  <a class="back" href="index.html#/aplikace">‹ Aplikace</a>
+  <h1>Pleť</h1>
+  <p id="status" role="status"></p>
+  <form id="placeForm" class="line">
+    <input id="place" autocomplete="off" aria-label="Město" placeholder="Město, např. Olomouc">
+    <button class="btn sec" type="submit">Vybrat</button>
+  </form>
+  <section id="weather" class="card" aria-live="polite"></section>
+  <section id="routine" aria-live="polite"></section>
+  <section class="card">
+    <h2>Moje produkty</h2>
+    <form id="addForm" novalidate>
+      <input id="name" maxlength="80" autocomplete="off" aria-label="Název produktu" placeholder="Název, např. CeraVe pěna">
+      <div class="line"><select id="type" aria-label="Druh produktu"><option value="">Druh produktu…</option></select><button class="btn" type="submit">Přidat</button></div>
+    </form>
+    <ul id="products"></ul>
+    <h3>Typ pleti</h3>
+    <div id="skin" class="chips" role="group" aria-label="Typ pleti"></div>
+  </section>
+  <p class="foot">Obecná doporučení, ne vyšetření pleti. Když něco pálí nebo se objeví vyrážka, přestaň to používat a zajdi na kožní. Produkty se ukládají jen v tomto zařízení.</p>
+</main>
+<noscript><p style="padding:16px">Aplikace potřebuje zapnutý JavaScript.</p></noscript>
+<script src="plet-logic.js?v=1"></script>
+<script src="plet.js?v=1"></script>
+<script>if("serviceWorker" in navigator&&location.protocol.startsWith("http")){navigator.serviceWorker.register("sw.js").then(function(r){r.update()}).catch(function(){})}</script>
+</body>
+</html>
