@@ -1674,7 +1674,7 @@
       : [tab === "now" ? btn("Později", () => capLater(t), "caplater") : btn("Na dnes", () => capNow(t), "capnow"), btn("Pustit", () => capDrop(t), "capdrop")];
     const title = tab === "gone" ? h("span", { class: "cap-text" }, h("span", null, t.text))
       : h("button", { type: "button", class: "cap-text", "data-k": "capopen:" + t.id, "aria-label": `Otevřít: ${t.text}`, on: { click: () => openEdit(t.id) } }, h("span", null, t.text));
-    let meta = `${gbOf(t)} GB`;
+    let meta = `${t.worry ? "Starost, " : ""}${gbOf(t)} GB`;
     if (tab === "later") meta += t.back ? `, vrátí se ${dayLabel(t.back)}` : ", čeká na někoho";
     if (tab === "gone") { const left = Math.max(1, Math.ceil((Date.parse(t.let_at || t.updated_at) + LET_DAYS * 86400000 - Date.now()) / 86400000)); meta = `zmizí za ${left} ${plural(left, "den", "dny", "dní")}`; }
     const size = t.worry ? "hard" : t.effort;
@@ -1689,7 +1689,7 @@
   function renderCapacity(scope) {
     const now = capTasks("now", scope), later = capTasks("later", scope), gone = capTasks("gone", scope);
     const sum = (l) => l.reduce((n, t) => n + gbOf(t), 0);
-    const worries = now.filter((t) => t.worry), todo = now.filter(isToDo), wait = now.filter((t) => !t.worry && !isToDo(t));
+    const worries = now.filter((t) => t.worry);
     const used = now.length ? SYSTEM_GB + sum(now) : 0;
     const pct = Math.min(99, used);
     const full = used >= 90;
@@ -1699,13 +1699,16 @@
     const tab = (id, label, n) => h("button", { type: "button", class: "cap-tab", "aria-pressed": String(capUi.tab === id), "data-k": "captab:" + id, on: { click: () => { capUi.tab = id; render(); } } },
       label, n ? h("sup", null, String(n)) : null);
 
-    const groups = [["Hlučné myšlenky", "loud", sum(worries)], ["Dnes", "today", sum(todo)], ["Může počkat", "wait", sum(wait)], ["Systém", "sys", used ? SYSTEM_GB : 0]].filter((g) => g[2]);
+    // legenda má stejné barvy jako pruh: kategorie, systém a volné místo
+    const groups = liveCats().map((c) => [c.name, "c-" + c.color, sum(now.filter((t) => t.category_id === c.id))])
+      .concat([["Systém", "k-sys", used ? SYSTEM_GB : 0]]).filter((g) => g[2]);
     const part = (cls, gb) => { const s = h("span", { class: cls }); s.style.flexGrow = String(gb); return s; };
     const bar = h("div", { class: "cap-bar", role: "img", "aria-label": `Obsazeno ${used} ze 100 GB` },
-      [...worries, ...todo, ...wait].map((t) => part(`cap-seg c-${catById(t.category_id).color}`, gbOf(t))),
+      liveCats().flatMap((c) => now.filter((t) => t.category_id === c.id)).map((t) => part(`cap-seg c-${catById(t.category_id).color}`, gbOf(t))),
       used ? part("cap-seg cap-sys", SYSTEM_GB) : null,
       used < 100 ? part("cap-free", 100 - used) : null);
-    const legend = h("p", { class: "cap-legend" }, groups.map(([label, id, gb]) => h("span", { class: "cap-key k-" + id }, `${label} ${gb} GB`)));
+    const legend = h("p", { class: "cap-legend" }, groups.map(([label, cls, gb]) => h("span", { class: "cap-key " + cls }, label, h("b", null, `${gb} GB`))),
+      used < 100 ? h("span", { class: "cap-key k-free" }, "Volné", h("b", null, `${100 - used} GB`)) : null);
 
     const input = h("input", { type: "text", class: "cap-input", "data-k": "cap-add", maxlength: "200", placeholder: "Co ti zabírá místo?", "aria-label": "Nová věc z hlavy", value: capUi.draft, on: { input: (e) => { capUi.draft = e.target.value; } } });
     const form = h("form", { class: "cap-add", on: { submit: (e) => {
@@ -1776,13 +1779,20 @@
   function fitText(tile) {
     const box = tile.querySelector(".cap-text"), span = box && box.firstElementChild;
     if (!span || !box.clientWidth) return;
-    let lo = 6, hi = 96;
+    // Apple HIG: písmo nikdy pod 11 px, horní mez drží hierarchii pod procentem
+    span.className = ""; span.style.webkitLineClamp = "";   // měří se nezkrácený text
+    let lo = 11, hi = 56;
     while (lo < hi) {
       const mid = Math.ceil((lo + hi) / 2);
       box.style.fontSize = mid + "px";
       if (span.scrollWidth <= box.clientWidth && span.offsetWidth <= box.clientWidth && span.offsetHeight <= box.clientHeight) lo = mid; else hi = mid - 1;
     }
     box.style.fontSize = lo + "px";
+    // když se text nevejde ani v 11 px, zkrátí se třemi tečkami; celý je vidět po najetí
+    if (span.scrollWidth > box.clientWidth || span.offsetHeight > box.clientHeight) {
+      span.className = "is-cut";
+      span.style.webkitLineClamp = String(Math.max(1, Math.floor(box.clientHeight / (lo * 1.15))));
+    }
   }
 
   const placeTile = (el, r) => Object.assign(el.style, { left: r.x + "px", top: r.y + "px", width: r.w + "px", height: r.h + "px" });
