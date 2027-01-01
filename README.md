@@ -56,8 +56,9 @@ V nastavení (**Pohodlí a vzhled → Zobrazení nástěnky**) jde místo sloupc
 - **Psaní**: den v textu (zítra, v pátek, příští týden) věc odloží, „!“ na konci ji dá na dnes, věta jako „co když…“ se zapíše jako hlučná myšlenka.
 - **Později**: věci se v daný den samy vrátí. Není to termín, nic nehoří ani nepropadá.
 - **Pustit**: po 30 dnech se smažou, do té doby jdou vrátit.
-- Vlevo je prstenec úložiště, vpravo papírky v barvě kategorie. Tři věci „na řadě“ jsou očíslované a největší.
-- **Na monitoru** se vše vejde bez posouvání, plocha bubliny odpovídá GB, text ji vyplní (slova se nedělí) a po najetí myší se bublina zvětší a ukáže akce. Na mobilu zůstává posouvaná mřížka.
+- Nahoře je velké procento a pruh úložiště v barvách kategorií. Tři věci „na řadě“ jsou velké karty, plocha odpovídá GB a názvy jsou velkými písmeny.
+- Ostatní věci shrnuje panel **Dalších N**. Klepnutím se rozbalí všechny.
+- **Na monitoru** se přehled vejde bez posouvání. Akce na kartě se ukážou po najetí myší.
 
 ### Stav dne a doporučení
 Zadáš energii a vytížení dne (rychle přes předvolby nebo posuvníkem). Aplikace spočítá kapacitu v bodech (lehký 1, střední 2, náročný 4) a řekne, kolik úkolů a jakých dnes dává smysl, co se ještě vejde a kdy je plán přeplněný. V zásobníku označí lístky, které se k dnešku hodí. Je to pomůcka, ne diagnóza. Konstanty se dají upravit v `plan.js` (`CFG`).
