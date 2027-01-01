@@ -60,6 +60,9 @@ V nastavení (**Pohodlí a vzhled → Zobrazení nástěnky**) jde místo sloupc
 - Ostatní věci shrnuje panel **Dalších N**. Klepnutím se rozbalí všechny.
 - **Na monitoru** se přehled vejde bez posouvání. Akce na kartě se ukážou po najetí myší.
 
+### Pleť
+V **Aplikacích** je **Pleť**: zadáš produkty péče, typ pleti a město, a podle počasí (teplota, UV, vlhkost, vítr z open-meteo.com) dostaneš ranní a večerní rutinu na dnes a zítra. Kyseliny a retinol se nikdy nesejdou v jeden večer. Data zůstávají jen v daném zařízení. Pravidla jsou v `plet-logic.js`.
+
 ### Stav dne a doporučení
 Zadáš energii a vytížení dne (rychle přes předvolby nebo posuvníkem). Aplikace spočítá kapacitu v bodech (lehký 1, střední 2, náročný 4) a řekne, kolik úkolů a jakých dnes dává smysl, co se ještě vejde a kdy je plán přeplněný. V zásobníku označí lístky, které se k dnešku hodí. Je to pomůcka, ne diagnóza. Konstanty se dají upravit v `plan.js` (`CFG`).
 

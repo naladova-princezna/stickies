@@ -915,6 +915,7 @@
     { id: "vize", name: "Vision board", cat: "Tvořivost", href: "#/vize", glyph: "app-sparkle", hue: ["#af52de", "#ff2d55"] },
     { id: "ucim", name: "Učení", cat: "Studium", href: "ucim.html", glyph: "app-mind", hue: ["#34c759", "#00695c"] },
     { id: "karty", name: "Karty", cat: "Utility", href: "karty.html", glyph: "app-card", hue: ["#ff8d28", "#e9152d"] },
+    { id: "plet", name: "Pleť", cat: "Utility", href: "plet.html", glyph: "app-drop", hue: ["#ff6482", "#af52de"] },
     { id: "satnik", name: "Šatník", cat: "Utility", href: "satnik.html", glyph: "app-hanger", hue: ["#00c3b3", "#006e60"] },
     { id: "lactostop", name: "LactoSTOP", cat: "Utility", href: "lactostop.html", glyph: "app-milk", hue: ["#0088ff", "#08427e"] },
   ];
