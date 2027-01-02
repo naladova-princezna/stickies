@@ -183,7 +183,7 @@
     const o = { id: String(d.date), date: String(d.date), energy: c(d.energy, 60), load: c(d.load, 40), set: d.set !== false, updated_at: d.updated_at || EPOCH };
     if (d.cycle_start) o.cycle_start = true;
     if (d.src === "garmin") o.src = "garmin";   // energii vyplnily hodinky, ruční úprava má přednost
-    if (d.g && typeof d.g === "object") o.g = { wake: d.g.wake ?? null, now: d.g.now ?? null, sleepMin: d.g.sleepMin ?? null, score: d.g.score ?? null, pts: d.g.pts && typeof d.g.pts === "object" ? d.g.pts : {} };
+    if (d.g && typeof d.g === "object") o.g = { wake: d.g.wake ?? null, now: d.g.now ?? null, sleepMin: d.g.sleepMin ?? null, score: d.g.score ?? null, pts: d.g.pts && typeof d.g.pts === "object" ? d.g.pts : {}, c: Array.isArray(d.g.c) ? d.g.c : [] };
     if (d.deleted) o.deleted = true;
     return o;
   }
@@ -3617,6 +3617,25 @@
   const C_ENERGY = "#008575", C_LOAD = "#6d5fb0";
   const CONF = { none: "Zatím málo dat", low: "Orientačně, zatím málo dní", mid: "Předběžný odhad", high: "Odhad s nalezeným cyklem" };
 
+  /** Naměřené hodnoty během dne: body z Garminu a pravidelná měření. */
+  function dayPoints(date) {
+    const g = (dayRec(date) || {}).g;
+    if (!g) return [];
+    const all = [...(g.c || []), ...Object.entries(g.pts || {}).map(([hour, v]) => [Number(hour), v])];
+    return all.filter(([hour, v]) => Number.isFinite(hour) && Number.isFinite(v)).sort((a, b) => a[0] - b[0]);
+  }
+
+  /** Vyhlazená čára, která nepřestřelí naměřené hodnoty. */
+  function smooth(p) {
+    const f = (n) => n.toFixed(1);
+    let d = `M${f(p[0][0])} ${f(p[0][1])}`;
+    for (let i = 1; i < p.length; i++) {
+      const [x0, y0] = p[i - 1], [x1, y1] = p[i], mid = (x0 + x1) / 2;
+      d += ` C${f(mid)} ${f(y0)} ${f(mid)} ${f(y1)} ${f(x1)} ${f(y1)}`;
+    }
+    return d;
+  }
+
   function lineChart(st) {
     const W = 680, H = 230, pl = 34, pr = 12, pt = 14, pb = 28, span = 36;
     const todayN = Stats.dn(dayKey()), n0 = todayN - 29;
@@ -3637,18 +3656,24 @@
     svg.append(svgEl("text", { x: x(todayN), y: H - 8, class: "ch-t ch-today", "text-anchor": "middle" }, "dnes"));
     const byN = new Map(recent.map((r) => [Stats.dn(r.date), r]));
     for (const [key, color, shape] of [["load", C_LOAD, "sq"], ["energy", C_ENERGY, "ci"]]) {
-      let seg = [];
-      const flush = () => { if (seg.length > 1) svg.append(svgEl("polyline", { points: seg.map((p) => p.join(",")).join(" "), fill: "none", stroke: color, "stroke-width": 2.5, "stroke-linejoin": "round" })); seg = []; };
+      // body během dne: pás ukazuje rozmezí, čára jejich průměr, tečky jednotlivá měření
+      const dayOf = (n) => (key === "energy" ? dayPoints(Stats.ds(n)) : []);
+      let seg = [], top = [], bottom = [];
+      const flush = () => {
+        if (top.length > 1) svg.append(svgEl("path", { d: `${smooth(top)} L${smooth(bottom.reverse()).slice(1)} Z`, fill: color, opacity: 0.13 }));
+        if (seg.length > 1) svg.append(svgEl("path", { d: smooth(seg), fill: "none", stroke: color, "stroke-width": 2, "stroke-linecap": "round", opacity: key === "energy" ? 1 : 0.55 }));
+        seg = []; top = []; bottom = [];
+      };
       for (let n = n0; n <= todayN; n++) {
         const r = byN.get(n);
         if (!r) { flush(); continue; }
-        seg.push([x(n).toFixed(1), y(r[key]).toFixed(1)]);
+        const vals = dayOf(n).map((p) => p[1]);
+        seg.push([x(n), y(vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : r[key])]);
+        top.push([x(n), y(vals.length ? Math.max(...vals) : r[key])]);
+        bottom.push([x(n), y(vals.length ? Math.min(...vals) : r[key])]);
+        for (const [hour, v] of dayOf(n)) svg.append(svgEl("circle", { cx: x(n + (hour / 24 - 0.5) * 0.7), cy: y(v), r: 1.3, fill: color, opacity: 0.45 }));
       }
       flush();
-      for (const [n, r] of byN) {
-        svg.append(shape === "ci" ? svgEl("circle", { cx: x(n), cy: y(r[key]), r: 3.6, fill: color })
-          : svgEl("rect", { x: x(n) - 3.3, y: y(r[key]) - 3.3, width: 6.6, height: 6.6, fill: color }));
-      }
       if (st.forecast.length) {
         svg.append(svgEl("polyline", { points: st.forecast.map((f, i) => `${x(todayN + i).toFixed(1)},${y(f[key].v).toFixed(1)}`).join(" "), fill: "none", stroke: color, "stroke-width": 2.5, "stroke-dasharray": "2 6", "stroke-linecap": "round" }));
       }
@@ -3701,7 +3726,7 @@
     // graf
     if (st.n) {
       parts.push(statPanel("Posledních 30 dní",
-        h("div", { class: "legend" }, h("span", null, h("i", { class: "lg lg-e" }), "Energie"), h("span", null, h("i", { class: "lg lg-l" }), "Vytížení"), st.forecast.length ? h("span", { class: "muted" }, "tečkovaně: odhad") : null),
+        h("div", { class: "legend" }, h("span", null, h("i", { class: "lg lg-e" }), "Energie"), h("span", null, h("i", { class: "lg lg-l" }), "Vytížení"), st.forecast.length ? h("span", { class: "muted" }, "pás: rozmezí během dne, tečkovaně: odhad") : null),
         lineChart(st)));
     }
 
@@ -4156,9 +4181,10 @@
       garmin.connected = r.connected; garmin.err = "";
       if (!r.connected) return;
       try { await garminHistory(); } catch (e) { garmin.err = "Historii se nepodařilo stáhnout celou, zkusím to příště."; }
+      try { await garminCurve(); } catch { /* graf se doplní příště */ }
       const energy = garminEnergy(r);
       if (energy == null) { garmin.err = "Dnešní data z hodinek ještě nejsou. Otevři na telefonu Garmin Connect, ať se sesynchronizují."; return; }
-      const d = dayKey(), cur = dayRec(d), g = { wake: r.wake, now: r.now, sleepMin: r.sleepMin, score: r.score, pts: r.pts || {} };
+      const d = dayKey(), cur = dayRec(d), g = { wake: r.wake, now: r.now, sleepMin: r.sleepMin, score: r.score, pts: r.pts || {}, c: (r.curve && r.curve.length ? r.curve : cur && cur.g && cur.g.c) || [] };
       const manual = cur && cur.set && cur.src !== "garmin";
       if (!cur || stable(cur.g) !== stable(g) || (!manual && cur.energy !== energy)) commit((s) => {
         s.days = s.days || [];
@@ -4216,6 +4242,22 @@
         marks.push(t);
       }
     }, `Z hodinek: ${found.length} ${plural(found.length, "den", "dny", "dní")} Body Battery, ${starts.length} ${plural(starts.length, "začátek", "začátky", "začátků")} cyklu.`);
+    store.set(flag, true);
+  }
+
+  /** Jednou doplní za posledních 30 dní hodnoty z různých denních dob (pro jemnější graf). */
+  async function garminCurve() {
+    const flag = "stickies:garmincurve:" + USER;
+    if (store.get(flag, false)) return;
+    const to = dAdd(parseDay(dayKey()), -1);
+    const r = await Cloud.callFn("garmin", { action: "curve", date: dayKey(to), from: dayKey(dAdd(to, -30)) });
+    const found = Object.entries(r.curve || {});
+    if (found.length) commit((s) => {
+      for (const [date, c] of found) {
+        const rec = (s.days || []).find((d) => d.date === date && !d.deleted);
+        if (rec) rec.g = { wake: null, now: null, sleepMin: null, score: null, pts: {}, ...(rec.g || {}), c };
+      }
+    });
     store.set(flag, true);
   }
 
@@ -4323,7 +4365,7 @@
   $("garmin-refresh").addEventListener("click", () => { garminSync(true); renderGarminDialog(); });
   $("garmin-off").addEventListener("click", async () => {
     if (!confirm("Odpojit Garmin a smazat uložený klíč?")) return;
-    try { await Cloud.callFn("garmin", { action: "disconnect" }); garmin.connected = false; garmin.err = ""; store.set("stickies:garminhist2:" + USER, false); }
+    try { await Cloud.callFn("garmin", { action: "disconnect" }); garmin.connected = false; garmin.err = ""; store.set("stickies:garminhist2:" + USER, false), store.set("stickies:garmincurve:" + USER, false); }
     catch (ex) { garmin.err = garminErr(ex); }
     renderGarminDialog();
   });

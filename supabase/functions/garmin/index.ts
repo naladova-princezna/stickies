@@ -110,6 +110,27 @@ export function readHistory(summaries: Any, battery: Any) {
   return [...out].map(([date, wake]) => ({ date, wake }));
 }
 
+/** Body Battery během dne: { datum: [[hodina místního času, úroveň], …] }. */
+export function readCurve(battery: Any) {
+  const out: Record<string, number[][]> = {};
+  const clock = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Prague", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+  for (const r of rows(battery)) {
+    if (!DATE_RE.test(r?.date || "")) continue;
+    const list = r.bodyBatteryValueDescriptorDTOList || r.bodyBatteryValueDescriptorsDTOList || [];
+    const index = (re: RegExp) => list.find((d: Any) => re.test(d?.bodyBatteryValueDescriptorKey || ""))?.bodyBatteryValueDescriptorIndex;
+    const ti = index(/timestamp/i) ?? 0, li = index(/level/i) ?? 1;
+    const pts: number[][] = [];
+    for (const p of r.bodyBatteryValuesArray || []) {
+      const t = num(p?.[ti]), v = num(p?.[li]);
+      if (t == null || t < 1e12 || v == null || v < 0 || v > 100) continue;
+      const [h, m] = clock.format(new Date(t)).split(":").map(Number);
+      pts.push([Math.round((h + m / 60) * 10) / 10, v]);
+    }
+    if (pts.length) out[r.date] = pts.sort((a, b) => a[0] - b[0]);
+  }
+  return out;
+}
+
 /** Jen názvy polí, žádné hodnoty: pomůže doladit čtení, kdyby Garmin vracel jiný tvar. */
 const shape = (x: Any, depth = 0): Any => Array.isArray(x) ? (x.length ? [shape(x[0], depth + 1)] : []) : x && typeof x === "object" && depth < 4
   ? Object.fromEntries(Object.keys(x).map((k) => [k, shape(x[k], depth + 1)])) : typeof x;
@@ -181,6 +202,17 @@ Deno.serve(async (req) => {
       const days = readHistory(sum, bb);
       return json({ connected: true, days });
     }
+    if (body.action === "curve") {
+      const from = body.from || "", to = body.date || "";
+      const span = (Date.parse(to) - Date.parse(from)) / 86400000;
+      if (!DATE_RE.test(from) || !DATE_RE.test(to) || !(span >= 0 && span <= 30)) return json({ error: "bad-range" }, 400);
+      let { token, token_exp } = row;
+      if (!token || token_exp - Date.now() / 1000 < 600) {
+        ({ token, token_exp } = await exchange(row.api_key));
+        await db(where, { method: "PATCH", body: JSON.stringify({ token, token_exp }) });
+      }
+      return json({ connected: true, curve: readCurve(await get(`/wellness-service/wellness/bodyBattery/reports/daily?startDate=${from}&endDate=${to}`, token)) });
+    }
     if (body.action === "cycles") {
       let day = body.date || "";
       if (!DATE_RE.test(day)) return json({ error: "bad-date" }, 400);
@@ -222,6 +254,7 @@ Deno.serve(async (req) => {
     ]);
     if (!sum && !bb && !sleep) return json({ error: "garmin-empty" }, 502);
     const out = read(sum, bb, sleep, date) as Record<string, unknown>;
+    out.curve = readCurve(bb)[date] || [];
     if (out.wake == null) out.shape = { sum: shape(sum), bb: shape(bb), sleep: shape(sleep) };
     await db(where, { method: "PATCH", body: JSON.stringify({ token, token_exp, last: out, synced_at: new Date().toISOString() }) });
     return json({ connected: true, ...out, pts: row.readings?.date === date ? row.readings.pts : {} });
