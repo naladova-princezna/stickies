@@ -23,7 +23,6 @@
   <link rel="stylesheet" href="apple.css?v=85">
 <link rel="stylesheet" href="dark.css?v=85">
   <link rel="stylesheet" href="capacity.css?v=7">
-  <link rel="stylesheet" href="now.css?v=2">
 </head>
 <body>
 
@@ -106,7 +105,7 @@
     <!-- ========== BOČNÍ LIŠTA ========== -->
     <aside id="sidebar" class="sidebar" aria-label="Navigace">
       <div class="side-top">
-        <a class="brand" href="#/ted" aria-label="Stickies – Teď">
+        <a class="brand" href="#/nastenka" aria-label="Stickies – Nástěnka">
           <span class="logo"><svg class="i"><use href="#i-tick"/></svg></span>
           <span class="brand-name">Stickies</span>
         </a>
@@ -115,7 +114,6 @@
       </div>
 
       <nav class="side-nav" aria-label="Hlavní stránky">
-        <a class="nav-item" href="#/ted" data-route="ted"><svg class="i"><use href="#i-today"/></svg><span>Teď</span></a>
         <a class="nav-item" href="#/nastenka" data-route="nastenka"><svg class="i"><use href="#i-board"/></svg><span>Nástěnka</span></a>
         <a class="nav-item" href="#/plan" data-route="plan"><svg class="i"><use href="#i-plan"/></svg><span>Plán a energie</span></a>
         <a class="nav-item" href="#/smer" data-route="smer"><svg class="i"><use href="#i-compass"/></svg><span>Směr</span></a>
@@ -136,6 +134,7 @@
         <button id="sync" class="sync warn" type="button" aria-haspopup="dialog">
           <span class="dot-s"></span><span id="sync-text">Jen v tomto zařízení</span>
         </button>
+        <button id="open-garmin" class="foot-btn" type="button" aria-haspopup="dialog"><svg class="i"><use href="#i-bolt"/></svg>Garmin hodinky</button>
         <button id="open-print" class="foot-btn" type="button" aria-haspopup="dialog"><svg class="i"><use href="#i-print"/></svg>Vytisknout úkoly</button>
         <button id="open-prefs" class="foot-btn" type="button" aria-haspopup="dialog"><svg class="i"><use href="#i-gear"/></svg>Pohodlí a vzhled</button>
         <button id="side-logout" class="foot-btn" type="button" hidden><svg class="i"><use href="#i-logout"/></svg><span id="side-logout-t">Odhlásit se</span></button>
@@ -170,8 +169,7 @@
 
       <main id="main" tabindex="-1">
 
-        <!-- ===== Teď ===== -->
-        <section id="view-now" class="view view-now" aria-labelledby="h-now" hidden><div id="now-body" class="ted"></div></section>
+        <!-- ===== Dnes ===== -->
 
         <!-- ===== Vision board ===== -->
         <section id="view-vision" class="view view-vision" aria-labelledby="h-vision" hidden>
@@ -218,6 +216,8 @@
             <div class="board-actions plan-ctl">
               <div id="plan-view" class="board-filter" role="group" aria-label="Zobrazení"></div>
               <label class="plan-hours"><span>Od</span><select id="plan-from" aria-label="Začátek pracovní doby"></select><span>do</span><select id="plan-to" aria-label="Konec pracovní doby"></select></label>
+              <button id="plan-auto" class="board-btn" type="button" title="Rozloží úkoly do volných míst podle energie"><svg class="i"><use href="#i-sparkle"/></svg>Naplánovat za mě</button>
+              <button id="plan-garmin" class="board-btn" type="button" aria-haspopup="dialog"><svg class="i"><use href="#i-bolt"/></svg>Garmin</button>
               <button id="plan-calshow" class="board-btn" type="button" aria-pressed="true" title="Hromadně zobrazit nebo schovat události z připojených kalendářů"><svg class="i"><use href="#i-eye"/></svg><span id="plan-calshow-t">Schovat kalendář</span></button>
               <button id="plan-cals" class="board-btn" type="button" aria-haspopup="dialog" title="Připojit Google nebo Apple kalendář"><svg class="i"><use href="#i-plan"/></svg>Kalendáře</button>
               <button id="plan-ics" class="board-btn" type="button" title="Stáhnout všechny budoucí bloky jako .ics (Apple kalendář, Outlook, import do Googlu)"><svg class="i"><use href="#i-download"/></svg>Do kalendáře</button>
@@ -384,15 +384,36 @@
 
     <!-- ========== SPODNÍ NAVIGACE (mobil) ========== -->
     <nav class="tabbar" aria-label="Rychlá navigace">
-      <a class="tab" href="#/ted" data-route="ted"><svg class="i"><use href="#i-today"/></svg><span>Teď</span></a>
       <a class="tab" href="#/nastenka" data-route="nastenka"><svg class="i"><use href="#i-board"/></svg><span>Nástěnka</span></a>
-      <button id="fab" class="fab" type="button" aria-label="Přidat úkol"><svg class="i"><use href="#i-plus"/></svg></button>
       <a class="tab" href="#/plan" data-route="plan"><svg class="i"><use href="#i-plan"/></svg><span>Plán</span></a>
+      <button id="fab" class="fab" type="button" aria-label="Přidat úkol"><svg class="i"><use href="#i-plus"/></svg></button>
       <a class="tab" href="#/aplikace" data-route="aplikace"><svg class="i"><use href="#i-grid"/></svg><span>Aplikace</span></a>
     </nav>
   </div>
 
   <!-- ========== DIALOGY ========== -->
+  <dialog id="garmin-dialog" aria-labelledby="garmin-title">
+    <h2 id="garmin-title">Garmin hodinky</h2>
+    <p id="garmin-state" class="muted" role="status"></p>
+    <div id="garmin-setup">
+      <ol class="muted">
+        <li>Otevři <a href="https://connect.garmin.com/app/settings/personalApiToken" target="_blank" rel="noopener">Personal API Key v Garmin Connect</a>.</li>
+        <li>Vytvoř klíč, vyber platnost a zkopíruj ho.</li>
+        <li>Vlož ho sem. Uloží se na server a v aplikaci už vidět nebude.</li>
+      </ol>
+      <form id="garmin-form" class="field" autocomplete="off">
+        <label for="garmin-key">Osobní API klíč</label>
+        <input id="garmin-key" type="password" autocomplete="off" spellcheck="false">
+        <button class="btn btn-primary" type="submit">Připojit</button>
+      </form>
+    </div>
+    <div id="garmin-on" hidden>
+      <label class="switch"><input type="checkbox" id="garmin-auto"><span class="sw"></span><span class="sw-t"><strong>Ráno naplánovat za mě</strong><small>Po načtení dat rozloží úkoly do volných míst. Energii zadávat nemusíš, bere se z hodinek.</small></span></label>
+      <div class="dialog-actions"><button id="garmin-off" class="btn" type="button">Odpojit</button><button id="garmin-refresh" class="btn" type="button">Načíst znovu</button></div>
+    </div>
+    <form method="dialog" class="dialog-actions"><button class="btn">Zavřít</button></form>
+  </dialog>
+
   <dialog id="edit-dialog" aria-labelledby="edit-title">
     <form id="edit-form">
       <h2 id="edit-title">Upravit úkol</h2>
@@ -772,8 +793,6 @@
       <p class="muted">Nastavení platí jen v tomto zařízení.</p>
       <fieldset class="field"><legend>Vzhled</legend>
         <div id="pref-theme" class="seg-wrap" role="radiogroup"></div></fieldset>
-      <fieldset class="field"><legend>Po otevření ukázat</legend>
-        <div id="pref-home" class="seg-wrap" role="radiogroup"></div></fieldset>
       <fieldset class="field"><legend>Zobrazení nástěnky</legend>
         <div id="pref-board" class="seg-wrap" role="radiogroup"></div></fieldset>
       <fieldset class="field"><legend>Velikost textu</legend>
@@ -794,6 +813,6 @@
   <script src="cloud.js?v=48"></script>
   <script src="plan.js?v=44"></script>
   <script src="stats.js?v=44"></script>
-  <script src="app.js?v=108"></script>
+  <script src="app.js?v=109"></script>
 </body>
 </html>

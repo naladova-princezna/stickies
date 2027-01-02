@@ -1,0 +1,157 @@
+// Supabase Edge Function: garmin
+// Čte Body Battery a spánek z Garmin Connect Personal API. Klíč zůstává na serveru (tabulka garmin_link).
+const CORS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
+
+const GARMIN = "https://personal.connectapi.garmin.com";
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const CACHE_MS = 10 * 60 * 1000;
+
+// Podpis tokenu ověřuje brána (verify_jwt), tady jen čteme, komu patří.
+function userId(req: Request): string | null {
+  try {
+    const tok = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+    const p = JSON.parse(atob(tok.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+    return p.role === "authenticated" && /^[0-9a-f-]{36}$/.test(p.sub) ? p.sub : null;
+  } catch { return null; }
+}
+
+async function db(path: string, init: RequestInit = {}) {
+  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  const res = await fetch(Deno.env.get("SUPABASE_URL") + "/rest/v1/" + path, {
+    ...init, headers: { apikey: key, Authorization: "Bearer " + key, "Content-Type": "application/json", ...(init.headers || {}) },
+  });
+  if (!res.ok) throw new Error("db");
+  const text = await res.text();
+  return text ? JSON.parse(text) : null;
+}
+
+async function exchange(apiKey: string) {
+  const res = await fetch(GARMIN + "/personalapitoken-service/personal-api/personal-api-key/token", {
+    method: "POST", headers: { Accept: "*/*", Authorization: "ApiKey " + apiKey }, signal: AbortSignal.timeout(10000),
+  });
+  if (res.status === 401 || res.status === 403) throw new Error("bad-key");
+  if (!res.ok) throw new Error("garmin-" + res.status);
+  const token = (await res.text()).trim();
+  const exp = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).exp;
+  return { token, token_exp: Number(exp) };
+}
+
+async function get(path: string, token: string): Promise<unknown> {
+  const res = await fetch(GARMIN + path, { headers: { Accept: "application/json", Authorization: "Bearer " + token }, signal: AbortSignal.timeout(10000) });
+  if (res.status === 401 || res.status === 403) throw new Error("bad-key");
+  if (!res.ok) throw new Error("garmin-" + res.status);
+  const text = await res.text();
+  return text ? JSON.parse(text) : null;
+}
+
+// deno-lint-ignore no-explicit-any
+type Any = any;
+const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
+const rows = (x: Any): Any[] => (Array.isArray(x) ? x : Array.isArray(x?.data) ? x.data : x ? [x] : []);
+/** Ranní Body Battery po dnech za delší období. */
+export function readHistory(summaries: Any, battery: Any) {
+  const out = new Map<string, number>();
+  const dates = new Set<string>([...rows(summaries).map((r) => r?.calendarDate || r?.values?.calendarDate), ...rows(battery).map((r) => r?.date)].filter((d) => DATE_RE.test(d || "")));
+  for (const d of dates) {
+    const sum = rows(summaries).filter((r) => (r?.calendarDate || r?.values?.calendarDate) === d);
+    const bb = rows(battery).filter((r) => r?.date === d);
+    const { wake } = read(sum.length ? sum : null, bb.length ? bb : null, null, d);
+    if (wake != null && wake > 0) out.set(d, Math.round(wake));
+  }
+  return [...out].map(([date, wake]) => ({ date, wake }));
+}
+
+/** Jen názvy polí, žádné hodnoty: pomůže doladit čtení, kdyby Garmin vracel jiný tvar. */
+const shape = (x: Any, depth = 0): Any => Array.isArray(x) ? (x.length ? [shape(x[0], depth + 1)] : []) : x && typeof x === "object" && depth < 4
+  ? Object.fromEntries(Object.keys(x).map((k) => [k, shape(x[k], depth + 1)])) : typeof x;
+
+// deno-lint-ignore no-explicit-any
+export function read(summaries: Any, battery: Any, sleep: Any, date: string) {
+  const day = rows(summaries).find((r) => (r?.calendarDate || r?.values?.calendarDate) === date) || rows(summaries)[0] || {};
+  const s = day.values || day;
+  const bb = rows(battery).find((r) => r?.date === date) || rows(battery)[0] || {};
+  const at = (bb.bodyBatteryValueDescriptorDTOList || bb.bodyBatteryValueDescriptorsDTOList || [])
+    .find((d: Any) => /level/i.test(d?.bodyBatteryValueDescriptorKey || ""))?.bodyBatteryValueDescriptorIndex;
+  const levels = (bb.bodyBatteryValuesArray || [])
+    .map((p: Any[]) => num(p?.[at ?? p.length - 1])).filter((v: number | null) => v !== null && v >= 0 && v <= 100) as number[];
+  const dto = sleep?.dailySleepDTO || sleep || {};
+  const sec = num(dto.sleepTimeSeconds);
+  return {
+    date,
+    wake: num(s.bodyBatteryAtWakeTime) ?? num(s.bodyBatteryHighestValue) ?? (levels.length ? Math.max(...levels) : null),
+    now: num(s.bodyBatteryMostRecentValue) ?? (levels.length ? levels[levels.length - 1] : null),
+    sleepMin: sec ? Math.round(sec / 60) : null,
+    score: num(dto.sleepScores?.overall?.value),
+  };
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  if (req.method !== "POST") return json({ error: "method" }, 405);
+  const uid = userId(req);
+  if (!uid) return json({ error: "auth" }, 401);
+  let body: { action?: string; key?: string; date?: string; from?: string; force?: boolean };
+  try { body = await req.json(); } catch { return json({ error: "bad-json" }, 400); }
+
+  try {
+    const where = "garmin_link?user_id=eq." + uid;
+    if (body.action === "disconnect") { await db(where, { method: "DELETE" }); return json({ connected: false }); }
+    if (body.action === "connect") {
+      const api_key = String(body.key || "").trim();
+      if (api_key.length < 10 || api_key.length > 4000 || /\s/.test(api_key)) return json({ error: "bad-key" }, 400);
+      const tok = await exchange(api_key);
+      await db("garmin_link?on_conflict=user_id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates" }, body: JSON.stringify({ user_id: uid, api_key, ...tok, last: null, synced_at: null }) });
+      return json({ connected: true });
+    }
+    const row = (await db(where + "&select=*"))[0];
+    if (!row) return json({ connected: false });
+    if (body.action === "history") {
+      const from = body.from || "", to = body.date || "";
+      const span = (Date.parse(to) - Date.parse(from)) / 86400000;
+      if (!DATE_RE.test(from) || !DATE_RE.test(to) || !(span >= 0 && span <= 30)) return json({ error: "bad-range" }, 400);
+      let { token, token_exp } = row;
+      if (!token || token_exp - Date.now() / 1000 < 600) {
+        ({ token, token_exp } = await exchange(row.api_key));
+        await db(where, { method: "PATCH", body: JSON.stringify({ token, token_exp }) });
+      }
+      const q = `startDate=${from}&endDate=${to}`;
+      const got = await Promise.allSettled([
+        get("/usersummary-service/v2/dailysummaries?" + q, token),
+        get("/wellness-service/wellness/bodyBattery/reports/daily?" + q, token),
+      ]);
+      const fail = got.find((r) => r.status === "rejected") as PromiseRejectedResult | undefined;
+      if (got.every((r) => r.status === "rejected")) throw fail!.reason;
+      const [sum, bb] = got.map((r) => (r.status === "fulfilled" ? r.value : null));
+      const days = readHistory(sum, bb);
+      if (!days.length && (rows(sum).length || rows(bb).length)) await db(where, { method: "PATCH", body: JSON.stringify({ last: { shape: { sum: shape(sum), bb: shape(bb) } } }) });
+      return json({ connected: true, days, raw: rows(sum).length + rows(bb).length });
+    }
+    const date = body.date || "";
+    if (!DATE_RE.test(date)) return json({ error: "bad-date" }, 400);
+    if (!body.force && row.last?.date === date && row.last?.wake != null && Date.now() - Date.parse(row.synced_at) < CACHE_MS) return json({ connected: true, ...row.last });
+
+    let { token, token_exp } = row;
+    if (!token || token_exp - Date.now() / 1000 < 600) ({ token, token_exp } = await exchange(row.api_key));
+    const q = `startDate=${date}&endDate=${date}`;
+    const safe = (p: Promise<unknown>) => p.catch((e) => { if (e.message === "bad-key") throw e; return null; });
+    const [sum, bb, sleep] = await Promise.all([
+      safe(get("/usersummary-service/v2/dailysummaries?" + q, token)),
+      safe(get("/wellness-service/wellness/bodyBattery/reports/daily?" + q, token)),
+      safe(get("/sleep-service/sleep/dailySleep?date=" + date, token)),
+    ]);
+    if (!sum && !bb && !sleep) return json({ error: "garmin-empty" }, 502);
+    const out = read(sum, bb, sleep, date) as Record<string, unknown>;
+    if (out.wake == null) out.shape = { sum: shape(sum), bb: shape(bb), sleep: shape(sleep) };
+    await db(where, { method: "PATCH", body: JSON.stringify({ token, token_exp, last: out, synced_at: new Date().toISOString() }) });
+    return json({ connected: true, ...out });
+  } catch (e) {
+    const m = String((e as Error).message || e);
+    return json({ error: m === "bad-key" || m.startsWith("garmin-") ? m : "failed" }, m === "bad-key" ? 400 : 502);
+  }
+});
