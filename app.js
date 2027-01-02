@@ -183,7 +183,7 @@
     const o = { id: String(d.date), date: String(d.date), energy: c(d.energy, 60), load: c(d.load, 40), set: d.set !== false, updated_at: d.updated_at || EPOCH };
     if (d.cycle_start) o.cycle_start = true;
     if (d.src === "garmin") o.src = "garmin";   // energii vyplnily hodinky, ruční úprava má přednost
-    if (d.g && typeof d.g === "object") o.g = { wake: d.g.wake ?? null, now: d.g.now ?? null, sleepMin: d.g.sleepMin ?? null, score: d.g.score ?? null };
+    if (d.g && typeof d.g === "object") o.g = { wake: d.g.wake ?? null, now: d.g.now ?? null, sleepMin: d.g.sleepMin ?? null, score: d.g.score ?? null, pts: d.g.pts && typeof d.g.pts === "object" ? d.g.pts : {} };
     if (d.deleted) o.deleted = true;
     return o;
   }
@@ -1124,7 +1124,10 @@
 
   function dayValues() {
     const d = dayRec(dayKey());
-    if (d && d.set) return { energy: d.energy, load: d.load, set: true };
+    if (d && d.set) {
+      const cur = d.src === "garmin" && d.g && d.g.now != null ? garminEnergy({ ...d.g, wake: d.g.now }) : null;
+      return { energy: cur ?? d.energy, load: d.load, set: true };
+    }
     const st = stats();
     if (st.forecast.length) {                      // ještě nezadáno: předvyplním odhad podle dosavadních dní
       const f = st.forecast[0];
@@ -4124,7 +4127,8 @@
   function garminLine() {
     const rec = dayRec(dayKey()), g = rec && rec.g;
     if (!g) return null;
-    const parts = [g.wake != null ? `Body Battery ráno ${g.wake}` : null, g.now != null ? `teď ${g.now}` : null, g.sleepMin ? `spánek ${hm(g.sleepMin)}` : null].filter(Boolean);
+    const pts = Object.entries(g.pts || {}).sort((a, b) => a[0] - b[0]).map(([hour, val]) => `${hour}h ${val}`).join(", ");
+    const parts = [g.wake != null ? `Body Battery ráno ${g.wake}` : null, g.now != null ? `teď ${g.now}` : null, pts ? `měření ${pts}` : null, g.sleepMin ? `spánek ${hm(g.sleepMin)}` : null].filter(Boolean);
     return parts.length ? h("p", { class: "pe-sum" }, "Garmin: " + parts.join(", ") + (rec.src === "garmin" ? "" : ". Platí tvoje ruční nastavení.")) : null;
   }
 
@@ -4147,7 +4151,7 @@
       try { await garminHistory(); } catch (e) { garmin.err = "Historii se nepodařilo stáhnout celou, zkusím to příště."; }
       const energy = garminEnergy(r);
       if (energy == null) { garmin.err = "Dnešní data z hodinek ještě nejsou. Otevři na telefonu Garmin Connect, ať se sesynchronizují."; return; }
-      const d = dayKey(), cur = dayRec(d), g = { wake: r.wake, now: r.now, sleepMin: r.sleepMin, score: r.score };
+      const d = dayKey(), cur = dayRec(d), g = { wake: r.wake, now: r.now, sleepMin: r.sleepMin, score: r.score, pts: r.pts || {} };
       const manual = cur && cur.set && cur.src !== "garmin";
       if (!cur || stable(cur.g) !== stable(g) || (!manual && cur.energy !== energy)) commit((s) => {
         s.days = s.days || [];
@@ -4157,7 +4161,9 @@
         if (!manual) { rec.energy = energy; rec.set = true; rec.src = "garmin"; }
       });
       // jednou denně naplánovat samo
-      if (prefs.autoplan && store.get("stickies:autoplanned:" + USER, "") !== d) await autoPlan(true);
+      // jednou denně, a znovu, když se energie od posledního plánu znatelně změnila
+      const [pd, pe] = String(store.get("stickies:autoplanned:" + USER, "")).split("|");
+      if (prefs.autoplan && (pd !== d || Math.abs(Number(pe) - dayValues().energy) >= 15)) await autoPlan(true);
     } catch (e) {
       garmin.err = garminErr(e);
     } finally {
@@ -4231,13 +4237,13 @@
     const start = Math.max(nowMin, planSet.from * 60), end = planSet.to * 60;
     if (start >= end) { if (!quiet) toast("Na dnešek už v pracovní době nezbývá místo."); return; }
     const cal = await busyFromCalendars(d);
-    const rec = dayRec(d), v = dayValues();
-    let energy = v.energy;
-    if (rec && rec.g && rec.g.now != null && rec.g.now < 30 && clock.getHours() >= 13) energy = Math.min(energy, rec.g.now);
-
+    const v = dayValues(), energy = v.energy;
+    // blok, který právě běží, se nepřesouvá
+    const at = clock.getHours() * 60 + clock.getMinutes();
+    const runs = (t) => t.plan && t.plan.d === d && t.plan.a && t.status !== "done" && t.plan.s <= at && at < t.plan.s + t.plan.m;
     const dur = (t) => Math.min(720, Math.max(15, Math.ceil((t.est || AUTO_MIN[t.effort]) / 15) * 15));
     const open = liveTasks().filter((t) => t.status !== "done" && catById(t.category_id));
-    const busy = [...cal.out, ...liveTasks().filter((t) => t.plan && t.plan.d === d && (!t.plan.a || t.status === "done")).map((t) => [t.plan.s, t.plan.s + t.plan.m])];
+    const busy = [...cal.out, ...liveTasks().filter((t) => t.plan && t.plan.d === d && (!t.plan.a || t.status === "done" || runs(t))).map((t) => [t.plan.s, t.plan.s + t.plan.m])];
     // kolik práce do dne ještě patří: podle energie, bez toho, co už je hotové nebo ručně naplánované
     let budget = (90 + energy * 3.5) * (cal.out.length ? 1 : 1 - v.load / 200);
     budget -= doneToday().reduce((n, t) => n + dur(t), 0) + open.filter((t) => t.plan && t.plan.d === d && !t.plan.a).reduce((n, t) => n + t.plan.m, 0);
@@ -4245,7 +4251,7 @@
     const hardMax = energy < 40 ? 0 : energy < 70 ? 1 : 2;
     const score = (t) => (t.back && t.back <= d ? 6 : 0) + (t.week === weekId() ? 7 : 0) + ({ fire: 5, doing: 6, wait: 1 }[laneOf(t)] || 0)
       + (t.status === "today" && !(t.plan && t.plan.a) ? 8 : 0) + (energy < 40 && t.effort === "light" ? 4 : 0);
-    const pool = open.filter((t) => laneOf(t) !== "block" && !t.worry && !(t.back && t.back > d) && !(t.plan && !t.plan.a && t.plan.d >= d))
+    const pool = open.filter((t) => laneOf(t) !== "block" && !t.worry && !(t.back && t.back > d) && !runs(t) && !(t.plan && !t.plan.a && t.plan.d >= d))
       .sort((a, b) => score(b) - score(a) || dur(a) - dur(b) || byPos(a, b));
     const chosen = [];
     let used = 0, hard = 0;
@@ -4267,12 +4273,12 @@
     }
     const stale = open.some((t) => t.plan && t.plan.a && t.plan.d <= d);
     if (!slots.size && !stale) { if (!quiet) toast("Není co nebo kam naplánovat."); return; }
-    store.set("stickies:autoplanned:" + USER, d);
+    store.set("stickies:autoplanned:" + USER, d + "|" + energy);
     const warn = cal.failed ? " Jeden kalendář se nenačetl, zkontroluj překryvy." : "";
     commit((s) => {
       for (const x of s.tasks) {
         // staré automatické bloky pryč, nesplněné se nehromadí
-        if (x.plan && x.plan.a && x.plan.d <= d && x.status !== "done") { if (x.plan.a === 1 && x.status === "today") x.status = "backlog"; delete x.plan; }
+        if (x.plan && x.plan.a && x.plan.d <= d && x.status !== "done" && !runs(x)) { if (x.plan.a === 1 && x.status === "today") x.status = "backlog"; delete x.plan; }
         const slot = slots.get(x.id);
         if (slot) { x.plan = { d, s: slot.s, m: slot.m, a: x.status === "today" ? 2 : 1 }; if (x.status === "backlog") { x.status = "today"; x.pos = Date.now(); } }
       }
@@ -4473,6 +4479,7 @@
     window.addEventListener("offline", () => { if (gh) setSync("offline"); });
     window.addEventListener("focus", refresh);
     window.addEventListener("focus", () => garminSync());
+    setInterval(() => { if (!document.hidden) garminSync(); }, 15 * 60000);
     document.addEventListener("visibilitychange", () => { if (!document.hidden) { refresh(); render(); tick(); garminSync(); } });
     setInterval(() => { if (gh && !document.hidden && !meta.dirty) sync(); }, POLL_MS);
     let lastDay = dayKey();
