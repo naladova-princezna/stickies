@@ -152,6 +152,8 @@
     if (t.let_go) { o.let_go = true; if (t.let_at) o.let_at = String(t.let_at); }   // puštěno z hlavy (zobrazení Kapacita)
     if (t.worry) o.worry = true;                      // „hlučná myšlenka“, ne úkol
     if (/^\d{4}-\d{2}-\d{2}$/.test(t.back || "")) o.back = t.back;   // den, kdy se odložená věc sama vrátí
+    if (t.now && /^\d{4}-\d{2}-\d{2}$/.test(t.now.d || "")) o.now = { d: t.now.d, n: Number(t.now.n) || 0 };   // jedna ze tří věcí na obrazovce Teď
+    if (/^\d{4}-\d{2}-\d{2}$/.test(t.kept || "")) o.kept = t.kept;   // den úklidu, kdy věc dostala „Nechat“
     if (t.deleted) o.deleted = true;
     return o;
   }
@@ -840,8 +842,8 @@
   let ROUTE = { name: "nastenka" };
 
   function parseRoute() {
-    const m = (location.hash || "").match(/^#\/(nastenka|plan|zasobnik|rutiny|prehled|kat|studium|kariera|smer|vize|hlava|aplikace)(?:\/([\w-]+))?$/);
-    if (!m) return { name: "nastenka" };
+    const m = (location.hash || "").match(/^#\/(ted|nastenka|plan|zasobnik|rutiny|prehled|kat|studium|kariera|smer|vize|hlava|aplikace)(?:\/([\w-]+))?$/);
+    if (!m) return { name: prefs.home === "nastenka" ? "nastenka" : "ted" };
     if (m[1] === "zasobnik") return { name: "nastenka" };
     if (m[1] === "hlava") return { name: "vize" };
     if (m[1] === "studium") return { name: "studium", sub: m[2] || "" };
@@ -878,6 +880,7 @@
     document.body.dataset.view = ROUTE.name;
     renderSide();
     applySide();
+    $("view-now").hidden = ROUTE.name !== "ted";
     $("view-board").hidden = ROUTE.name !== "nastenka" && ROUTE.name !== "kat";
     $("view-plan").hidden = ROUTE.name !== "plan";
     $("view-routines").hidden = ROUTE.name !== "rutiny";
@@ -895,6 +898,7 @@
     else if (ROUTE.name === "vize") renderVision();
     else if (ROUTE.name === "aplikace") renderApps();
     else if (ROUTE.name === "plan") renderPlan();
+    else if (ROUTE.name === "ted") renderNow();
     else renderBoard();
     renderComposerOptions();
     setTitle();
@@ -1019,7 +1023,7 @@
     }, icon(done ? "check-filled" : "circle"));
 
     const main = h("div", { class: "note-main" },
-      h("div", { class: "note-title" }, o.now ? h("span", { class: "now-badge" }, "Teď") : null, h("p", { class: "note-text" }, t.text)));
+      h("div", { class: "note-title" }, o.now ? h("span", { class: "ted-badge" }, "Teď") : null, h("p", { class: "note-text" }, t.text)));
     if (open) main.append(stepsPanel(t));
 
     const foot = h("div", { class: "note-foot" });
@@ -2651,6 +2655,7 @@
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") { closeComposer(); closeSide(); return; }
     const t = e.target;
+    if (ROUTE.name === "ted" && !isMobile() && (e.key === "n" || e.key === "N") && !e.metaKey && !e.ctrlKey && !e.altKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) && !document.querySelector("dialog[open]")) { e.preventDefault(); document.querySelector(".ted-input")?.focus(); return; }
     const typing = t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable);
     if (!typing && !e.metaKey && !e.ctrlKey && !e.altKey && (e.key === "n" || e.key === "N") && !document.querySelector("dialog[open]")) {
       e.preventDefault();
@@ -3880,7 +3885,7 @@
      Pohodlí a vzhled (nastavení tohoto zařízení)
      ===================================================================== */
   const FS_OPTIONS = [[1, "Normální"], [1.15, "Větší"], [1.3, "Velký"], [1.6, "Největší"], [2, "200 %"]];
-  const prefs = Object.assign({ fs: 1, calm: false, still: false, sound: true, theme: "system", board: "columns" }, store.get(K.pref, {}));
+  const prefs = Object.assign({ fs: 1, calm: false, still: false, sound: true, theme: "system", board: "columns", home: "ted" }, store.get(K.pref, {}));
   const reduceMotion = () => prefs.still || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function applyPrefs() {
@@ -3916,6 +3921,10 @@
       h("input", Object.assign({ type: "radio", name: "pref-board", value: v }, prefs.board === v ? { checked: true } : {})),
       h("span", null, label))));
     $("pref-board").addEventListener("change", (e) => { prefs.board = e.target.value; savePrefs(); render(); });
+    $("pref-home").replaceChildren(...[["ted", "Teď (tři věci)"], ["nastenka", "Nástěnka"]].map(([v, label]) => h("label", { class: "seg" },
+      h("input", Object.assign({ type: "radio", name: "pref-home", value: v }, prefs.home === v ? { checked: true } : {})),
+      h("span", null, label))));
+    $("pref-home").addEventListener("change", (e) => { prefs.home = e.target.value; savePrefs(); });
     for (const [id, key] of [["pref-calm", "calm"], ["pref-still", "still"], ["pref-sound", "sound"]]) {
       $(id).checked = Boolean(prefs[key]);
       $(id).addEventListener("change", () => { prefs[key] = $(id).checked; savePrefs(); });
@@ -3994,7 +4003,7 @@
   }
 
   function pageTitle() {
-    return ROUTE.name === "kat" && catById(ROUTE.id) ? `${catById(ROUTE.id).name} · Stickies` : ROUTE.name === "nastenka" ? "Nástěnka · Stickies" : ROUTE.name === "rutiny" ? "Rutiny · Stickies" : ROUTE.name === "prehled" ? "Přehled · Stickies" : ROUTE.name === "kariera" ? "Kariéra · Stickies" : ROUTE.name === "smer" ? "Směr · Stickies" : ROUTE.name === "aplikace" ? "Aplikace · Stickies" : ROUTE.name === "vize" ? "Vision board · Stickies" : ROUTE.name === "studium" ? "Studium · Stickies" : ROUTE.name === "plan" ? "Plán a energie · Stickies" : ROUTE.name === "dnes" ? "Dnes · Stickies" : "Nástěnka · Stickies";
+    return ROUTE.name === "ted" ? "Teď · Stickies" : ROUTE.name === "kat" && catById(ROUTE.id) ? `${catById(ROUTE.id).name} · Stickies` : ROUTE.name === "nastenka" ? "Nástěnka · Stickies" : ROUTE.name === "rutiny" ? "Rutiny · Stickies" : ROUTE.name === "prehled" ? "Přehled · Stickies" : ROUTE.name === "kariera" ? "Kariéra · Stickies" : ROUTE.name === "smer" ? "Směr · Stickies" : ROUTE.name === "aplikace" ? "Aplikace · Stickies" : ROUTE.name === "vize" ? "Vision board · Stickies" : ROUTE.name === "studium" ? "Studium · Stickies" : ROUTE.name === "plan" ? "Plán a energie · Stickies" : ROUTE.name === "dnes" ? "Dnes · Stickies" : "Nástěnka · Stickies";
   }
   function setTitle() { document.title = focus.running ? `⏱ ${fmtClock(focus.left)} · Stickies` : pageTitle(); }
 
@@ -4106,6 +4115,164 @@
     $("focus-dialog").close();
     act.complete(id, { getBoundingClientRect: () => rect });
   });
+
+  /* =====================================================================
+     Teď: úvodní obrazovka. Nejvýš tři věci na den, zápis z hlavy a krátký úklid.
+     Seznam se během dne sám nedoplňuje, aby šel opravdu dokončit.
+     ===================================================================== */
+  const NOW_MAX = 3, SWEEP_MAX = 5, AWAY_DAYS = 3;
+  const nowUi = { ids: [], skip: new Set(), sweep: false, draft: "", day: "" };
+  // přestávka delší než pár dní: přivítat bez výčitek
+  const away = (() => {
+    const last = store.get("stickies:lastseen", 0), t = Date.now();
+    store.set("stickies:lastseen", t);
+    return last > 0 && t - last > AWAY_DAYS * 86400000;
+  })();
+
+  const openTask = (t) => t.status !== "done" && Boolean(catById(t.category_id));
+  const picksToday = () => liveTasks().filter((t) => t.now && t.now.d === dayKey() && catById(t.category_id)).sort((a, b) => a.now.n - b.now.n);
+  const nowPool = () => starterQueue().filter((t) => openTask(t) && !t.worry && !isDeferred(t) && !(t.now && t.now.d === dayKey()));
+
+  /** Doplní návrhy, přednost mají různé kategorie. Už navržené zůstávají na místě. */
+  function proposals() {
+    const pool = nowPool();
+    const ids = nowUi.ids.filter((id) => pool.some((t) => t.id === id));
+    let free = pool.filter((t) => !ids.includes(t.id) && !nowUi.skip.has(t.id));
+    if (!free.length && ids.length < NOW_MAX) { nowUi.skip.clear(); free = pool.filter((t) => !ids.includes(t.id)); }
+    while (ids.length < NOW_MAX && free.length) {
+      const used = new Set(ids.map((id) => taskById(id).category_id));
+      const next = free.find((t) => !used.has(t.category_id)) || free[0];
+      ids.push(next.id);
+      free = free.filter((t) => t !== next);
+    }
+    nowUi.ids = ids;
+    return ids.map(taskById);
+  }
+
+  function swapProposal(i) {
+    const old = nowUi.ids[i];
+    const used = new Set(nowUi.ids);
+    let next = nowPool().find((t) => !used.has(t.id) && !nowUi.skip.has(t.id));
+    if (!next) { nowUi.skip.clear(); next = nowPool().find((t) => !used.has(t.id)); }
+    if (!next) { toast("Jiný úkol už tu není."); return; }
+    nowUi.skip.add(old);
+    nowUi.ids[i] = next.id;
+    pendingFocus = "nowswap:" + i;
+    render();
+  }
+
+  function takePicks(ids) {
+    const d = dayKey(), base = picksToday().reduce((m, t) => Math.max(m, t.now.n + 1), 0);
+    commit((s) => { ids.forEach((id, i) => { const x = s.tasks.find((y) => y.id === id); if (x) x.now = { d, n: base + i }; }); });
+    nowUi.ids = []; nowUi.skip.clear();
+    render();
+  }
+
+  function dropPick(id) {
+    nowUi.skip.add(id);
+    commit((s) => { const x = s.tasks.find((y) => y.id === id); if (x) delete x.now; }, "Vráceno na nástěnku.");
+  }
+
+  /* ---------- Úklid: staré karty po jedné ---------- */
+  const staleTasks = () => liveTasks().filter((t) => openTask(t) && !isDeferred(t) && !(t.now && t.now.d === dayKey()) && t.kept !== dayKey()
+    && Date.now() - Date.parse(t.updated_at) >= STALE_DAYS * 86400000).sort((a, b) => Date.parse(a.updated_at) - Date.parse(b.updated_at));
+  const sweptToday = () => state.tasks.filter((t) => !t.deleted && (t.kept === dayKey() || (t.let_go && t.let_at && isToday(t.let_at)))).length;
+
+  function sweepDecide(id, keep) {
+    pendingFocus = keep ? "sweep-keep" : "sweep-drop";
+    commit((s) => { const x = s.tasks.find((y) => y.id === id); if (!x) return; if (keep) x.kept = dayKey(); else letIt(x); },
+      keep ? null : `Puštěno. Za ${LET_DAYS} dní se smaže.`);
+  }
+
+  /* ---------- vykreslení ---------- */
+  function addFromHead(raw) {
+    const r = readThought(raw.trim());
+    if (!r.text) return;
+    const cats = liveCats();
+    if (!cats.length) { openCatDialog(); return; }
+    const cid = (catById(store.get(K.lastcat, "")) || cats[0]).id;
+    const task = { id: uuid(), category_id: cid, text: r.text.slice(0, 200), status: "backlog", done_at: null, pos: Date.now(), effort: "medium", lane: r.urgent ? "fire" : "wait", steps: [], updated_at: nowIso() };
+    if (r.worry) task.worry = true;
+    if (r.back) task.back = r.back;
+    nowUi.draft = ""; pendingFocus = "now-add";
+    commit((s) => { s.tasks.push(task); }, r.back ? `Vrátí se ${dayLabel(r.back)}.` : "Zapsáno. Teď to řešit nemusíš.");
+  }
+
+  function nowCard(t, o) {
+    const c = catById(t.category_id);
+    const done = t.status === "done";
+    const step = !done && t.steps.find((x) => !x.done);
+    const main = h("div", { class: "ted-main" },
+      h("span", { class: "ted-cat" }, h("span", { class: "dot" }), c.name),
+      h("button", { type: "button", class: "ted-text", "data-k": "nowopen:" + t.id, on: { click: () => openEdit(t.id) } }, t.text),
+      step && o.first ? h("p", { class: "ted-step" }, "Začni tímhle: ", h("strong", null, step.text)) : null);
+    const side = o.proposal
+      ? h("button", { type: "button", class: "ted-alt", "data-k": "nowswap:" + o.i, "aria-label": `Navrhnout jiný místo: ${t.text}`, on: { click: () => swapProposal(o.i) } }, "Jinou")
+      : h("div", { class: "ted-side" },
+        h("button", { type: "button", class: "ted-check", "data-k": "nowdone:" + t.id, "aria-label": done ? `Vrátit: ${t.text}` : `Hotovo: ${t.text}`,
+          on: { click: (e) => { done ? boardReopen(t) : act.complete(t.id, e.currentTarget); } } }, icon(done ? "check-filled" : "circle")),
+        done ? null : h("button", { type: "button", class: "ted-alt", "data-k": "nowdrop:" + t.id, "aria-label": `Dnes ne: ${t.text}`, on: { click: () => dropPick(t.id) } }, "Dnes ne"));
+    return h("article", { class: `ted-card c-${c.color}${o.first ? " is-first" : ""}${done ? " is-done" : ""}` }, main, side);
+  }
+
+  function renderSweep() {
+    const left = SWEEP_MAX - sweptToday();
+    const t = left > 0 ? staleTasks()[0] : null;
+    const back = h("button", { type: "button", class: "ted-link", "data-k": "sweep-end", on: { click: () => { nowUi.sweep = false; render(); } } }, "Zpět na Teď");
+    if (!t) return [h("h1", { class: "ted-title", id: "h-now" }, "Pro dnešek uklizeno."), h("p", { class: "ted-sub" }, "Další karty počkají na jindy."), h("div", { class: "ted-foot" }, back)];
+    const c = catById(t.category_id), weeks = Math.floor((Date.now() - Date.parse(t.updated_at)) / 604800000);
+    return [
+      h("h1", { class: "ted-title", id: "h-now" }, "Ještě to chceš?"),
+      h("p", { class: "ted-sub" }, `Karta ${SWEEP_MAX - left + 1} z nejvýš ${SWEEP_MAX}. Leží beze změny ${weeks} ${plural(weeks, "týden", "týdny", "týdnů")}.`),
+      h("article", { class: `ted-card is-first c-${c.color}` }, h("div", { class: "ted-main" },
+        h("span", { class: "ted-cat" }, h("span", { class: "dot" }), c.name), h("p", { class: "ted-text" }, t.text))),
+      h("div", { class: "ted-actions" },
+        h("button", { type: "button", class: "btn", "data-k": "sweep-drop", on: { click: () => sweepDecide(t.id, false) } }, "Pustit"),
+        h("button", { type: "button", class: "btn btn-primary", "data-k": "sweep-keep", on: { click: () => sweepDecide(t.id, true) } }, "Nechat")),
+      h("div", { class: "ted-foot" }, back),
+    ];
+  }
+
+  function renderNow() {
+    const box = $("now-body");
+    if (nowUi.day !== dayKey()) { nowUi.day = dayKey(); nowUi.ids = []; nowUi.skip.clear(); nowUi.sweep = false; }
+    if (nowUi.sweep) { box.replaceChildren(...renderSweep()); return; }
+
+    const mine = picksToday();
+    const open = mine.filter((t) => t.status !== "done");
+    const kids = [h("p", { class: "ted-date" }, new Date().toLocaleDateString("cs-CZ", { weekday: "long", day: "numeric", month: "long" }))];
+    const title = (text, sub) => kids.push(h("h1", { class: "ted-title", id: "h-now" }, text), sub ? h("p", { class: "ted-sub" }, sub) : null);
+    const back = away && !mine.length ? "Nic nemusíš dohánět. " : "";
+
+    if (!mine.length) {
+      const list = proposals();
+      if (list.length) {
+        title(away ? "Vítej zpátky." : "Vezmeš tyhle?", back + "Co se nehodí, vyměň.");
+        kids.push(h("div", { class: "ted-list" }, list.map((t, i) => nowCard(t, { proposal: true, i, first: i === 0 }))),
+          h("div", { class: "ted-actions" }, h("button", { type: "button", class: "btn btn-primary ted-take", "data-k": "nowtake", on: { click: () => takePicks(list.map((t) => t.id)) } }, "Beru")));
+      } else title("Nic tu nečeká.", "Když tě něco napadne, zapiš to níž.");
+    } else {
+      if (!open.length) title("Hotovo pro dnešek.", "Zbytek může počkat. Opravdu.");
+      else title(open.length === mine.length ? "Začni tou první." : open.length === 1 ? "Zbývá jedna." : `Zbývají ${open.length}.`, null);
+      // nehotové nahoře, první z nich velká
+      const ordered = [...open, ...mine.filter((t) => t.status === "done")];
+      kids.push(h("div", { class: "ted-list" }, ordered.map((t, i) => nowCard(t, { first: i === 0 && t.status !== "done" }))));
+      if (open.length < NOW_MAX && nowPool().length) {
+        const done = !open.length;
+        kids.push(h("div", { class: "ted-actions" }, h("button", { type: "button", class: "ted-link", "data-k": "nowmore",
+          on: { click: () => { const next = proposals()[0]; if (next) takePicks([next.id]); } } }, done ? "Chci ještě jednu" : "Přidat jinou")));
+      }
+    }
+
+    const input = h("input", { type: "text", class: "ted-input", "data-k": "now-add", maxlength: "200", placeholder: "Něco tě napadlo? Vysyp to sem.", "aria-label": "Nová věc z hlavy", enterkeyhint: "done", value: nowUi.draft,
+      on: { input: (e) => { nowUi.draft = e.target.value; } } });
+    kids.push(h("form", { class: "ted-add", on: { submit: (e) => { e.preventDefault(); const v = input.value; input.value = ""; addFromHead(v); } } }, input));
+    kids.push(h("div", { class: "ted-foot" },
+      h("a", { class: "ted-link", href: "#/nastenka", "data-k": "nowboard" }, "Všechny úkoly"),
+      h("a", { class: "ted-link", href: "#/aplikace", "data-k": "nowapps" }, "Aplikace"),
+      staleTasks().length && sweptToday() < SWEEP_MAX ? h("button", { type: "button", class: "ted-link", "data-k": "nowsweep", on: { click: () => { nowUi.sweep = true; render(); } } }, "Úklid na 2 minuty") : null));
+    box.replaceChildren(...kids.filter(Boolean));
+  }
 
   /* =====================================================================
      Přihlášení (Supabase: e-mail + heslo)
