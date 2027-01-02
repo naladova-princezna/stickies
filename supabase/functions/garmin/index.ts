@@ -1,5 +1,5 @@
 // Supabase Edge Function: garmin
-// Čte Body Battery a spánek z Garmin Connect Personal API. Klíč zůstává na serveru (tabulka garmin_link).
+// Čte Body Battery, spánek a cyklus z Garmin Connect Personal API. Klíč zůstává na serveru (tabulka garmin_link).
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -54,6 +54,14 @@ async function get(path: string, token: string): Promise<unknown> {
 type Any = any;
 const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
 const rows = (x: Any): Any[] => (Array.isArray(x) ? x : Array.isArray(x?.data) ? x.data : x ? [x] : []);
+/** Začátek cyklu v odpovědi Garminu: objekt se startDate, který vypadá jako cyklus (ne predikce). */
+export function cycleStart(x: Any, depth = 0): string | null {
+  if (!x || typeof x !== "object" || depth > 4) return null;
+  if (!Array.isArray(x) && DATE_RE.test(x.startDate || "") && x.predictedCycle !== true && ["periodLength", "dayInCycle", "cycleType", "currentPhase", "predictedCycleLength"].some((k) => k in x)) return x.startDate;
+  for (const v of Object.values(x)) { const s = cycleStart(v, depth + 1); if (s) return s; }
+  return null;
+}
+
 /** Ranní Body Battery po dnech za delší období. */
 export function readHistory(summaries: Any, battery: Any) {
   const out = new Map<string, number>();
@@ -84,8 +92,8 @@ export function read(summaries: Any, battery: Any, sleep: Any, date: string) {
   const sec = num(dto.sleepTimeSeconds);
   return {
     date,
-    wake: num(s.bodyBatteryAtWakeTime) ?? num(s.bodyBatteryHighestValue) ?? (levels.length ? Math.max(...levels) : null),
-    now: num(s.bodyBatteryMostRecentValue) ?? (levels.length ? levels[levels.length - 1] : null),
+    wake: num(s.bodyBatteryAtWakeTime) ?? num(s.bodyBatteryHighestValue) ?? num(s.bodyBattery?.maxValue) ?? (levels.length ? Math.max(...levels) : null),
+    now: num(s.bodyBatteryMostRecentValue) ?? num(s.bodyBattery?.latestValue) ?? (levels.length ? levels[levels.length - 1] : null),
     sleepMin: sec ? Math.round(sec / 60) : null,
     score: num(dto.sleepScores?.overall?.value),
   };
@@ -129,8 +137,33 @@ Deno.serve(async (req) => {
       if (got.every((r) => r.status === "rejected")) throw fail!.reason;
       const [sum, bb] = got.map((r) => (r.status === "fulfilled" ? r.value : null));
       const days = readHistory(sum, bb);
-      if (!days.length && (rows(sum).length || rows(bb).length)) await db(where, { method: "PATCH", body: JSON.stringify({ last: { shape: { sum: shape(sum), bb: shape(bb) } } }) });
-      return json({ connected: true, days, raw: rows(sum).length + rows(bb).length });
+      return json({ connected: true, days });
+    }
+    if (body.action === "cycles") {
+      let day = body.date || "";
+      if (!DATE_RE.test(day)) return json({ error: "bad-date" }, 400);
+      const today = day;
+      let { token, token_exp } = row;
+      if (!token || token_exp - Date.now() / 1000 < 600) {
+        ({ token, token_exp } = await exchange(row.api_key));
+        await db(where, { method: "PATCH", body: JSON.stringify({ token, token_exp }) });
+      }
+      // od dneška zpátky, cyklus po cyklu
+      const starts: string[] = [];
+      let misses = 0;
+      for (let i = 0; i < 36 && misses < 3; i++) {
+        let res: unknown = null;
+        try { res = await get("/periodichealth-service/menstrualcycle/summary/" + day, token); }
+        catch (e) { if ((e as Error).message === "bad-key" && !i) break; }
+        const start = cycleStart(res);
+        if (!i && !start) await db(where, { method: "PATCH", body: JSON.stringify({ debug: { cycle: shape(res) } }) });
+        const ok = start && start <= today && !starts.includes(start);
+        if (ok) { starts.push(start); misses = 0; } else misses++;
+        const back = new Date((ok ? start : day) + "T12:00:00Z");
+        back.setUTCDate(back.getUTCDate() - (ok ? 1 : 30));
+        day = back.toISOString().slice(0, 10);
+      }
+      return json({ connected: true, starts });
     }
     const date = body.date || "";
     if (!DATE_RE.test(date)) return json({ error: "bad-date" }, 400);

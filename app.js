@@ -4168,11 +4168,11 @@
 
   /** Stáhne historii ranního Body Battery (po měsících, nejvýš rok zpět). Z ní se počítá odhad a cyklus. */
   async function garminHistory() {
-    const flag = "stickies:garminhist:" + USER;
+    const flag = "stickies:garminhist2:" + USER;
     if (store.get(flag, false)) return;
     const found = [];
     let empty = 0, to = dAdd(parseDay(dayKey()), -1);
-    for (let i = 0; i < 12 && empty < 2; i++) {
+    for (let i = 0; i < 24 && empty < 6; i++) {   // až dva roky, i přes dlouhé pauzy v nošení
       garmin.err = `Stahuju historii Body Battery… ${found.length} dní`; renderGarminDialog();
       const from = dAdd(to, -30);
       const r = await Cloud.callFn("garmin", { action: "history", date: dayKey(to), from: dayKey(from) });
@@ -4180,17 +4180,29 @@
       empty = (r.days || []).length ? 0 : empty + 1;
       to = dAdd(from, -1);
     }
+    // začátky cyklu, pokud si je vede v Garmin Connect
+    let starts = [];
+    try { starts = (await Cloud.callFn("garmin", { action: "cycles", date: dayKey() })).starts || []; } catch { /* bez cyklu to jde taky */ }
     garmin.err = "";
-    if (!found.length) return;
+    if (!found.length && !starts.length) return;
     commit((s) => {
       s.days = s.days || [];
       const have = new Map(s.days.map((d) => [d.date, d]));
       for (const { date, wake } of found) {
         const rec = have.get(date), energy = Math.max(0, Math.min(100, wake));
         if (!rec) s.days.push({ id: date, date, energy, load: 40, set: true, src: "garmin", updated_at: nowIso() });
-        else if (!rec.set || rec.deleted) { rec.energy = energy; rec.set = true; rec.src = "garmin"; delete rec.deleted; }   // ručně zadané dny zůstávají
+        else if (!rec.set || rec.deleted || rec.src === "garmin") { rec.energy = energy; rec.set = true; rec.src = "garmin"; delete rec.deleted; }   // ručně zadané dny zůstávají
       }
-    }, `Z hodinek načteno ${found.length} ${plural(found.length, "den", "dny", "dní")} historie.`);
+      const marks = s.days.filter((d) => d.cycle_start && !d.deleted).map((d) => parseDay(d.date).getTime());
+      for (const date of starts) {
+        const t = parseDay(date).getTime();
+        if (marks.some((m) => Math.abs(m - t) < 10 * 86400000)) continue;   // ručně označený začátek má přednost
+        let rec = s.days.find((d) => d.date === date);
+        if (!rec) { rec = { id: date, date, energy: 60, load: 40, set: false, updated_at: nowIso() }; s.days.push(rec); }
+        rec.cycle_start = true; delete rec.deleted;
+        marks.push(t);
+      }
+    }, `Z hodinek: ${found.length} ${plural(found.length, "den", "dny", "dní")} Body Battery, ${starts.length} ${plural(starts.length, "začátek", "začátky", "začátků")} cyklu.`);
     store.set(flag, true);
   }
 
@@ -4298,7 +4310,7 @@
   $("garmin-refresh").addEventListener("click", () => { garminSync(true); renderGarminDialog(); });
   $("garmin-off").addEventListener("click", async () => {
     if (!confirm("Odpojit Garmin a smazat uložený klíč?")) return;
-    try { await Cloud.callFn("garmin", { action: "disconnect" }); garmin.connected = false; garmin.err = ""; store.set("stickies:garminhist:" + USER, false); }
+    try { await Cloud.callFn("garmin", { action: "disconnect" }); garmin.connected = false; garmin.err = ""; store.set("stickies:garminhist2:" + USER, false); }
     catch (ex) { garmin.err = garminErr(ex); }
     renderGarminDialog();
   });
