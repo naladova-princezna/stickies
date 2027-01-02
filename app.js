@@ -152,7 +152,8 @@
     if (t.let_go) { o.let_go = true; if (t.let_at) o.let_at = String(t.let_at); }   // puštěno z hlavy (zobrazení Kapacita)
     if (t.worry) o.worry = true;                      // „hlučná myšlenka“, ne úkol
     if (/^\d{4}-\d{2}-\d{2}$/.test(t.back || "")) o.back = t.back;   // den, kdy se odložená věc sama vrátí
-    if (t.now && /^\d{4}-\d{2}-\d{2}$/.test(t.now.d || "")) o.now = { d: t.now.d, n: Number(t.now.n) || 0 };   // jedna ze tří věcí na obrazovce Teď
+    if (t.now && /^\d{4}-\d{2}-\d{2}$/.test(t.now.d || "")) o.now = { d: t.now.d, n: Number(t.now.n) || 0 };   // pořadí v dnešním plánu na obrazovce Teď
+    if (/^\d{4}-\d{2}-\d{2}$/.test(t.skip || "")) o.skip = t.skip;   // „Nejde to“: dnes už nenabízet
     if (/^\d{4}-\d{2}-\d{2}$/.test(t.kept || "")) o.kept = t.kept;   // den úklidu, kdy věc dostala „Nechat“
     if (t.deleted) o.deleted = true;
     return o;
@@ -441,6 +442,8 @@
     saveTimer = setTimeout(sync, delay);
   }
 
+  let synced = false;   // plán dne se sestaví až po prvním stažení dat z cloudu
+
   async function sync() {
     if (!gh) return;
     if (syncing) { again = true; return; }
@@ -481,6 +484,7 @@
       }
       if (!settled) throw new Error("Soubor se mezitím měnil z jiného zařízení. Zkusím to znovu.");
       persist();
+      if (!synced) { synced = true; if (ROUTE.name === "ted") render(); }
       if (meta.dirty) scheduleSave(); else setSync("ok");
     } catch (err) {
       console.warn("[sync]", err);
@@ -3921,7 +3925,7 @@
       h("input", Object.assign({ type: "radio", name: "pref-board", value: v }, prefs.board === v ? { checked: true } : {})),
       h("span", null, label))));
     $("pref-board").addEventListener("change", (e) => { prefs.board = e.target.value; savePrefs(); render(); });
-    $("pref-home").replaceChildren(...[["ted", "Teď (tři věci)"], ["nastenka", "Nástěnka"]].map(([v, label]) => h("label", { class: "seg" },
+    $("pref-home").replaceChildren(...[["ted", "Teď (plán dne)"], ["nastenka", "Nástěnka"]].map(([v, label]) => h("label", { class: "seg" },
       h("input", Object.assign({ type: "radio", name: "pref-home", value: v }, prefs.home === v ? { checked: true } : {})),
       h("span", null, label))));
     $("pref-home").addEventListener("change", (e) => { prefs.home = e.target.value; savePrefs(); });
@@ -4117,11 +4121,14 @@
   });
 
   /* =====================================================================
-     Teď: úvodní obrazovka. Nejvýš tři věci na den, zápis z hlavy a krátký úklid.
-     Seznam se během dne sám nedoplňuje, aby šel opravdu dokončit.
+     Teď: appka sama sestaví plán dne podle energie, vytížení a kalendáře.
+     Vidět je jeden úkol a fronta „Potom“. Nic se nemusí vybírat.
      ===================================================================== */
-  const NOW_MAX = 3, SWEEP_MAX = 5, AWAY_DAYS = 3;
-  const nowUi = { ids: [], skip: new Set(), sweep: false, draft: "", day: "" };
+  const SWEEP_MAX = 5, AWAY_DAYS = 3, DAY_END = 21 * 60;
+  const PLAN_MIN = { light: 15, medium: 30, hard: 60 };      // odhad, když úkol vlastní nemá
+  const LEVELS = [["low", "Málo", 25, 120], ["mid", "Normálně", 55, 240], ["high", "Hodně", 85, 360]];   // id, popis, energie, minuty práce
+  const PLAN_LEAST = 4, PLAN_MOST = 14;
+  const nowUi = { sweep: false, draft: "", building: false };
   // přestávka delší než pár dní: přivítat bez výčitek
   const away = (() => {
     const last = store.get("stickies:lastseen", 0), t = Date.now();
@@ -4131,46 +4138,85 @@
 
   const openTask = (t) => t.status !== "done" && Boolean(catById(t.category_id));
   const picksToday = () => liveTasks().filter((t) => t.now && t.now.d === dayKey() && catById(t.category_id)).sort((a, b) => a.now.n - b.now.n);
-  const nowPool = () => starterQueue().filter((t) => openTask(t) && !t.worry && !isDeferred(t) && !(t.now && t.now.d === dayKey()));
+  const planMin = (t) => t.est || PLAN_MIN[t.effort];
+  const levelOf = () => { const e = dayValues().energy; return LEVELS[e < 40 ? 0 : e < 70 ? 1 : 2]; };
+  const nowPool = () => starterQueue().filter((t) => openTask(t) && !t.worry && !isDeferred(t) && t.skip !== dayKey() && !(t.now && t.now.d === dayKey()));
 
-  /** Doplní návrhy, přednost mají různé kategorie. Už navržené zůstávají na místě. */
-  function proposals() {
-    const pool = nowPool();
-    const ids = nowUi.ids.filter((id) => pool.some((t) => t.id === id));
-    let free = pool.filter((t) => !ids.includes(t.id) && !nowUi.skip.has(t.id));
-    if (!free.length && ids.length < NOW_MAX) { nowUi.skip.clear(); free = pool.filter((t) => !ids.includes(t.id)); }
-    while (ids.length < NOW_MAX && free.length) {
-      const used = new Set(ids.map((id) => taskById(id).category_id));
-      const next = free.find((t) => !used.has(t.category_id)) || free[0];
-      ids.push(next.id);
-      free = free.filter((t) => t !== next);
+  /** Kolik minut práce se do dneška ještě vejde: energie, vytížení nebo události z kalendáře a hodiny do večera. */
+  function budgetMin() {
+    const level = levelOf(), v = dayValues(), clock = new Date(), from = clock.getHours() * 60 + clock.getMinutes();
+    const events = calEventsFor(dayKey()).filter((e) => !e.ad && e.e > from);
+    const busy = events.reduce((n, e) => n + e.e - Math.max(e.s, from), 0);
+    const byEnergy = events.length ? level[3] : level[3] * (1 - v.load / 200);
+    return Math.round(Math.max(45, Math.min(byEnergy, DAY_END - from - busy)));
+  }
+
+  /** Vybere úkoly do daného počtu minut a seřadí je: lehký rozjezd, potom to těžké, dál se střídají kategorie. */
+  function buildPlan(minutes, least) {
+    const level = levelOf()[0];
+    const score = (t) => (t.back && t.back <= dayKey() ? 6 : 0) + (t.status === "today" ? 8 : 0) + (t.week === weekId() ? 7 : 0)
+      + ({ fire: 5, doing: 6, wait: 1 }[laneOf(t)] || 0) + (level === "low" && t.effort === "light" ? 4 : 0);
+    const pool = nowPool().sort((a, b) => score(b) - score(a) || planMin(a) - planMin(b) || byPos(a, b));
+    const hardMax = { low: 0, mid: 1, high: 2 }[level];
+    const chosen = [];
+    let used = 0, hard = 0;
+    for (const t of pool) {
+      if (chosen.length >= PLAN_MOST) break;
+      if (t.effort === "hard" && hard >= hardMax) continue;
+      if (used + planMin(t) > minutes && chosen.length >= least) continue;
+      chosen.push(t); used += planMin(t); if (t.effort === "hard") hard++;
     }
-    nowUi.ids = ids;
-    return ids.map(taskById);
+    const rest = [...chosen], out = [];
+    const take = (t) => { if (t) { out.push(t); rest.splice(rest.indexOf(t), 1); } };
+    take(rest.find((t) => t.effort === "light"));
+    take(rest.find((t) => t.effort === "hard") || (level === "high" ? rest[0] : null));
+    while (rest.length) { const prev = out[out.length - 1]; take(rest.find((t) => !prev || t.category_id !== prev.category_id) || rest[0]); }
+    return out;
   }
 
-  function swapProposal(i) {
-    const old = nowUi.ids[i];
-    const used = new Set(nowUi.ids);
-    let next = nowPool().find((t) => !used.has(t.id) && !nowUi.skip.has(t.id));
-    if (!next) { nowUi.skip.clear(); next = nowPool().find((t) => !used.has(t.id)); }
-    if (!next) { toast("Jiný úkol už tu není."); return; }
-    nowUi.skip.add(old);
-    nowUi.ids[i] = next.id;
-    pendingFocus = "nowswap:" + i;
-    render();
-  }
-
-  function takePicks(ids) {
+  /** Zapíše úkoly na konec dnešního plánu; s replace nejdřív vyprázdní nehotové. */
+  function putPlan(tasks, replace) {
     const d = dayKey(), base = picksToday().reduce((m, t) => Math.max(m, t.now.n + 1), 0);
-    commit((s) => { ids.forEach((id, i) => { const x = s.tasks.find((y) => y.id === id); if (x) x.now = { d, n: base + i }; }); });
-    nowUi.ids = []; nowUi.skip.clear();
+    const ids = tasks.map((t) => t.id);
+    commit((s) => {
+      for (const x of s.tasks) {
+        if (replace && x.now && x.now.d === d && x.status !== "done") delete x.now;
+        const i = ids.indexOf(x.id);
+        if (i >= 0) x.now = { d, n: base + i };
+      }
+    });
+  }
+
+  function setLevel(id) {
+    const level = LEVELS.find((l) => l[0] === id), d = dayKey(), load = dayValues().load;
+    commit((s) => {
+      s.days = s.days || [];
+      const rec = s.days.find((x) => x.date === d);
+      if (rec) Object.assign(rec, { energy: level[2], set: true }); else s.days.push({ id: d, date: d, energy: level[2], load, set: true, updated_at: nowIso() });
+      for (const x of s.tasks) if (x.now && x.now.d === d && x.status !== "done") delete x.now;
+    });
+    const plan = buildPlan(budgetMin(), PLAN_LEAST);
+    if (plan.length) putPlan(plan);
+    pendingFocus = "level:" + id;
     render();
   }
 
-  function dropPick(id) {
-    nowUi.skip.add(id);
-    commit((s) => { const x = s.tasks.find((y) => y.id === id); if (x) delete x.now; }, "Vráceno na nástěnku.");
+  function later(id) {
+    const end = picksToday().reduce((m, t) => Math.max(m, t.now.n + 1), 0);
+    commit((s) => { const x = s.tasks.find((y) => y.id === id); if (x) x.now = { d: dayKey(), n: end }; }, "Posunuto na konec.");
+  }
+
+  /** „Nejde to“: dnes pryč a na jeho místo jiný, kratší. */
+  function cantDo(id) {
+    const old = taskById(id);
+    if (!old) return;
+    const n = old.now.n, next = nowPool().find((t) => t.id !== id && planMin(t) <= planMin(old));
+    commit((s) => {
+      for (const x of s.tasks) {
+        if (x.id === id) { x.skip = dayKey(); delete x.now; }
+        else if (next && x.id === next.id) x.now = { d: dayKey(), n };
+      }
+    }, next ? "Vyměněno. Dnes už ho nenabídnu." : "Dnes už ho nenabídnu.");
   }
 
   /* ---------- Úklid: staré karty po jedné ---------- */
@@ -4184,35 +4230,57 @@
       keep ? null : `Puštěno. Za ${LET_DAYS} dní se smaže.`);
   }
 
-  /* ---------- vykreslení ---------- */
+  /* ---------- nová věc: appka sama odhadne kategorii a náročnost ---------- */
+  const stems = (v) => new Set(normTxt(v).split(/[^a-z0-9]+/).filter((w) => w.length >= 4).map((w) => w.slice(0, 5)));
+  function guessLike(text) {
+    const words = stems(text);
+    let best = null, top = 0;
+    for (const t of liveTasks()) {
+      if (!catById(t.category_id)) continue;
+      let n = 0;
+      for (const w of stems(t.text)) if (words.has(w)) n++;
+      if (n > top) { top = n; best = t; }
+    }
+    return best;
+  }
+
   function addFromHead(raw) {
     const r = readThought(raw.trim());
     if (!r.text) return;
     const cats = liveCats();
     if (!cats.length) { openCatDialog(); return; }
-    const cid = (catById(store.get(K.lastcat, "")) || cats[0]).id;
-    const task = { id: uuid(), category_id: cid, text: r.text.slice(0, 200), status: "backlog", done_at: null, pos: Date.now(), effort: "medium", lane: r.urgent ? "fire" : "wait", steps: [], updated_at: nowIso() };
+    const like = guessLike(r.text);
+    const cat = (like && catById(like.category_id)) || catById(store.get(K.lastcat, "")) || cats[0];
+    const task = { id: uuid(), category_id: cat.id, text: r.text.slice(0, 200), status: "backlog", done_at: null, pos: Date.now(), effort: like ? like.effort : "medium", lane: r.urgent ? "fire" : "wait", steps: [], updated_at: nowIso() };
+    if (like && like.est) task.est = like.est;
     if (r.worry) task.worry = true;
     if (r.back) task.back = r.back;
+    // vykřičník = hned další na řadě
+    const open = picksToday().filter((t) => t.status !== "done");
+    if (r.urgent) task.now = { d: dayKey(), n: open.length ? open[0].now.n + 0.5 : 0 };
     nowUi.draft = ""; pendingFocus = "now-add";
-    commit((s) => { s.tasks.push(task); }, r.back ? `Vrátí se ${dayLabel(r.back)}.` : "Zapsáno. Teď to řešit nemusíš.");
+    commit((s) => { s.tasks.push(task); }, r.back ? `Vrátí se ${dayLabel(r.back)}.` : r.urgent ? "Zařazeno jako další na řadě." : `Zapsáno do: ${cat.name}.`);
   }
 
-  function nowCard(t, o) {
+  /* ---------- vykreslení ---------- */
+  const doneBtn = (t, cls) => h("button", { type: "button", class: cls, "data-k": "nowdone:" + t.id, "aria-label": `Hotovo: ${t.text}`, on: { click: (e) => act.complete(t.id, e.currentTarget) } }, cls === "ted-done" ? "Hotovo" : icon("circle"));
+  const textBtn = (t) => h("button", { type: "button", class: "ted-text", "data-k": "nowopen:" + t.id, on: { click: () => openEdit(t.id) } }, t.text);
+  const alt = (label, key, fn) => h("button", { type: "button", class: "ted-alt", "data-k": key, on: { click: fn } }, label);
+
+  function heroCard(t) {
+    const c = catById(t.category_id), step = t.steps.find((x) => !x.done);
+    return h("article", { class: `ted-hero c-${c.color}` },
+      h("span", { class: "ted-cat" }, h("span", { class: "dot" }), `${c.name} · asi ${fmtDur(planMin(t))}`),
+      textBtn(t),
+      step ? h("p", { class: "ted-step" }, "Začni tímhle: ", h("strong", null, step.text))
+        : t.effort === "hard" ? h("p", { class: "ted-step" }, "Velké sousto? ", h("button", { type: "button", class: "ted-inline", "data-k": "nowsplit:" + t.id, on: { click: () => openEdit(t.id) } }, "Rozděl ho na kroky")) : null,
+      doneBtn(t, "ted-done"),
+      h("div", { class: "ted-alts" }, alt("Později", "nowlater:" + t.id, () => later(t.id)), alt("Nejde to", "nowcant:" + t.id, () => cantDo(t.id))));
+  }
+
+  function rowCard(t) {
     const c = catById(t.category_id);
-    const done = t.status === "done";
-    const step = !done && t.steps.find((x) => !x.done);
-    const main = h("div", { class: "ted-main" },
-      h("span", { class: "ted-cat" }, h("span", { class: "dot" }), c.name),
-      h("button", { type: "button", class: "ted-text", "data-k": "nowopen:" + t.id, on: { click: () => openEdit(t.id) } }, t.text),
-      step && o.first ? h("p", { class: "ted-step" }, "Začni tímhle: ", h("strong", null, step.text)) : null);
-    const side = o.proposal
-      ? h("button", { type: "button", class: "ted-alt", "data-k": "nowswap:" + o.i, "aria-label": `Navrhnout jiný místo: ${t.text}`, on: { click: () => swapProposal(o.i) } }, "Jinou")
-      : h("div", { class: "ted-side" },
-        h("button", { type: "button", class: "ted-check", "data-k": "nowdone:" + t.id, "aria-label": done ? `Vrátit: ${t.text}` : `Hotovo: ${t.text}`,
-          on: { click: (e) => { done ? boardReopen(t) : act.complete(t.id, e.currentTarget); } } }, icon(done ? "check-filled" : "circle")),
-        done ? null : h("button", { type: "button", class: "ted-alt", "data-k": "nowdrop:" + t.id, "aria-label": `Dnes ne: ${t.text}`, on: { click: () => dropPick(t.id) } }, "Dnes ne"));
-    return h("article", { class: `ted-card c-${c.color}${o.first ? " is-first" : ""}${done ? " is-done" : ""}` }, main, side);
+    return h("li", { class: `ted-row c-${c.color}` }, doneBtn(t, "ted-check"), textBtn(t), h("span", { class: "ted-min" }, fmtDur(planMin(t))));
   }
 
   function renderSweep() {
@@ -4224,8 +4292,7 @@
     return [
       h("h1", { class: "ted-title", id: "h-now" }, "Ještě to chceš?"),
       h("p", { class: "ted-sub" }, `Karta ${SWEEP_MAX - left + 1} z nejvýš ${SWEEP_MAX}. Leží beze změny ${weeks} ${plural(weeks, "týden", "týdny", "týdnů")}.`),
-      h("article", { class: `ted-card is-first c-${c.color}` }, h("div", { class: "ted-main" },
-        h("span", { class: "ted-cat" }, h("span", { class: "dot" }), c.name), h("p", { class: "ted-text" }, t.text))),
+      h("article", { class: `ted-hero c-${c.color}` }, h("span", { class: "ted-cat" }, h("span", { class: "dot" }), c.name), h("p", { class: "ted-text" }, t.text)),
       h("div", { class: "ted-actions" },
         h("button", { type: "button", class: "btn", "data-k": "sweep-drop", on: { click: () => sweepDecide(t.id, false) } }, "Pustit"),
         h("button", { type: "button", class: "btn btn-primary", "data-k": "sweep-keep", on: { click: () => sweepDecide(t.id, true) } }, "Nechat")),
@@ -4235,38 +4302,50 @@
 
   function renderNow() {
     const box = $("now-body");
-    if (nowUi.day !== dayKey()) { nowUi.day = dayKey(); nowUi.ids = []; nowUi.skip.clear(); nowUi.sweep = false; }
     if (nowUi.sweep) { box.replaceChildren(...renderSweep()); return; }
+    ensureCalendars();
 
     const mine = picksToday();
-    const open = mine.filter((t) => t.status !== "done");
-    const kids = [h("p", { class: "ted-date" }, new Date().toLocaleDateString("cs-CZ", { weekday: "long", day: "numeric", month: "long" }))];
-    const title = (text, sub) => kids.push(h("h1", { class: "ted-title", id: "h-now" }, text), sub ? h("p", { class: "ted-sub" }, sub) : null);
-    const back = away && !mine.length ? "Nic nemusíš dohánět. " : "";
-
-    if (!mine.length) {
-      const list = proposals();
-      if (list.length) {
-        title(away ? "Vítej zpátky." : "Vezmeš tyhle?", back + "Co se nehodí, vyměň.");
-        kids.push(h("div", { class: "ted-list" }, list.map((t, i) => nowCard(t, { proposal: true, i, first: i === 0 }))),
-          h("div", { class: "ted-actions" }, h("button", { type: "button", class: "btn btn-primary ted-take", "data-k": "nowtake", on: { click: () => takePicks(list.map((t) => t.id)) } }, "Beru")));
-      } else title("Nic tu nečeká.", "Když tě něco napadne, zapiš to níž.");
-    } else {
-      if (!open.length) title("Hotovo pro dnešek.", "Zbytek může počkat. Opravdu.");
-      else title(open.length === mine.length ? "Začni tou první." : open.length === 1 ? "Zbývá jedna." : `Zbývají ${open.length}.`, null);
-      // nehotové nahoře, první z nich velká
-      const ordered = [...open, ...mine.filter((t) => t.status === "done")];
-      kids.push(h("div", { class: "ted-list" }, ordered.map((t, i) => nowCard(t, { first: i === 0 && t.status !== "done" }))));
-      if (open.length < NOW_MAX && nowPool().length) {
-        const done = !open.length;
-        kids.push(h("div", { class: "ted-actions" }, h("button", { type: "button", class: "ted-link", "data-k": "nowmore",
-          on: { click: () => { const next = proposals()[0]; if (next) takePicks([next.id]); } } }, done ? "Chci ještě jednu" : "Přidat jinou")));
+    const open = mine.filter((t) => t.status !== "done"), done = mine.length - open.length;
+    // dnešní plán ještě není: sestavit (po prvním stažení dat, ať se na dvou zařízeních neperou)
+    const startedKey = "stickies:planned:" + (USER || "local");
+    if (!mine.length && (!gh || synced || !navigator.onLine) && store.get(startedKey, "") !== dayKey() && !nowUi.building) {
+      const plan = buildPlan(budgetMin(), PLAN_LEAST);
+      if (plan.length) {
+        nowUi.building = true;
+        setTimeout(() => { nowUi.building = false; store.set(startedKey, dayKey()); if (!picksToday().length) putPlan(plan); }, 0);
       }
     }
 
+    const level = levelOf()[0], v = dayValues();
+    const kids = [
+      h("p", { class: "ted-date" }, new Date().toLocaleDateString("cs-CZ", { weekday: "long", day: "numeric", month: "long" })),
+      h("div", { class: "ted-energy", role: "group", "aria-label": "Kolik máš dnes energie" }, h("span", null, v.set ? "Energie" : "Energie (odhad)"),
+        LEVELS.map(([id, label]) => h("button", { type: "button", "aria-pressed": String(level === id), "data-k": "level:" + id, on: { click: () => setLevel(id) } }, label))),
+    ];
+    const title = (text, sub) => kids.push(h("h1", { class: "ted-title", id: "h-now" }, text), sub ? h("p", { class: "ted-sub" }, sub) : null);
+    const more = (label) => h("div", { class: "ted-actions" }, h("button", { type: "button", class: "btn btn-primary ted-more", "data-k": "nowmore", on: { click: () => { const p = buildPlan(60, 2); if (p.length) putPlan(p); else toast("Nic dalšího tu není."); } } }, label));
+
+    if (open.length) {
+      const mins = open.reduce((n, t) => n + planMin(t), 0);
+      title("Teď tohle.", (away && !done ? "Nic nemusíš dohánět. " : "") + `Hotovo ${done} z ${mine.length} · zbývá asi ${fmtDur(mins)}`);
+      const bar = h("div", { class: "ted-bar", "aria-hidden": "true" }, h("span"));
+      bar.firstChild.style.width = (done / mine.length) * 100 + "%";
+      kids.push(bar, heroCard(open[0]));
+      if (open.length > 1) kids.push(h("h2", { class: "ted-h2" }, "Potom"), h("ul", { class: "ted-queue" }, open.slice(1).map(rowCard)));
+    } else if (done) {
+      title("Plán je hotový.", `Dnes máš za sebou ${done} ${plural(done, "věc", "věci", "věcí")}.`);
+      if (nowPool().length) kids.push(more("Jedu dál"));
+    } else if (gh && !synced && navigator.onLine) title("Skládám ti den…");
+    else if (nowPool().length) { title("Dnes zatím nic v plánu."); kids.push(more("Sestav mi plán")); }
+    else title("Nic tu nečeká.", "Když tě něco napadne, zapiš to níž.");
+
+    for (const r of dueRoutines().slice(0, 2)) kids.push(h("div", { class: "ted-routine" }, h("span", null, `Na řadě je rutina ${r.name}.`),
+      alt("Přidat", "nowrut:" + r.id, () => addRoutine(r.id)), alt("Zítra", "nowsnz:" + r.id, () => snoozeRoutine(r.id))));
+
     const input = h("input", { type: "text", class: "ted-input", "data-k": "now-add", maxlength: "200", placeholder: "Něco tě napadlo? Vysyp to sem.", "aria-label": "Nová věc z hlavy", enterkeyhint: "done", value: nowUi.draft,
       on: { input: (e) => { nowUi.draft = e.target.value; } } });
-    kids.push(h("form", { class: "ted-add", on: { submit: (e) => { e.preventDefault(); const v = input.value; input.value = ""; addFromHead(v); } } }, input));
+    kids.push(h("form", { class: "ted-add", on: { submit: (e) => { e.preventDefault(); const val = input.value; input.value = ""; addFromHead(val); } } }, input));
     kids.push(h("div", { class: "ted-foot" },
       h("a", { class: "ted-link", href: "#/nastenka", "data-k": "nowboard" }, "Všechny úkoly"),
       h("a", { class: "ted-link", href: "#/aplikace", "data-k": "nowapps" }, "Aplikace"),
