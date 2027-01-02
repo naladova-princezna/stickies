@@ -54,6 +54,41 @@ async function get(path: string, token: string): Promise<unknown> {
 type Any = any;
 const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
 const rows = (x: Any): Any[] => (Array.isArray(x) ? x : Array.isArray(x?.data) ? x.data : x ? [x] : []);
+const HOURS = [7, 10, 12, 14, 17, 20];
+const prague = (t: Date) => {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Prague", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hourCycle: "h23" }).formatToParts(t).map((x) => [x.type, x.value]));
+  return { date: `${p.year}-${p.month}-${p.day}`, hour: Number(p.hour) };
+};
+/** Aktuální Body Battery a čas, do kterého sahají data z hodinek. */
+export function reading(summaries: Any, date: string) {
+  const day = rows(summaries).find((r) => (r?.calendarDate || r?.values?.calendarDate) === date);
+  const s = day?.values || day;
+  const v = num(s?.bodyBattery?.latestValue) ?? num(s?.bodyBatteryMostRecentValue);
+  const end = String(s?.wellnessChronology?.endTimestampGmt || "");
+  const asOf = end ? Date.parse(/Z|[+]\d\d:?\d\d$/.test(end) ? end : end + "Z") : NaN;
+  return v == null ? null : { v, asOf: Number.isFinite(asOf) ? asOf : null };
+}
+
+/** Pravidelné měření pro všechny připojené hodinky. Spouští ho cron v databázi. */
+async function tick(now = new Date()) {
+  const { date, hour } = prague(now);
+  if (!HOURS.includes(hour)) return 0;
+  let done = 0;
+  for (const row of await db("garmin_link?select=*")) {
+    try {
+      const where = "garmin_link?user_id=eq." + row.user_id;
+      let { token, token_exp } = row;
+      if (!token || token_exp - Date.now() / 1000 < 600) ({ token, token_exp } = await exchange(row.api_key));
+      const r = reading(await get(`/usersummary-service/v2/dailysummaries?startDate=${date}&endDate=${date}`, token), date);
+      const pts = { ...(row.readings?.date === date ? row.readings.pts : {}) };
+      // data starší než 2 hodiny nejsou měření v tuhle hodinu
+      if (r && (r.asOf == null || now.getTime() - r.asOf < 2 * 3600000)) { pts[hour] = r.v; done++; }
+      await db(where, { method: "PATCH", body: JSON.stringify({ token, token_exp, readings: { date, pts } }) });
+    } catch (e) { console.error("tick", (e as Error).message); }
+  }
+  return done;
+}
+
 /** Začátek cyklu v odpovědi Garminu: objekt se startDate, který vypadá jako cyklus (ne predikce). */
 export function cycleStart(x: Any, depth = 0): string | null {
   if (!x || typeof x !== "object" || depth > 4) return null;
@@ -102,10 +137,17 @@ export function read(summaries: Any, battery: Any, sleep: Any, date: string) {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json({ error: "method" }, 405);
+  let body: { action?: string; key?: string; date?: string; from?: string; force?: boolean; secret?: string };
+  try { body = await req.json(); } catch { return json({ error: "bad-json" }, 400); }
+  if (body.action === "tick") {
+    try {
+      const want = (await db("garmin_cron?select=secret"))[0]?.secret;
+      if (!want || body.secret !== want) return json({ error: "auth" }, 401);
+      return json({ done: await tick() });
+    } catch { return json({ error: "failed" }, 500); }
+  }
   const uid = userId(req);
   if (!uid) return json({ error: "auth" }, 401);
-  let body: { action?: string; key?: string; date?: string; from?: string; force?: boolean };
-  try { body = await req.json(); } catch { return json({ error: "bad-json" }, 400); }
 
   try {
     const where = "garmin_link?user_id=eq." + uid;
@@ -167,7 +209,7 @@ Deno.serve(async (req) => {
     }
     const date = body.date || "";
     if (!DATE_RE.test(date)) return json({ error: "bad-date" }, 400);
-    if (!body.force && row.last?.date === date && row.last?.wake != null && Date.now() - Date.parse(row.synced_at) < CACHE_MS) return json({ connected: true, ...row.last });
+    if (!body.force && row.last?.date === date && row.last?.wake != null && Date.now() - Date.parse(row.synced_at) < CACHE_MS) return json({ connected: true, ...row.last, pts: row.readings?.date === date ? row.readings.pts : {} });
 
     let { token, token_exp } = row;
     if (!token || token_exp - Date.now() / 1000 < 600) ({ token, token_exp } = await exchange(row.api_key));
@@ -182,7 +224,7 @@ Deno.serve(async (req) => {
     const out = read(sum, bb, sleep, date) as Record<string, unknown>;
     if (out.wake == null) out.shape = { sum: shape(sum), bb: shape(bb), sleep: shape(sleep) };
     await db(where, { method: "PATCH", body: JSON.stringify({ token, token_exp, last: out, synced_at: new Date().toISOString() }) });
-    return json({ connected: true, ...out });
+    return json({ connected: true, ...out, pts: row.readings?.date === date ? row.readings.pts : {} });
   } catch (e) {
     const m = String((e as Error).message || e);
     return json({ error: m === "bad-key" || m.startsWith("garmin-") ? m : "failed" }, m === "bad-key" ? 400 : 502);
