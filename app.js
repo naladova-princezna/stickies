@@ -3750,7 +3750,7 @@
       parts.push(statPanel("Poslední záznamy",
         h("ul", { class: "hist" }, hist.map((d) => h("li", null,
           h("span", { class: "hist-d" }, `${Stats.WD[Stats.wdOf(Stats.dn(d.date))]} ${fmtDM(d.date)}`),
-          h("span", null, `energie ${d.energy} %, vytížení ${d.load} %`), d.cycle_start ? h("span", { class: "chip" }, "začátek cyklu") : null,
+          h("span", null, dayLine(d)), d.cycle_start ? h("span", { class: "chip" }, "začátek cyklu") : null,
           h("button", { type: "button", class: "btn btn-sm btn-ghost", on: { click: () => openDayDialog(d.date) } }, "Upravit"))))));
     }
     box.replaceChildren(...parts);
@@ -4123,6 +4123,13 @@
   const GARMIN_ERR = { "bad-key": "Garmin klíč nepřijal. Zkontroluj, že je celý a neprošel.", auth: "Přihlas se znovu.", "garmin-empty": "Garmin teď žádná data nevrátil." };
   const garminErr = (e) => GARMIN_ERR[e && e.message] || "Garmin se nepodařilo načíst. Zkus to za chvíli.";
   const hm = (min) => `${Math.floor(min / 60)} h ${min % 60} min`;
+
+  /** Řádek v Posledních záznamech. U dnů z hodinek je vidět zdroj a měření během dne. */
+  function dayLine(d) {
+    const pts = Object.entries((d.g && d.g.pts) || {}).sort((a, b) => a[0] - b[0]).map(([hour, val]) => `${hour} h: ${val}`).join(", ");
+    const main = d.src === "garmin" ? `ráno ${d.energy} % z hodinek` : `energie ${d.energy} %, vytížení ${d.load} %`;
+    return main + (pts ? ` · ${pts}` : "");
+  }
 
   function garminLine() {
     const rec = dayRec(dayKey()), g = rec && rec.g;
