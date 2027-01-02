@@ -543,7 +543,7 @@ dialog h3 { font-size: calc(15px * var(--fs, 1)); font-weight: 700; }
 
   .tabbar {
     position: fixed; left: 14px; right: 14px; bottom: calc(10px + var(--safe-b)); z-index: 20;
-    display: grid; grid-template-columns: 1fr 1fr auto 1fr 1fr; align-items: center; height: 68px; border-radius: 26px;
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 68px; border-radius: 26px;
     background: rgba(var(--sf),.82); border: 1px solid var(--line-2);
     backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); box-shadow: 0 20px 40px -14px rgba(var(--ov),.22);
   }
