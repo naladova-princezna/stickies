@@ -845,7 +845,7 @@
   function parseRoute() {
     const m = (location.hash || "").match(/^#\/(nastenka|plan|zasobnik|rutiny|prehled|kat|studium|kariera|smer|vize|hlava|aplikace)(?:\/([\w-]+))?$/);
     if (!m) return { name: "nastenka" };
-    if (m[1] === "zasobnik") return { name: "nastenka" };
+    if (m[1] === "zasobnik" || m[1] === "plan") return { name: "nastenka" };
     if (m[1] === "hlava") return { name: "vize" };
     if (m[1] === "studium") return { name: "studium", sub: m[2] || "" };
     if (m[1] === "kat") return catById(m[2]) ? { name: "kat", id: m[2] } : { name: "nastenka", fix: true };
@@ -1396,7 +1396,6 @@
       h("i"), h("i"), h("i"), h("span", { class: "sr-only" }, EFFORT_LABEL[t.effort])));
     if (t.steps.length) badges.append(h("span", { class: "badge" + (stepsDone === t.steps.length ? " is-full" : ""), title: "Hotové kroky" }, icon("tick"), `${stepsDone}/${t.steps.length}`));
     if (t.routine_id) badges.append(h("span", { class: "badge", title: "Úkol z rutiny" }, icon("repeat"), h("span", { class: "sr-only" }, "Z rutiny")));
-    if (!done && t.plan) badges.append(h("span", { class: "badge badge-plan", title: "Blok v plánovači" }, icon("clock"), planLabel(t.plan)));
     if (!done && t.week === weekId()) badges.append(h("span", { class: "badge badge-week", title: "Priorita týdne" }, "Týden"));
     const age = !done && key !== "today" && t.updated_at && t.updated_at !== EPOCH ? Math.floor((Date.now() - Date.parse(t.updated_at)) / 86400000) : 0;
     const stale = age >= STALE_DAYS;
@@ -1875,7 +1874,6 @@
       ...BOARD_COLS.filter((c) => c.key !== cur).map((c) => item(c.label, () => moveTo(t.id, c.key))),
       h("hr", { class: "menu-sep" }),
       item("Upravit kartu", () => openEdit(t.id)),
-      cur !== "done" ? item(t.plan ? "Změnit blok v plánovači" : "Naplánovat…", () => openPlanDialog({ id: t.id })) : null,
       cur !== "done" ? item("Rozepsat na kroky", () => openEdit(t.id, { steps: true })) : null,
       item("Smazat", () => act.remove(t.id), "is-danger"));
     document.body.append(el);
@@ -3705,9 +3703,9 @@
 
     if (st.n < Stats.CFG.minRows) {
       parts.push(statPanel("Zatím sbírám data",
-        h("p", { class: "muted" }, `Zadáno ${st.n} ze ${Stats.CFG.minRows} dní. Energii a vytížení zadáváš v záložce Plán a energie ve Stavu dne. Každý den se uloží sám. Po ${Stats.CFG.minRows} dnech ukážu první odhad, po 14 dnech týdenní rytmus a po několika týdnech případně i tvůj vlastní cyklus.`),
+        h("p", { class: "muted" }, `Zadáno ${st.n} ze ${Stats.CFG.minRows} dní. Energie se doplňuje z Garminu. Každý den se uloží sám. Po ${Stats.CFG.minRows} dnech ukážu první odhad, po 14 dnech týdenní rytmus a po několika týdnech případně i tvůj vlastní cyklus.`),
         h("div", { class: "meter" }, h("div", { class: "meter-bar", role: "img", "aria-label": `${st.n} ze ${Stats.CFG.minRows} dní` }, h("span", { style: `width:${Math.min(100, (st.n / Stats.CFG.minRows) * 100)}%` })), h("span", { class: "meter-txt" }, `${st.n} / ${Stats.CFG.minRows}`)),
-        h("a", { class: "btn btn-primary", href: "#/plan" }, "Zadat dnešek"),
+        h("button", { type: "button", class: "btn btn-primary", on: { click: () => openDayDialog(dayKey()) } }, "Zadat dnešek"),
         h("span", { class: "muted small" }, " Zapomněla jsi na některé dny? Použij Doplnit den nahoře.")));
     } else {
       // odhad
@@ -3720,7 +3718,7 @@
       parts.push(statPanel("Odhad na dnes a dalších 6 dní",
         h("p", { class: "conf conf-" + st.confidence }, CONF[st.confidence]),
         h("div", { class: "fc-grid" }, cards),
-        h("p", { class: "muted small" }, "Z tvých zadaných dnů. Světlý pruh je pravděpodobné rozmezí. Ve Stavu dne je podle odhadu předvyplněno, ale rozhoduješ vždy ty.")));
+        h("p", { class: "muted small" }, "Z tvých zadaných dnů. Světlý pruh je pravděpodobné rozmezí. Ranní hodnotu doplňují hodinky, ručně ji můžeš upravit.")));
     }
 
     // graf
@@ -3912,7 +3910,7 @@
      Pohodlí a vzhled (nastavení tohoto zařízení)
      ===================================================================== */
   const FS_OPTIONS = [[1, "Normální"], [1.15, "Větší"], [1.3, "Velký"], [1.6, "Největší"], [2, "200 %"]];
-  const prefs = Object.assign({ fs: 1, calm: false, still: false, sound: true, theme: "system", board: "columns", autoplan: true }, store.get(K.pref, {}));
+  const prefs = Object.assign({ fs: 1, calm: false, still: false, sound: true, theme: "system", board: "columns" }, store.get(K.pref, {}));
   const reduceMotion = () => prefs.still || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function applyPrefs() {
@@ -4193,10 +4191,6 @@
         rec.g = g; delete rec.deleted;
         if (!manual) { rec.energy = energy; rec.set = true; rec.src = "garmin"; }
       });
-      // jednou denně naplánovat samo
-      // jednou denně, a znovu, když se energie od posledního plánu znatelně změnila
-      const [pd, pe] = String(store.get("stickies:autoplanned:" + USER, "")).split("|");
-      if (prefs.autoplan && (pd !== d || Math.abs(Number(pe) - dayValues().energy) >= 15)) await autoPlan(true);
     } catch (e) {
       garmin.err = garminErr(e);
     } finally {
@@ -4261,79 +4255,6 @@
     store.set(flag, true);
   }
 
-  /** Obsazené úseky dneška z připojených kalendářů (v minutách od půlnoci). */
-  async function busyFromCalendars(d) {
-    const out = [];
-    let failed = false;
-    if (!calShown() || !calSignedIn()) return { out, failed };
-    const from = parseDay(d).getTime(), to = dayKey(dAdd(parseDay(d), 1));
-    await Promise.all(calList().filter((c) => !c.off).map(async (c) => {
-      try {
-        const r = await Cloud.callFn("calendar-feed", { url: c.url, from: d, to, tz: calTz() });
-        for (const ev of r.events || []) {
-          if (ev.ad) continue;
-          const s = Math.max(0, Math.round((ev.s - from) / 60000)), e = Math.min(1440, Math.round((ev.e - from) / 60000));
-          if (e > s) out.push([s, e]);
-        }
-      } catch { failed = true; }
-    }));
-    return { out, failed };
-  }
-
-  /** Rozloží úkoly do volných míst dneška. Ručně naplánované bloky se nehýbou. */
-  async function autoPlan(quiet) {
-    const d = dayKey(), clock = new Date(), nowMin = Math.ceil((clock.getHours() * 60 + clock.getMinutes()) / 15) * 15;
-    const start = Math.max(nowMin, planSet.from * 60), end = planSet.to * 60;
-    if (start >= end) { if (!quiet) toast("Na dnešek už v pracovní době nezbývá místo."); return; }
-    const cal = await busyFromCalendars(d);
-    const v = dayValues(), energy = v.energy;
-    // blok, který právě běží, se nepřesouvá
-    const at = clock.getHours() * 60 + clock.getMinutes();
-    const runs = (t) => t.plan && t.plan.d === d && t.plan.a && t.status !== "done" && t.plan.s <= at && at < t.plan.s + t.plan.m;
-    const dur = (t) => Math.min(720, Math.max(15, Math.ceil((t.est || AUTO_MIN[t.effort]) / 15) * 15));
-    const open = liveTasks().filter((t) => t.status !== "done" && catById(t.category_id));
-    const busy = [...cal.out, ...liveTasks().filter((t) => t.plan && t.plan.d === d && (!t.plan.a || t.status === "done" || runs(t))).map((t) => [t.plan.s, t.plan.s + t.plan.m])];
-    // kolik práce do dne ještě patří: podle energie, bez toho, co už je hotové nebo ručně naplánované
-    let budget = (90 + energy * 3.5) * (cal.out.length ? 1 : 1 - v.load / 200);
-    budget -= doneToday().reduce((n, t) => n + dur(t), 0) + open.filter((t) => t.plan && t.plan.d === d && !t.plan.a).reduce((n, t) => n + t.plan.m, 0);
-
-    const hardMax = energy < 40 ? 0 : energy < 70 ? 1 : 2;
-    const score = (t) => (t.back && t.back <= d ? 6 : 0) + (t.week === weekId() ? 7 : 0) + ({ fire: 5, doing: 6, wait: 1 }[laneOf(t)] || 0)
-      + (t.status === "today" && !(t.plan && t.plan.a) ? 8 : 0) + (energy < 40 && t.effort === "light" ? 4 : 0);
-    const pool = open.filter((t) => laneOf(t) !== "block" && !t.worry && !(t.back && t.back > d) && !runs(t) && !(t.plan && !t.plan.a && t.plan.d >= d))
-      .sort((a, b) => score(b) - score(a) || dur(a) - dur(b) || byPos(a, b));
-    const chosen = [];
-    let used = 0, hard = 0;
-    for (const t of pool) {
-      if (chosen.length >= 16 || used + dur(t) > budget) continue;
-      if (t.effort === "hard" && hard >= hardMax) continue;
-      chosen.push(t); used += dur(t); if (t.effort === "hard") hard++;
-    }
-    chosen.sort((a, b) => (b.effort === "hard") - (a.effort === "hard"));   // náročné, dokud je energie
-
-    const slots = new Map();
-    for (const t of chosen) {
-      const m = dur(t);
-      let s = start;
-      for (const [from, to] of [...busy].sort((a, b) => a[0] - b[0])) if (s < to && s + m > from) s = Math.ceil(to / 15) * 15;
-      if (s + m > end) continue;
-      slots.set(t.id, { s, m });
-      busy.push([s, s + m + 10]);
-    }
-    const stale = open.some((t) => t.plan && t.plan.a && t.plan.d <= d);
-    if (!slots.size && !stale) { if (!quiet) toast("Není co nebo kam naplánovat."); return; }
-    store.set("stickies:autoplanned:" + USER, d + "|" + energy);
-    const warn = cal.failed ? " Jeden kalendář se nenačetl, zkontroluj překryvy." : "";
-    commit((s) => {
-      for (const x of s.tasks) {
-        // staré automatické bloky pryč, nesplněné se nehromadí
-        if (x.plan && x.plan.a && x.plan.d <= d && x.status !== "done" && !runs(x)) { if (x.plan.a === 1 && x.status === "today") x.status = "backlog"; delete x.plan; }
-        const slot = slots.get(x.id);
-        if (slot) { x.plan = { d, s: slot.s, m: slot.m, a: x.status === "today" ? 2 : 1 }; if (x.status === "backlog") { x.status = "today"; x.pos = Date.now(); } }
-      }
-    }, `Naplánováno ${slots.size} ${plural(slots.size, "úkol", "úkoly", "úkolů")} na dnešek.${warn}`, { action: { label: "Zobrazit", fn: () => { location.hash = "#/plan"; } }, ms: 10000 });
-  }
-
   function renderGarminDialog() {
     const on = garmin.connected === true, rec = dayRec(dayKey());
     $("garmin-setup").hidden = on;
@@ -4342,14 +4263,11 @@
   }
   function openGarmin() {
     closeSide();
-    $("garmin-auto").checked = prefs.autoplan;
     renderGarminDialog();
     $("garmin-dialog").showModal();
     if (garmin.connected !== true) { garmin.connected = null; garminSync(true); }
   }
   for (const id of ["open-garmin", "plan-garmin"]) $(id).addEventListener("click", openGarmin);
-  $("plan-auto").addEventListener("click", () => { autoPlan(false); });
-  $("garmin-auto").addEventListener("change", () => { prefs.autoplan = $("garmin-auto").checked; savePrefs(); });
   $("garmin-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const key = $("garmin-key").value.trim();
