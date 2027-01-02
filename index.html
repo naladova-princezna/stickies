@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="apple.css?v=85">
 <link rel="stylesheet" href="dark.css?v=85">
   <link rel="stylesheet" href="capacity.css?v=7">
+  <link rel="stylesheet" href="now.css?v=2">
 </head>
 <body>
 
@@ -105,7 +106,7 @@
     <!-- ========== BOČNÍ LIŠTA ========== -->
     <aside id="sidebar" class="sidebar" aria-label="Navigace">
       <div class="side-top">
-        <a class="brand" href="#/nastenka" aria-label="Stickies – Nástěnka">
+        <a class="brand" href="#/ted" aria-label="Stickies – Teď">
           <span class="logo"><svg class="i"><use href="#i-tick"/></svg></span>
           <span class="brand-name">Stickies</span>
         </a>
@@ -114,6 +115,7 @@
       </div>
 
       <nav class="side-nav" aria-label="Hlavní stránky">
+        <a class="nav-item" href="#/ted" data-route="ted"><svg class="i"><use href="#i-today"/></svg><span>Teď</span></a>
         <a class="nav-item" href="#/nastenka" data-route="nastenka"><svg class="i"><use href="#i-board"/></svg><span>Nástěnka</span></a>
         <a class="nav-item" href="#/plan" data-route="plan"><svg class="i"><use href="#i-plan"/></svg><span>Plán a energie</span></a>
         <a class="nav-item" href="#/smer" data-route="smer"><svg class="i"><use href="#i-compass"/></svg><span>Směr</span></a>
@@ -168,7 +170,8 @@
 
       <main id="main" tabindex="-1">
 
-        <!-- ===== Dnes ===== -->
+        <!-- ===== Teď ===== -->
+        <section id="view-now" class="view view-now" aria-labelledby="h-now" hidden><div id="now-body" class="ted"></div></section>
 
         <!-- ===== Vision board ===== -->
         <section id="view-vision" class="view view-vision" aria-labelledby="h-vision" hidden>
@@ -381,9 +384,10 @@
 
     <!-- ========== SPODNÍ NAVIGACE (mobil) ========== -->
     <nav class="tabbar" aria-label="Rychlá navigace">
+      <a class="tab" href="#/ted" data-route="ted"><svg class="i"><use href="#i-today"/></svg><span>Teď</span></a>
       <a class="tab" href="#/nastenka" data-route="nastenka"><svg class="i"><use href="#i-board"/></svg><span>Nástěnka</span></a>
-      <a class="tab" href="#/plan" data-route="plan"><svg class="i"><use href="#i-plan"/></svg><span>Plán</span></a>
       <button id="fab" class="fab" type="button" aria-label="Přidat úkol"><svg class="i"><use href="#i-plus"/></svg></button>
+      <a class="tab" href="#/plan" data-route="plan"><svg class="i"><use href="#i-plan"/></svg><span>Plán</span></a>
       <a class="tab" href="#/aplikace" data-route="aplikace"><svg class="i"><use href="#i-grid"/></svg><span>Aplikace</span></a>
     </nav>
   </div>
@@ -768,6 +772,8 @@
       <p class="muted">Nastavení platí jen v tomto zařízení.</p>
       <fieldset class="field"><legend>Vzhled</legend>
         <div id="pref-theme" class="seg-wrap" role="radiogroup"></div></fieldset>
+      <fieldset class="field"><legend>Po otevření ukázat</legend>
+        <div id="pref-home" class="seg-wrap" role="radiogroup"></div></fieldset>
       <fieldset class="field"><legend>Zobrazení nástěnky</legend>
         <div id="pref-board" class="seg-wrap" role="radiogroup"></div></fieldset>
       <fieldset class="field"><legend>Velikost textu</legend>
@@ -788,6 +794,6 @@
   <script src="cloud.js?v=48"></script>
   <script src="plan.js?v=44"></script>
   <script src="stats.js?v=44"></script>
-  <script src="app.js?v=106"></script>
+  <script src="app.js?v=108"></script>
 </body>
 </html>
